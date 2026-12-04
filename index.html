@@ -41,7 +41,7 @@
     }
 
     body {
-      font-family: 'Cairo', 'Inter', sans-serif;
+      font-family: 'Cairo', '【entity-Inter¦canonical_name=Inter】', sans-serif;
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.6;
@@ -497,8 +497,7 @@
 
     table.stmt-table th {
       background: #0F2040;
-      color: #fff;
-      padding: 10px 12px;
+      color: #fff;      padding: 10px 12px;
       font-weight: 700;
       text-align: center;
       border-bottom: 2px solid var(--gold);
@@ -1245,9 +1244,7 @@
       { n: 1123, name: "يحيى محمد عيلان العبسي", phone: "0542451422", salary: 3000 },
       { n: 1122, name: "أيمن محمد جاسم بوحمد", phone: "0599954457", salary: 3000 },
       { n: 1361, name: "منصور علي منصور المؤمن", phone: "0550685587", salary: 3000 },
-    ];
-
-    const NOV_TXS = [
+    ];    const NOV_TXS = [
       { n: 1102, d: "2026-11-04", t: "سلفة", a: 250, dir: "عليه" },
       { n: 1102, d: "2026-11-10", t: "سلفة", a: 125, dir: "عليه" },
       { n: 1102, d: "2026-11-12", t: "سلفة", a: 125, dir: "عليه" },
@@ -1427,7 +1424,6 @@
         let dim = new Date(+monthStr.split('-')[0], +monthStr.split('-')[1], 0).getDate();
         base = Math.round(base * day / dim);
       }
-      // احتساب التغطيات بجميع صيغها (مثل تغطية، تغطية الصباح) واستبعاد سحب التغطية
       let taghtiya = list.filter(x => {
         let k = String(x.kind || '').trim();
         return k.includes('تغطية') && !k.includes('سحب') && x.date <= endDate;
@@ -1596,9 +1592,7 @@
       document.getElementById('note').value = '';
       handleTypeChange();
       showToast('تم ' + label + ': ' + fmtSAR(finalAmount));
-    }
-
-    function openEditEmpModal(id) {
+    }    function openEditEmpModal(id) {
       let e = emps.find(x => Number(x.id) === Number(id));
       if (!e) return;
       document.getElementById('editEmpId').value = e.id;
@@ -1684,7 +1678,6 @@
       let to = document.getElementById('stTo').value;
       let list = getStatementRows(current, from, to);
 
-      // توحيد أنواع الحركات بالاعتماد على الكلمات المفتاحية لضمان شمول كافة الصيغ
       function normKind(k) {
         k = String(k || '').trim();
         if (k.includes('سحب') && k.includes('تغطية')) return 'سحب التغطية';
@@ -1712,14 +1705,12 @@
 
       let rawDed = list.filter(x => x.type === 'salaf').reduce((s, x) => s + Number(x.amount), 0);
       let otherDed = Math.max(0, rawDed - (totalSalfa + totalGhayeb + totalMostazen + totalMukhalafa + totalKharaj + totalSahb));
-      // الاستئذان انخصم من الراتب وصار 2800، لا نخصمه مرة ثانية
+      // الاستئذان انخصم من الراتب، لا نخصمه مرة ثانية
       let ded = totalSalfa + totalGhayeb + totalMukhalafa + totalKharaj + totalSahb + otherDed;
       let totalAdd = list.filter(x => x.type === 'rateb').reduce((s, x) => s + Number(x.amount), 0);
 
       let base = Number(e.salary || 3000);
-      let netFromBase = base - (ded + totalMostazen); // 3000 - 2450 = 550
-      let netFromAttendance = totalAdd - ded; // 2800 - 2250 = 550
-      let net = netFromAttendance; // الاثنين نفس النتيجة 550
+      let net = totalAdd - ded;
 
       document.getElementById('cntHader').textContent = list.filter(x => normKind(x.kindLabel) === 'حاضر').length;
       document.getElementById('cntMostazen').textContent = list.filter(x => normKind(x.kindLabel) === 'مستأذن').length;
@@ -1749,29 +1740,29 @@
       }
 
       document.getElementById('stSalaf').innerHTML = '<span>إجمالي الخصومات (عليه)</span><span>' + fmtSAR(ded) + '</span>';
-      document.getElementById('stRateb').innerHTML = '<span>إجمالي المستحقات (له) ' + fmtSAR(totalAdd) + ' (راتب ' + fmtSAR(base) + ' - استئذان ' + fmtSAR(totalMostazen) + ')</span><span>' + fmtSAR(totalAdd) + '</span>';
+      document.getElementById('stRateb').innerHTML = '<span>إجمالي المستحقات (له)</span><span>' + fmtSAR(totalAdd) + '</span>';
       let nr = document.getElementById('stNet');
       let cn = document.getElementById('stCalcNote');
 
       let html = '<div style="font-weight:800;color:#0F2040;font-size:1rem;margin-bottom:6px">تفصيل الخصومات والمستحقات:</div>';
       html += '<div>الراتب الأساسي: <b>' + fmtSAR(base) + '</b></div>';
-      if (totalMostazen) html += '<div>إجمالي الاستئذان (مخصوم من الراتب): <b>' + fmtSAR(totalMostazen) + '</b> (الراتب بعد الاستئذان: <b>' + fmtSAR(base - totalMostazen) + '</b>)</div>';
+      if (totalMostazen) html += '<div>إجمالي الاستئذان: <b>' + fmtSAR(totalMostazen) + '</b></div>';
       if (totalSalfa) html += '<div>إجمالي السلف: <b>' + fmtSAR(totalSalfa) + '</b></div>';
       if (totalGhayeb) html += '<div>إجمالي الغياب: <b>' + fmtSAR(totalGhayeb) + '</b></div>';
       if (totalMukhalafa) html += '<div>إجمالي المخالفات: <b>' + fmtSAR(totalMukhalafa) + '</b></div>';
       if (totalKharaj) html += '<div>إجمالي خرج لظروف خاصة: <b>' + fmtSAR(totalKharaj) + '</b></div>';
       if (totalSahb) html += '<div>إجمالي سحب التغطية: <b>' + fmtSAR(totalSahb) + '</b></div>';
       if (otherDed) html += '<div>إجمالي خصومات أخرى: <b>' + fmtSAR(otherDed) + '</b></div>';
-      html += '<div style="border-top:1px solid #D8D1C5;margin-top:6px;padding-top:6px">إجمالي الخصومات (بدون تكرار الاستئذان) = <b>' + fmtSAR(ded) + '</b></div>';
+      html += '<div style="border-top:1px solid #D8D1C5;margin-top:6px;padding-top:6px">إجمالي الخصومات = <b>' + fmtSAR(ded) + '</b></div>';
       if (totalTaghtiya) html += '<div>إجمالي التغطية: <b>' + fmtSAR(totalTaghtiya) + '</b></div>';
       if (totalHaderExtra) html += '<div>إجمالي الحضور / إضافي: <b>' + fmtSAR(totalHaderExtra) + '</b></div>';
-      html += '<div>إجمالي المستحقات (له) ' + fmtSAR(totalAdd) + ' (راتب ' + fmtSAR(base) + ' - استئذان ' + fmtSAR(totalMostazen) + ')</div>';
-      html += '<div style="font-size:.84rem;color:#5A6577">التحقق من الأساسي: ' + fmtSAR(base) + ' - (' + fmtSAR(ded) + ' + ' + fmtSAR(totalMostazen) + ') = <b>' + fmtSAR(netFromBase) + '</b></div>';
+      html += '<div>إجمالي المستحقات = <b>' + fmtSAR(totalAdd) + '</b></div>';
+      // تم حذف سطر التحقق - الزحمة
       html += '<div style="font-weight:800;color:#7A1C2E;margin-top:6px">' + (net >= 0 ? 'الصافي للموظف = ' + fmtSAR(net) : 'الصافي للشركة = ' + fmtSAR(Math.abs(net))) + '</div>';
       cn.innerHTML = html;
 
       if (net >= 0) {
-        nr.innerHTML = '<span>الصافي المستحق للموظف - لصالح ' + escapeHtml(shortName(e.name)) + ' | الراتب ' + fmtSAR(base) + ' - (سلف ' + fmtSAR(ded) + ' + استئذان ' + fmtSAR(totalMostazen) + ') = ' + fmtSAR(net) + ' - يصرف يوم الراتب</span><span>' + fmtSAR(net) + '</span>';
+        nr.innerHTML = '<span>الصافي المستحق للموظف - ' + escapeHtml(shortName(e.name)) + ' - يصرف يوم الراتب</span><span>' + fmtSAR(net) + '</span>';
       } else {
         nr.innerHTML = '<span>الصافي المستحق للشركة - لصالحنا</span><span>' + fmtSAR(Math.abs(net)) + '</span>';
       }
@@ -1832,9 +1823,7 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function exportExcel() {
+    }    function exportExcel() {
       let e = emps.find(x => Number(x.id) === Number(current));
       if (!e) return;
       let from = document.getElementById('stFrom').value;
@@ -1866,7 +1855,6 @@
 
       let rawDedEx = list.filter(x => x.type === 'salaf').reduce((s, x) => s + Number(x.amount), 0);
       let tOtherEx = Math.max(0, rawDedEx - (tSalfa + tGhayeb + tMostazen + tMukhalafa + tKharaj + tSahb));
-      // الاستئذان انخصم من الراتب، لا نخصمه مرة ثانية
       let ded = tSalfa + tGhayeb + tMukhalafa + tKharaj + tSahb + tOtherEx;
       let cred = list.filter(x => x.type === 'rateb').reduce((s, x) => s + Number(x.amount), 0);
       let net = cred - ded;
@@ -1939,7 +1927,6 @@
 
       let rawDedWa = list.filter(x => x.type === 'salaf').reduce((s, x) => s + Number(x.amount), 0);
       let tOtherWa = Math.max(0, rawDedWa - (tSalfa + tGhayeb + tMostazen + tMukhalafa + tKharaj + tSahb));
-      // الاستئذان انخصم من الراتب، لا نخصمه مرة ثانية
       let ded = tSalfa + tGhayeb + tMukhalafa + tKharaj + tSahb + tOtherWa;
       let cred = list.filter(x => x.type === 'rateb').reduce((s, x) => s + Number(x.amount), 0);
       let net = cred - ded;
@@ -2041,9 +2028,7 @@
     function calcIjmali(musallama) {
       let m = Number(musallama) || 0;
       return m + (m * 0.25);
-    }
-
-    function renderCashbox() {
+    }    function renderCashbox() {
       let sorted = [...cashTxs].sort((a, b) => a.date.localeCompare(b.date) || Number(a.id) - Number(b.id));
       let tin = 0;
       let tout = 0;
@@ -2243,7 +2228,6 @@
       });
     }
 
-    // استعادة أو إصلاح قائمة الـ 57 موظف مع الحفاظ على جميع الحركات (txs) والصندوق (cashTxs)
     function quickRepairEmployees() {
       openConfirm(
         'استعادة / إصلاح قائمة الموظفين',
@@ -2297,9 +2281,7 @@
         renderMonthlyReport();
         showToast('تم مسح جميع البيانات');
       });
-    }
-
-    function render() {
+    }    function render() {
       let sel = document.getElementById('selEmp');
       let prev = sel.value;
       if (emps.length) {
@@ -2382,7 +2364,6 @@
       render();
     }
 
-    // نافذة طباعة منسقة بالكامل تخفي عناصر .no-print وتضمن الجداول والألوان
     function printStatementFixed() {
       try {
         var stmt = document.getElementById('statement');
@@ -2428,10 +2409,7 @@
       } catch (e) {
         window.print();
       }
-    }
-
-    // إرسال حركة منفردة عبر واتساب أو تحميلها كملف نصي بدون استخدام confirm()
-    function sendSingleTx(id) {
+    }    function sendSingleTx(id) {
       var tx = txs.find(function (x) { return Number(x.id) === Number(id); });
       if (!tx) return;
       var e = emps.find(function (x) { return Number(x.id) === Number(tx.eid); });
