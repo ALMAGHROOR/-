@@ -37,6 +37,12 @@
       --radius: 14px;
     }
 
+    [data-theme="dark"]{ --bg:#0B1220; --card:#13203A; --text:#E2E8F0; --text-muted:#94A3B8; --border:#1E2F4A; --navy-soft:#13203A; --gold-pale:#1A2B45; }
+    [data-theme="dark"] body{ background:var(--bg); color:var(--text); }
+    [data-theme="dark"] .card{ background:var(--card); border-color:var(--border); }
+    [data-theme="dark"] .input, [data-theme="dark"] .select{ background:#0B1220; color:#E2E8F0; border-color:#1E2F4A; }
+    [data-theme="dark"] input, [data-theme="dark"] select{ color-scheme: dark; }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -105,6 +111,13 @@
       font-family: 'Inter', 'Cairo', sans-serif;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .header-pill {
       background: rgba(9, 20, 41, 0.45);
       border: 1px solid rgba(223, 200, 168, 0.45);
@@ -113,6 +126,13 @@
       border-radius: 999px;
       font-size: 0.82rem;
       font-weight: 700;
+    }
+
+    #darkBtn {
+      width: auto;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
     }
 
     .main-shell {
@@ -197,6 +217,10 @@
       font-size: 1.08rem;
       font-weight: 800;
       color: var(--navy);
+    }
+
+    [data-theme="dark"] .card-heading h2 {
+      color: var(--gold-light);
     }
 
     .grid-2 {
@@ -291,14 +315,19 @@
     }
 
     .btn-whatsapp {
-      background: linear-gradient(135deg, #22C55E 0%, #15803D 100%);
-      color: #FFFFFF;
+      background: #25D366;
+      color: #fff;
+      border-color: #25D366;
+    }
+
+    .btn-whatsapp:hover {
+      background: #1DA851;
     }
 
     .btn-sm {
       width: auto;
-      padding: 6px 12px;
-      font-size: 0.8rem;
+      padding: 4px 10px;
+      font-size: .8rem;
       border-radius: 8px;
     }
 
@@ -313,7 +342,7 @@
       border-right: 4px solid var(--gold);
       border-radius: 12px;
       margin-bottom: 10px;
-      background: #FAFBFD;
+      background: var(--card);
       transition: background 0.15s ease;
     }
 
@@ -369,6 +398,10 @@
       color: var(--navy);
     }
 
+    [data-theme="dark"] .badge-shift {
+      color: var(--gold-light);
+    }
+
     .badge-wallet {
       background: var(--amber-bg);
       color: var(--amber);
@@ -408,7 +441,7 @@
     }
 
     .statement-card {
-      background: #FFFFFF;
+      background: var(--card);
       border: 2px solid var(--gold);
       border-radius: var(--radius);
       overflow: hidden;
@@ -452,6 +485,10 @@
       margin-bottom: 6px;
     }
 
+    [data-theme="dark"] .stmt-main-title {
+      color: var(--gold-light);
+    }
+
     .stmt-emp-line {
       text-align: center;
       font-size: 0.95rem;
@@ -474,7 +511,7 @@
     }
 
     .att-counter-box {
-      background: #F8FAFC;
+      background: var(--bg);
       border: 1px solid var(--border);
       border-top: 3px solid var(--gold);
       border-radius: 10px;
@@ -489,6 +526,10 @@
       font-size: 1.2rem;
       color: var(--navy);
       margin-top: 2px;
+    }
+
+    [data-theme="dark"] .att-counter-box b {
+      color: var(--gold-light);
     }
 
     .table-wrap {
@@ -521,10 +562,6 @@
       vertical-align: middle;
     }
 
-    table.stmt-table tbody tr:nth-child(even) {
-      background: #FAFBFD;
-    }
-
     table.stmt-table tbody tr:hover {
       background: var(--gold-pale);
     }
@@ -534,7 +571,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 10px 14px;
-      background: #F8FAFC;
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       margin-top: 8px;
@@ -545,13 +582,13 @@
     .net-box {
       background: var(--navy-soft);
       border: 1.5px solid var(--navy);
-      color: var(--navy-dark);
+      color: var(--text);
       font-size: 1rem;
       font-weight: 800;
     }
 
     .kpi-box {
-      background: #FFFFFF;
+      background: var(--card);
       border: 1px solid var(--border);
       border-bottom: 3px solid var(--gold);
       border-radius: 12px;
@@ -573,6 +610,10 @@
       color: var(--navy);
     }
 
+    [data-theme="dark"] .kpi-num {
+      color: var(--gold-light);
+    }
+
     .text-green {
       color: var(--green);
     }
@@ -583,7 +624,7 @@
 
     .week-title {
       background: var(--gold-pale);
-      color: var(--navy-dark);
+      color: var(--text);
       border-right: 4px solid var(--gold);
       padding: 8px 12px;
       border-radius: 8px;
@@ -593,9 +634,9 @@
     }
 
     .week-total td {
-      background: #F1F5F9 !important;
+      background: var(--bg) !important;
       font-weight: 800;
-      color: var(--navy-dark);
+      color: var(--text);
       border-top: 2px solid var(--gold);
     }
 
@@ -605,7 +646,7 @@
       justify-content: space-between;
       gap: 8px;
       padding: 8px 10px;
-      border-bottom: 1px solid #F1F5F9;
+      border-bottom: 1px solid var(--border);
       cursor: pointer;
       border-radius: 8px;
     }
@@ -622,7 +663,7 @@
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-      background: #fff;
+      background: var(--card);
       user-select: none;
     }
 
@@ -651,7 +692,8 @@
     .modal-panel {
       width: 100%;
       max-width: 460px;
-      background: #FFFFFF;
+      background: var(--card);
+      color: var(--text);
       border-radius: var(--radius);
       padding: 20px;
       border-top: 4px solid var(--gold);
@@ -660,7 +702,7 @@
     }
 
     .modal-panel button[aria-label="إغلاق"] {
-      background: #F1F5F9;
+      background: var(--bg);
       border: none;
       width: 30px;
       height: 30px;
@@ -722,6 +764,7 @@
       }
       body {
         background: #FFFFFF !important;
+        color: #1E293B !important;
       }
       .main-shell {
         padding: 0 !important;
@@ -750,7 +793,10 @@
           <div class="brand-sub">GOLDEN CROWN SECURITY SERVICES • دفتر الحسابات والصندوق الذكي</div>
         </div>
       </div>
-      <div class="header-pill">النظام المالي الموحد • حفظ تلقائي محلي</div>
+      <div class="header-actions">
+        <button onclick="toggleDark()" id="darkBtn" class="btn btn-outline">🌙 ليلي</button>
+        <div class="header-pill">النظام المالي الموحد • حفظ تلقائي محلي</div>
+      </div>
     </div>
   </header>
 
@@ -806,7 +852,7 @@
           <div class="card-heading">
             <h2>✅ تحضير جماعي - حاضر الكل</h2>
           </div>
-          <p style="font-size:.88rem;color:#5A6577;line-height:1.8;margin-bottom:10px">اضغط <b>حاضر الكل</b>، يحدد كل الموظفين حاضر. بعدين شيل التحديد عن اللي ما حضر، واضغط <b>حفظ الحضور</b>. وبعدها عدّل اللي ما حضر من (إضافة حركة) وحطه مستأذن أو غايب.</p>
+          <p style="font-size:.88rem;color:var(--text-muted);line-height:1.8;margin-bottom:10px">اضغط <b>حاضر الكل</b>، يحدد كل الموظفين حاضر. بعدين شيل التحديد عن اللي ما حضر، واضغط <b>حفظ الحضور</b>. وبعدها عدّل اللي ما حضر من (إضافة حركة) وحطه مستأذن أو غايب.</p>
           <div class="grid-2" style="gap:10px">
             <div class="field-group">
               <label class="field-label" for="bulkDate">تاريخ التحضير</label>
@@ -839,12 +885,12 @@
               <button class="btn" onclick="monthBulkClear()">❌ إلغاء الكل</button>
               <button class="btn btn-green" onclick="monthBulkSave()">💾 حفظ حضور الشهر</button>
             </div>
-            <div id="monthBulkInfo" style="font-size:.85rem;color:#888;margin-bottom:8px"></div>
+            <div id="monthBulkInfo" style="font-size:.85rem;color:var(--text-muted);margin-bottom:8px"></div>
             <div id="monthBulkList" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px"></div>
-            <div style="font-size:.8rem;color:#888;margin-top:8px">الطريقة: اختر الفرد + الشهر القديم &gt; تحديد كل أيام الشهر &gt; شيل الصح من الأيام اللي ما داومها &gt; حفظ</div>
+            <div style="font-size:.8rem;color:var(--text-muted);margin-top:8px">الطريقة: اختر الفرد + الشهر القديم &gt; تحديد كل أيام الشهر &gt; شيل الصح من الأيام اللي ما داومها &gt; حفظ</div>
           </div>
-          <div style="font-size:.85rem;font-weight:800;color:#0F2040;margin-bottom:8px">المحددين: <span id="bulkCount">0</span> / <span id="bulkTotal">0</span></div>
-          <div id="bulkList" style="max-height:340px;overflow:auto;border:1px solid #E3DDD2;border-radius:12px;padding:10px"></div>
+          <div style="font-size:.85rem;font-weight:800;color:var(--text);margin-bottom:8px">المحددين: <span id="bulkCount">0</span> / <span id="bulkTotal">0</span></div>
+          <div id="bulkList" style="max-height:340px;overflow:auto;border:1px solid var(--border);border-radius:12px;padding:10px"></div>
         </div>
 
         <div class="card">
@@ -895,6 +941,7 @@
           <h2 id="empCountTitle">الموظفين - 60 سجل</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <button class="btn btn-outline btn-sm" onclick="quickRepairEmployees()" title="استعادة أو إصلاح قائمة الموظفين دون مسح الحركات">🔄 استعادة / إصلاح القائمة</button>
+            <button class="btn btn-crimson btn-sm" onclick="emergencyRestore()" style="margin-top:6px">🚨 استرجاع سلف وحضور شهر 11 - طارئ</button>
             <input id="empSearch" class="input" style="width:240px;max-width:100%" oninput="render()" placeholder="بحث باسم الموظف أو الجوال أو الرقم...">
           </div>
         </div>
@@ -934,7 +981,7 @@
           </div>
           <div class="no-print" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;width:100%">
-              <span style="font-size:.9rem;font-weight:800;color:#0F2040">كشف شهر:</span>
+              <span style="font-size:.9rem;font-weight:800;color:var(--text)">كشف شهر:</span>
               <input id="stMonth" type="month" class="input" style="width:auto" onchange="onStatementMonthChange()">
               <button class="btn btn-outline btn-sm" onclick="showAllMonthsStatement()">كل الأشهر</button>
               <span id="stMonthLabel" style="font-size:.85rem;font-weight:800;color:#7A1C2E"></span>
@@ -971,7 +1018,7 @@
           <div class="summary-row net-box" id="stNet">
             <span>الصافي: 0 ر.س</span>
           </div>
-          <div id="stCalcNote" style="background:#F2EEE6;border:1px solid #E3DDD2;border-radius:12px;padding:14px 16px;margin:10px 0;text-align:right;font-size:.9rem;line-height:1.9"></div>
+          <div id="stCalcNote" style="background:var(--gold-pale);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:10px 0;text-align:right;font-size:.9rem;line-height:1.9"></div>
           <div class="no-print" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0">
             <button class="btn" onclick="printStatementFixed()">طباعة / حفظ PDF</button>
             <button class="btn btn-gold" onclick="exportExcel()">تصدير Excel</button>
@@ -1033,7 +1080,7 @@
           <h2>الصندوق الأسبوعي - يبدأ من أول عملية</h2>
           <button class="btn btn-gold btn-sm" onclick="exportCashExcel()">تصدير الصندوق Excel</button>
         </div>
-        <p style="font-size:.85rem;color:#5A6577;margin-bottom:12px">الأسبوع = 7 أيام فيها عمليات. اليوم اللي بدون عملية يتخطى تلقائياً. غير مسلمة = (تحويل اليوم + باقي أمس) - المسلمة. اجمالي = مسلمة + 25% من المسلمة فقط. اسحب الجدول يمين ويسار لعرض كل الأعمدة.</p>
+        <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:12px">الأسبوع = 7 أيام فيها عمليات. اليوم اللي بدون عملية يتخطى تلقائياً. غير مسلمة = (تحويل اليوم + باقي أمس) - المسلمة. اجمالي = مسلمة + 25% من المسلمة فقط. اسحب الجدول يمين ويسار لعرض كل الأعمدة.</p>
         <div id="weeklyFundContainer"></div>
         <div class="table-wrap" style="margin-top:16px">
           <table class="stmt-table">
@@ -1103,7 +1150,7 @@
         <div class="card-heading">
           <h2>النسخ الاحتياطي واستعادة البيانات</h2>
         </div>
-        <p style="font-size:.88rem;color:#5A6577;margin-bottom:14px">
+        <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:14px">
           جميع البيانات محفوظة محلياً على جهازك وتعمل بدون إنترنت. صدر نسخة JSON واستعدها في أي وقت.
         </p>
         <div class="grid-3" style="margin-bottom:16px">
@@ -1166,7 +1213,7 @@
     <div class="modal-panel" style="max-width:380px;text-align:center">
       <div style="font-size:2rem;margin-bottom:6px">⚠️</div>
       <h3 id="confirmTitle" style="color:var(--navy);margin-bottom:6px">تأكيد الإجراء</h3>
-      <p id="confirmDesc" style="font-size:.88rem;color:#5A6577;margin-bottom:18px"></p>
+      <p id="confirmDesc" style="font-size:.88rem;color:var(--text-muted);margin-bottom:18px"></p>
       <div style="display:flex;gap:10px">
         <button id="confirmOkBtn" class="btn btn-crimson">تأكيد</button>
         <button class="btn btn-outline" onclick="closeConfirmModal()">إلغاء</button>
@@ -1312,7 +1359,8 @@
     ];
     const MISSING_SECOND_RECORDS = [
       { n: 1021, name: "مهدي علي مهدي الربابي - اول الليل", phone: "0546433797", salary: 6000 },
-      { n: 1337, name: "فايز البيشي - اخر الليل", phone: "", salary: 3000 },
+      { n: 1198, name: "مهدي علي مهدي الربابي", phone: "0546433797", salary: 6000 },
+      { n: 1337, name: "فايز البيشي - اخر الليل", phone: "0556058649", salary: 3000 },
     ];
     const WALLET_MAP = { 1021:'MAHDI', 1198:'MAHDI', 1235:'FAIZ', 1337:'FAIZ' };
     function walletOf(e){ if(!e) return ''; return WALLET_MAP[Number(e.jobNo||e.id)] || String(e.jobNo||e.id); }
@@ -1538,7 +1586,28 @@
       { n: 1059, d: "2026-11-18", t: "سلفة", a: 250, dir: "عليه" }
     ];
 
-    function seedAllEmployees(resetTxs = true) {
+    function seedAllEmployees(resetTxs = false) {
+      try{
+        localStorage.setItem('BACKUP_BEFORE_RESTORE', JSON.stringify({ emps: emps, txs: txs, cashTxs: cashTxs, date: new Date().toISOString() }));
+      }catch(e){}
+      // دمج فقط - لا تمسح أبداً
+      if (resetTxs || !txs.length) {
+        let keys = new Set(txs.map(t => Number(t.empId)+'-'+t.date+'-'+(t.kind||'')+'-'+Number(t.amount)));
+        NOV_TXS.forEach((x, idx)=>{
+          let key = Number(x.n)+'-'+x.d+'-'+x.t+'-'+Number(x.a);
+          if(!keys.has(key)){
+            txs.push({
+              id: 2000000 + idx + Math.floor(Math.random()*100000),
+              empId: Number(x.n),
+              date: x.d,
+              kind: x.t,
+              type: x.dir === "له" ? 'rateb': 'salaf',
+              amount: Number(x.a),
+              note: x.t
+            });
+          }
+        });
+      }
       let _fixShift = { 1021:'اول الليل', 1198:'صباح', 1235:'اول الليل', 1337:'اخر الليل' };
       const allBase = [...NEW_EMPLOYEES, ...NEW_MORNING_EMPS];
       const map = new Map();
@@ -1558,18 +1627,6 @@
         });
       });
       emps = Array.from(map.values());
-
-      if (resetTxs || !txs.length) {
-        txs = NOV_TXS.map((x, idx) => ({
-          id: Date.now() + idx + 1,
-          empId: Number(x.n),
-          date: x.d,
-          kind: x.t,
-          type: x.dir === 'له' ? 'rateb' : 'salaf',
-          amount: Number(x.a) || 0,
-          note: x.t
-        }));
-      }
       localStorage.setItem(SEED_KEY, '1');
       saveToStorage();
     }
@@ -1779,12 +1836,12 @@
             <span style="display:flex;align-items:center;gap:8px">
               <input type="checkbox" ${checked} onchange="toggleBulkEmp(${id}, this.checked)">
               <b>${escapeHtml(e.name)}</b>
-              <span style="color:#64748B;font-size:.8rem">(${e.jobNo || e.id})</span>
+              <span style="color:var(--text-muted);font-size:.8rem">(${e.jobNo || e.id})</span>
             </span>
             <span class="badge badge-shift">${escapeHtml(e.shift || 'غير محدد')}</span>
           </label>
         `;
-      }).join('') || '<div style="text-align:center;color:#888;padding:12px">لا يوجد موظفين في هذا الفلتر</div>';
+      }).join('') || '<div style="text-align:center;color:var(--text-muted);padding:12px">لا يوجد موظفين في هذا الفلتر</div>';
     }
 
     function toggleBulkEmp(id, isChecked) {
@@ -1962,7 +2019,7 @@
             </div>
           </div>
         `;
-      }).join('') || '<div style="text-align:center;color:#888;padding:18px">لا توجد نتائج مطابقة</div>';
+      }).join('') || '<div style="text-align:center;color:var(--text-muted);padding:18px">لا توجد نتائج مطابقة</div>';
 
       renderBulkList();
     }
@@ -2041,11 +2098,12 @@
             <td>${escapeHtml(t.note || kind)}</td>
             <td class="${colorClass}" style="font-weight:800">${sign}${fmtSAR(t.amount)}</td>
             <td class="no-print">
+              <button class="btn btn-whatsapp btn-sm" onclick="sendTxWhatsApp(${t.id})">📤 إرسال</button>
               <button class="btn btn-crimson btn-sm" onclick="deleteTx(${t.id})">حذف</button>
             </td>
           </tr>
         `;
-      }).join('') || '<tr><td colspan="5" style="color:#888;padding:16px">لا توجد حركات في هذه الفترة</td></tr>';
+      }).join('') || '<tr><td colspan="5" style="color:var(--text-muted);padding:16px">لا توجد حركات في هذه الفترة</td></tr>';
 
       document.getElementById('stSalaf').innerHTML = `<span>إجمالي الخصومات (عليه)</span><span class="text-red">${fmtSAR(res.totalDeduct)}</span>`;
       document.getElementById('stRateb').innerHTML = `<span>إجمالي المستحقات والإضافات (له)</span><span class="text-green">${fmtSAR(res.totalCredit)}</span>`;
@@ -2059,6 +2117,37 @@
         • إجمالي السلف والخصومات (عليه): <b>${fmtSAR(res.totalDeduct)}</b><br>
         • النتيجة النهائية: <b>${netLabel}</b>
       `;
+    }
+
+    // ===== إرسال عملية واحدة واتساب =====
+    function sendTxWhatsApp(txId){
+     let t = txs.find(x => Number(x.id) === Number(txId));
+     if(!t) return;
+     let emp = emps.find(e => Number(e.id) === Number(t.empId) || Number(e.jobNo) === Number(t.empId));
+     if(!emp) emp = emps.find(e => walletIds(walletOf(e)).includes(Number(t.empId)));
+     if(!emp) emp = current;
+     if(!emp){ showToast('ما لقيت الموظف'); return; }
+
+     let phone = formatWhatsAppPhone(emp.phone || '');
+     if(!phone){ alert('رقم جوال '+emp.name+' مو مسجل، سجله من تعديل الموظف أولاً'); return; }
+
+     let kind = resolveTxKind(t);
+     let dir = t.type === 'rateb' ? 'له - مستحق له': (t.type === 'salaf' ? 'عليه - خصم منه': '');
+     let msg = [
+     '👑 التاج الذهبي للخدمات الأمنية',
+     '--------------------------',
+     '🧾 إشعار عملية منفردة',
+     'الموظف: ' + emp.name + ' (' + (emp.jobNo || emp.id) + ')',
+     'التاريخ: ' + t.date,
+     'النوع: ' + kind,
+     'البيان: ' + (t.note || kind),
+     'المبلغ: ' + fmtSAR(t.amount) + ' ر.س',
+     dir ? 'الاتجاه: ' + dir: '',
+     '--------------------------',
+     'هذي عملية واحدة فقط، مو كشف كامل.'
+     ].filter(Boolean).join('\n');
+
+     window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
     }
 
     function deleteTx(txId) {
@@ -2203,7 +2292,7 @@
               <td><button class="btn btn-crimson btn-sm" onclick="deleteCashTx(${c.id})">حذف</button></td>
             </tr>
           `;
-        }).join('') || '<tr><td colspan="5" style="color:#888;padding:16px">لا توجد حركات في الصندوق بعد</td></tr>';
+        }).join('') || '<tr><td colspan="5" style="color:var(--text-muted);padding:16px">لا توجد حركات في الصندوق بعد</td></tr>';
       }
 
       document.getElementById('cashInTotal').textContent = fmtSAR(totalIn);
@@ -2344,7 +2433,7 @@
             <td>${escapeHtml(r.label)}</td>
             <td class="${r.isPositive ? 'text-green' : 'text-red'}" style="font-weight:800">${r.isPositive ? '+' : '-'}${fmtSAR(r.amount)}</td>
           </tr>
-        `).join('') || '<tr><td colspan="5" style="color:#888;padding:16px">لا توجد حركات في هذا الشهر</td></tr>';
+        `).join('') || '<tr><td colspan="5" style="color:var(--text-muted);padding:16px">لا توجد حركات في هذا الشهر</td></tr>';
       }
     }
 
@@ -2422,7 +2511,7 @@
     }
 
     function reseedDemoData() {
-      openConfirmModal('سيتم إعادة تحميل قائمة الموظفين وحركات نوفمبر الأساسية. هل تريد المتابعة؟', () => {
+      openConfirmModal('سيتم دمج بيانات الموظفين وحركات نوفمبر الأساسية بدون مسح الحالي. هل تريد المتابعة؟', () => {
         seedAllEmployees(true);
         render();
         monthBulkInit();
@@ -2475,8 +2564,45 @@
       render();
       renderCashbox();
       renderMonthlyReport();
+      applyDark();
     });
 
+    // ===== استرجاع طارئ - سلف وحضور 11 من الكود =====
+    function emergencyRestore(){
+      if(!confirm('بيرجع سلف وحضور شهر 11 من الكود، بدون مسح الحالي. متأكد؟')) return;
+      let before = txs.length;
+      let keys = new Set(txs.map(t => Number(t.empId)+'-'+t.date+'-'+(t.kind||'')+'-'+Number(t.amount)));
+      let added = 0;
+      NOV_TXS.forEach((x, idx)=>{
+        let key = Number(x.n)+'-'+x.d+'-'+x.t+'-'+Number(x.a);
+        if(!keys.has(key)){
+          txs.push({
+            id: 3000000 + idx + Math.floor(Math.random()*100000),
+            empId: Number(x.n),
+            date: x.d,
+            kind: x.t,
+            type: x.dir === "له" ? 'rateb': 'salaf',
+            amount: Number(x.a),
+            note: x.t
+          });
+          added++;
+        }
+      });
+      saveToStorage();
+      render();
+      alert('تم: كان عندك '+before+' حركة، أضفنا '+added+' حركة من شهر 11. الحين الكشف لازم يطلع.');
+    }
+
+    function applyDark(){
+      let isDark = localStorage.getItem('DARK_MODE')==='1';
+      document.documentElement.setAttribute('data-theme', isDark ? 'dark': 'light');
+      let b = document.getElementById('darkBtn'); if(b) b.textContent = isDark ? '☀️ نهاري': '🌙 ليلي';
+    }
+    function toggleDark(){
+      localStorage.setItem('DARK_MODE', localStorage.getItem('DARK_MODE')==='1' ? '0': '1');
+      applyDark();
+    }
+    applyDark();
     setTimeout(monthBulkInit, 300);
   </script>
 </body>
