@@ -2137,19 +2137,16 @@
 
      let kind = resolveTxKind(t);
      let dir = t.type === 'rateb' ? 'له - مستحق له': (t.type === 'salaf' ? 'عليه - خصم منه': '');
-     let msg = [
+          let msg = [
      '👑 التاج الذهبي للخدمات الأمنية',
      '--------------------------',
      '🧾 إشعار عملية منفردة',
      'الموظف: ' + emp.name + ' (' + (emp.jobNo || emp.id) + ')',
      'التاريخ: ' + t.date,
      'النوع: ' + kind,
-     'البيان: ' + (t.note || kind),
-     'المبلغ: ' + fmtSAR(t.amount) + ' ر.س',
-     dir ? 'الاتجاه: ' + dir: '',
-     '--------------------------',
-     'هذي عملية واحدة فقط، مو كشف كامل.'
-     ].filter(Boolean).join('\n');
+     'المبلغ: ' + fmtSAR(t.amount),
+     '--------------------------'
+     ].join('\n');
 
      window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(msg), '_blank');
     }
