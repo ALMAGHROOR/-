@@ -45,7 +45,7 @@
     }
 
     body {
-      font-family: 'Cairo', '【entity-Inter¦canonical_name=Inter】', sans-serif;
+      font-family: 'Cairo', 'Inter', sans-serif;
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.6;
@@ -501,7 +501,8 @@
 
     table.stmt-table th {
       background: #0F2040;
-      color: #fff;      padding: 10px 12px;
+      color: #fff;
+      padding: 10px 12px;
       font-weight: 700;
       text-align: center;
       border-bottom: 2px solid var(--gold);
@@ -768,6 +769,12 @@
             <div class="field-group">
               <label class="field-label" for="bulkSearch">بحث في القائمة</label>
               <input id="bulkSearch" class="input" placeholder="ابحث باسم الموظف..." oninput="renderBulkList()">
+              <select id="bulkShift" class="select" onchange="bulkShiftChanged()">
+                <option value="الكل">الكل - كل الورديات</option>
+                <option value="اول الليل">أول الليل (12 - 4) - 31 سجل</option>
+                <option value="اخر الليل">آخر الليل (12 - 8) - 9</option>
+                <option value="صباح">صباح (8 - 4) - 12 سجل</option>
+              </select>
             </div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
@@ -1203,6 +1210,19 @@
     function loadFromStorage() {
       try {
         emps = JSON.parse(localStorage.getItem(EMP_KEY) || '[]');
+        // تحديث الموظفين القدام - إضافة الوردية والمحفظة
+        try{
+          emps.forEach(e=>{
+            if(!e.shift) e.shift = SHIFT_MAP[Number(e.jobNo||e.id)] || '';
+            if(!e.wallet) e.wallet = WALLET_MAP[Number(e.jobNo||e.id)] || String(e.jobNo||e.id);
+          });
+          NEW_MORNING_EMPS.forEach(ne=>{
+            if(!emps.some(x=>Number(x.jobNo||x.id)===Number(ne.n))){
+              emps.push({ id: ne.n, jobNo: ne.n, name: ne.name, salary: ne.salary, phone: ne.phone, status: 'نشط', stopDate: null, shift: SHIFT_MAP[Number(ne.n)]||'', wallet: WALLET_MAP[Number(ne.n)]||String(ne.n) });
+            }
+          });
+          emps = emps.filter(e=> Number(e.jobNo||e.id)!==1369);
+        }catch(err){}
         txs = JSON.parse(localStorage.getItem(TX_KEY) || '[]');
         cashTxs = JSON.parse(localStorage.getItem(CASH_KEY) || '[]');
       } catch (e) {
@@ -1212,11 +1232,10 @@
       }
     }
 
-    // ===== البيانات - 57 موظف =====
+    // ===== البيانات - 56 موظف بعد حذف 1369 =====
     const NEW_EMPLOYEES = [
       { n: 1198, name: "مهدي علي مهدي الربابي", phone: "0546433797", salary: 6000 },
       { n: 1213, name: "حسن إبراهيم مفرح قريش", phone: "0535911026", salary: 3000 },
-      { n: 1369, name: "عبدالرحمن عيسى مكي القفي", phone: "0544766145", salary: 3000 },
       { n: 1329, name: "محمد هاشم طاهر الهاشم", phone: "0583881338", salary: 3000 },
       { n: 1338, name: "محمد سعيد منصور الحرز", phone: "0597074965", salary: 3000 },
       { n: 1102, name: "أحمد محمد محمد هزازي", phone: "0538771950", salary: 3000 },
@@ -1271,7 +1290,9 @@
       { n: 1123, name: "يحيى محمد عيلان العبسي", phone: "0542451422", salary: 3000 },
       { n: 1122, name: "أيمن محمد جاسم بوحمد", phone: "0599954457", salary: 3000 },
       { n: 1361, name: "منصور علي منصور المؤمن", phone: "0550685587", salary: 3000 },
-    ];    const NOV_TXS = [
+    ];
+
+    const NOV_TXS = [
       { n: 1102, d: "2026-11-04", t: "سلفة", a: 250, dir: "عليه" },
       { n: 1102, d: "2026-11-10", t: "سلفة", a: 125, dir: "عليه" },
       { n: 1102, d: "2026-11-12", t: "سلفة", a: 125, dir: "عليه" },
@@ -1412,15 +1433,50 @@
       { n: 1198, d: "2026-11-30", t: "راتب", a: 6000, dir: "له" },
     ];
 
+    // أول الليل 31 | آخر الليل 9 | صباح 12 | المجموع 52 سجل
+    // 1369 محذوف - ما نحتاجه
+    const SHIFT_MAP = {
+      1020:'اول الليل',1039:'اول الليل',1021:'اول الليل',1290:'اول الليل',1024:'اول الليل',1105:'اول الليل',1161:'اول الليل',1261:'اول الليل',1330:'اول الليل',1342:'اول الليل',1366:'اول الليل',1250:'اول الليل',1139:'اول الليل',1357:'اول الليل',1305:'اول الليل',1078:'اول الليل',1333:'اول الليل',1329:'اول الليل',1308:'اول الليل',1041:'اول الليل',1345:'اول الليل',1235:'اول الليل',1236:'اول الليل',1023:'اول الليل',1285:'اول الليل',1363:'اول الليل',1370:'اول الليل',1372:'اول الليل',1377:'اول الليل',1375:'اول الليل',1373:'اول الليل',
+      1220:'اخر الليل',1291:'اخر الليل',1138:'اخر الليل',1175:'اخر الليل',1218:'اخر الليل',1120:'اخر الليل',1337:'اخر الليل',1123:'اخر الليل',1122:'اخر الليل',
+      1198:'صباح',1376:'صباح',1107:'صباح',1378:'صباح',1371:'صباح',1102:'صباح',1016:'صباح',1010:'صباح',1365:'صباح',1297:'صباح',1059:'صباح',1368:'صباح'
+    };
+    const NEW_MORNING_EMPS = [
+      { n: 1376, name: "علي حقوي", phone: "", salary: 3000 },
+      { n: 1107, name: "عبدالواحد الزبيدي", phone: "", salary: 3000 },
+      { n: 1378, name: "فيصل بلم", phone: "0563372525", salary: 3000 },
+      { n: 1371, name: "حسين حقوي", phone: "", salary: 3000 },
+    ];
+    // ===== المحفظة فقط تندمج - السجلين يبقون سجلين =====
+    // 1- مهدي: 1021 + 1198 = MAHDI | 2- فايز: 1235 + 1337 = FAIZ
+    const WALLET_MAP = { 1021:'MAHDI', 1198:'MAHDI', 1235:'FAIZ', 1337:'FAIZ' };
+    function walletOf(e){ if(!e) return ''; return WALLET_MAP[Number(e.jobNo||e.id)] || String(e.jobNo||e.id); }
+    function walletIds(wallet){
+      let ids=[]; emps.forEach(e=>{ if(walletOf(e)===String(wallet)) ids.push(Number(e.id)); });
+      return ids.length ? ids: [Number(wallet)];
+    }
+    function walletLabel(e){
+      let w=walletOf(e);
+      if(w==='MAHDI') return ' [محفظة MAHDI - سجلين]';
+      if(w==='FAIZ') return ' [محفظة FAIZ - سجلين]';
+      return '';
+    }
+    let bulkShift = 'الكل';
+    function bulkShiftChanged(){
+      bulkShift = document.getElementById('bulkShift').value || 'الكل';
+      bulkSelected.clear(); renderBulkList();
+      showToast('وردية: ' + bulkShift + ' - حدد الكل ثم استثن اللي ما حضر');
+    }
+    function bulkFilteredList(){
+      return emps.filter(e => e.status!=='موقوف' && (bulkShift==='الكل' || (e.shift||SHIFT_MAP[Number(e.jobNo||e.id)]||'')===bulkShift));
+    }
+
     function seedAllEmployees() {
-      emps = NEW_EMPLOYEES.map(e => ({
-        id: e.n,
-        jobNo: e.n,
-        name: e.name,
-        salary: e.salary,
-        phone: e.phone,
-        status: 'نشط',
-        stopDate: null
+      let _all = NEW_EMPLOYEES.slice();
+      NEW_MORNING_EMPS.forEach(ne => { if (!_all.some(x => Number(x.n) === Number(ne.n))) _all.push(ne); });
+      emps = _all.map(e => ({
+        id: e.n, jobNo: e.n, name: e.name, salary: e.salary, phone: e.phone, status: 'نشط', stopDate: null,
+        shift: SHIFT_MAP[Number(e.n)] || '',
+        wallet: WALLET_MAP[Number(e.n)] || String(e.n)
       }));
       txs = NOV_TXS.map((x, i) => ({
         id: 2000000 + i,
@@ -1441,7 +1497,8 @@
     }
 
     function calcMonthNet(e, monthStr) {
-      let list = txs.filter(x => Number(x.eid) === Number(e.id) && (x.date || '').startsWith(monthStr));
+      let _wids = walletIds(walletOf(e));
+      let list = txs.filter(x => _wids.includes(Number(x.eid)) && (x.date || '').startsWith(monthStr) && !(String(x.kind || '').includes('حاضر') && Number(x.eid) !== Number(e.id)));
       let endDate = e.stopDate || '9999-12-31';
       let base = Number(e.salary) || 3000;
       if (e.stopDate && e.stopDate.slice(0, 7) < monthStr) {
@@ -1557,23 +1614,28 @@
       document.getElementById('empJobNo').value = '';
       showToast('تم حفظ الموظف ' + n);
     }
+
     // ===== تحضير جماعي =====
     let bulkSelected = new Set();
+    function bulkToggle(id, on){ if(on) bulkSelected.add(Number(id)); else bulkSelected.delete(Number(id)); document.getElementById('bulkCount').textContent=bulkSelected.size; }
+    function bulkDeselectAll(){ bulkSelected.clear(); renderBulkList(); }
     function renderBulkList(){
       let box=document.getElementById('bulkList'); if(!box) return;
       let q=(document.getElementById('bulkSearch')?.value||'').trim();
-      let list=emps.filter(e=>e.status!=='موقوف' && (!q || (e.name||'').includes(q) || String(e.phone||'').includes(q)));
-      document.getElementById('bulkTotal').textContent=emps.filter(e=>e.status!=='موقوف').length;
+      let list=bulkFilteredList().filter(e=> (!q || (e.name||'').includes(q) || String(e.phone||'').includes(q)));
+      document.getElementById('bulkTotal').textContent=bulkFilteredList().length;
       document.getElementById('bulkCount').textContent=bulkSelected.size;
       if(!list.length){ box.innerHTML='<div style="padding:10px;color:#888">لا يوجد موظفين</div>'; return; }
       box.innerHTML=list.map(e=>{
         let checked=bulkSelected.has(Number(e.id))?'checked':'';
-        return '<label style="display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid #F0EDE6;cursor:pointer"><input type="checkbox" '+checked+' onchange="bulkToggle('+Number(e.id)+',this.checked)" style="width:20px;height:20px;accent-color:#0F8A5F"><span style="flex:1;font-weight:700">'+escapeHtml(e.name)+'</span><span style="font-size:.8rem;color:#888">'+escapeHtml(e.jobNo||e.id)+'</span></label>';
+        return '<label style="display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid #F0EDE6;cursor:pointer"><input type="checkbox" '+checked+' onchange="bulkToggle('+Number(e.id)+',this.checked)" style="width:20px;height:20px;accent-color:#0F8A5F"><span style="flex:1;font-weight:700">'+escapeHtml(e.name)+'</span><span style="font-size:.8rem;color:#888">'+escapeHtml(e.jobNo||e.id)+' - '+(e.shift||SHIFT_MAP[Number(e.jobNo||e.id)]||'بدون وردية')+walletLabel(e)+'</span></label>';
       }).join('');
     }
-    function bulkToggle(id, on){ if(on) bulkSelected.add(Number(id)); else bulkSelected.delete(Number(id)); document.getElementById('bulkCount').textContent=bulkSelected.size; }
-    function bulkSelectAll(){ emps.forEach(e=>{ if(e.status!=='موقوف') bulkSelected.add(Number(e.id)); }); renderBulkList(); showToast('تم تحديد الكل حاضر - شيل اللي ما حضر'); }
-    function bulkDeselectAll(){ bulkSelected.clear(); renderBulkList(); }
+    function bulkSelectAll(){
+      bulkFilteredList().forEach(e=> bulkSelected.add(Number(e.id)));
+      renderBulkList();
+      showToast('تم تحديد الكل - وردية: '+bulkShift+' - شيل اللي ما حضر');
+    }
     function bulkSave(){
       let date=document.getElementById('bulkDate').value || todayStr();
       if(bulkSelected.size===0){ showToast('حدد موظف واحد على الأقل'); return; }
@@ -1581,13 +1643,15 @@
       bulkSelected.forEach(id=>{
         let exists=txs.find(x=>Number(x.eid)===Number(id) && x.date===date && String(x.kind||'').includes('حاضر'));
         if(exists){ skipped++; return; }
-        txs.push({ id: Date.now()+Math.floor(Math.random()*100000)+added, eid:Number(id), type:'rateb', kind:'حاضر', amount:100, note:'حاضر', date:date });
+        let _e = emps.find(x=>Number(x.id)===Number(id));
+        let _sh = _e ? (_e.shift||SHIFT_MAP[Number(_e.jobNo||_e.id)]||bulkShift): bulkShift;
+        txs.push({ id: Date.now()+Math.floor(Math.random()*100000)+added, eid:Number(id), type:'rateb', kind:'حاضر', amount:100, note:'حاضر - '+_sh, date:date, shift:_sh });
         added++;
       });
       save(); render(); renderBulkList();
       showToast('تم حفظ الحضور: '+added+' - موجود مسبقاً: '+skipped);
-      if(confirm('تم حفظ الحضور لـ '+added+' موظف. تبي تشيل التحديد وتبدأ تعدل الغايبين؟')){ bulkDeselectAll(); }
     }
+
     function addTx() {
       let eid = Number(document.getElementById('selEmp').value);
       let t = document.getElementById('type').value;
@@ -1649,7 +1713,9 @@
       document.getElementById('note').value = '';
       handleTypeChange();
       showToast('تم ' + label + ': ' + fmtSAR(finalAmount));
-    }    function openEditEmpModal(id) {
+    }
+
+    function openEditEmpModal(id) {
       let e = emps.find(x => Number(x.id) === Number(id));
       if (!e) return;
       document.getElementById('editEmpId').value = e.id;
@@ -1762,7 +1828,6 @@
 
       let rawDed = list.filter(x => x.type === 'salaf').reduce((s, x) => s + Number(x.amount), 0);
       let otherDed = Math.max(0, rawDed - (totalSalfa + totalGhayeb + totalMostazen + totalMukhalafa + totalKharaj + totalSahb));
-      // الاستئذان انخصم من الراتب، لا نخصمه مرة ثانية
       let ded = totalSalfa + totalGhayeb + totalMukhalafa + totalKharaj + totalSahb + otherDed;
       let totalAdd = list.filter(x => x.type === 'rateb').reduce((s, x) => s + Number(x.amount), 0);
 
@@ -1814,7 +1879,6 @@
       if (totalTaghtiya) html += '<div>إجمالي التغطية: <b>' + fmtSAR(totalTaghtiya) + '</b></div>';
       if (totalHaderExtra) html += '<div>إجمالي الحضور / إضافي: <b>' + fmtSAR(totalHaderExtra) + '</b></div>';
       html += '<div>إجمالي المستحقات = <b>' + fmtSAR(totalAdd) + '</b></div>';
-      // تم حذف سطر التحقق - الزحمة
       html += '<div style="font-weight:800;color:#7A1C2E;margin-top:6px">' + (net >= 0 ? 'الصافي للموظف = ' + fmtSAR(net) : 'الصافي للشركة = ' + fmtSAR(Math.abs(net))) + '</div>';
       cn.innerHTML = html;
 
@@ -1880,7 +1944,9 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }    function exportExcel() {
+    }
+
+    function exportExcel() {
       let e = emps.find(x => Number(x.id) === Number(current));
       if (!e) return;
       let from = document.getElementById('stFrom').value;
@@ -2085,7 +2151,9 @@
     function calcIjmali(musallama) {
       let m = Number(musallama) || 0;
       return m + (m * 0.25);
-    }    function renderCashbox() {
+    }
+
+    function renderCashbox() {
       let sorted = [...cashTxs].sort((a, b) => a.date.localeCompare(b.date) || Number(a.id) - Number(b.id));
       let tin = 0;
       let tout = 0;
@@ -2275,7 +2343,7 @@
     }
 
     function reseedDemoData() {
-      openConfirm('استعادة بيانات الموظفين', 'سيتم تحميل بيانات الموظفين الجديدة (57 موظف + كشف نوفمبر). هل تود المتابعة؟', () => {
+      openConfirm('استعادة بيانات الموظفين', 'سيتم تحميل بيانات الموظفين الجديدة (56 موظف + كشف نوفمبر). هل تود المتابعة؟', () => {
         localStorage.removeItem(SEED_KEY);
         emps = [];
         txs = [];
@@ -2288,13 +2356,13 @@
     function quickRepairEmployees() {
       openConfirm(
         'استعادة / إصلاح قائمة الموظفين',
-        'سيتم استعادة الموظفين الناقصين وإصلاح الحقول المفقودة من القائمة الأساسية (57 موظف) مع الإبقاء على جميع الحركات المسجلة.',
+        'سيتم استعادة الموظفين الناقصين وإصلاح الحقول المفقودة من القائمة الأساسية مع الإبقاء على جميع الحركات المسجلة.',
         () => {
           let added = 0;
           let fixed = 0;
           let byId = new Map(emps.map(e => [Number(e.id), e]));
 
-          NEW_EMPLOYEES.forEach(item => {
+          [...NEW_EMPLOYEES,...NEW_MORNING_EMPS].forEach(item => {
             let existing = byId.get(Number(item.n)) || emps.find(e => Number(e.jobNo) === Number(item.n));
             if (!existing) {
               emps.push({
@@ -2338,7 +2406,9 @@
         renderMonthlyReport();
         showToast('تم مسح جميع البيانات');
       });
-    }    function render() {
+    }
+
+    function render() {
       let sel = document.getElementById('selEmp');
       let prev = sel.value;
       if (emps.length) {
@@ -2466,7 +2536,9 @@
       } catch (e) {
         window.print();
       }
-    }    function sendSingleTx(id) {
+    }
+
+    function sendSingleTx(id) {
       var tx = txs.find(function (x) { return Number(x.id) === Number(id); });
       if (!tx) return;
       var e = emps.find(function (x) { return Number(x.id) === Number(tx.eid); });
