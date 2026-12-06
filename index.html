@@ -1994,7 +1994,7 @@
       if (!listEl) return;
 
       listEl.innerHTML = filtered.map(e => {
-        const stats = calcMonthNet(e, '');
+        const stats = calcMonthNet(e, currentMonthStr());
         const net = stats.net;
         const badgeClass = net > 0 ? 'badge-emp' : (net < 0 ? 'badge-co' : 'badge-zero');
         const netLabel = net > 0 ? `له: ${fmtSAR(net)}` : (net < 0 ? `عليه: ${fmtSAR(Math.abs(net))}` : 'متوازن: 0 ر.س');
@@ -2035,7 +2035,7 @@
       current = emp;
       statementAllMonths = false;
       const stMonth = document.getElementById('stMonth');
-      if (stMonth && !stMonth.value) stMonth.value = '2026-11';
+     if (stMonth) stMonth.value = currentMonthStr();
       document.getElementById('stFrom').value = '';
       document.getElementById('stTo').value = '';
       document.getElementById('statement').style.display = 'block';
