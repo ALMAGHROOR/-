@@ -1405,13 +1405,16 @@
         seedAllEmployees(false);
       }
 
-      // إجبار وردية مهدي وفايز الصحيحة + إضافة الناقص
+      // إجبار وردية مهدي وفايز الصحيحة + تحديث الجوال + إضافة الناقص
       let _fixShift = { 1021:'اول الليل', 1198:'صباح', 1235:'اول الليل', 1337:'اخر الليل' };
+      let _phoneMap = {};
+      [...NEW_EMPLOYEES,...NEW_MORNING_EMPS,...MISSING_SECOND_RECORDS].forEach(x=>{ if(x.phone) _phoneMap[Number(x.n)] = x.phone; });
       emps.forEach(e=>{
         let _id = Number(e.jobNo||e.id);
         if(_fixShift[_id]) e.shift = _fixShift[_id];
         else if(!e.shift) e.shift = SHIFT_MAP[_id] || '';
         if(!e.wallet) e.wallet = WALLET_MAP[_id] || String(_id);
+        if(_phoneMap[_id]) e.phone = _phoneMap[_id];
       });
       NEW_MORNING_EMPS.forEach(ne=>{
         if(!emps.some(x=>Number(x.jobNo||x.id)===Number(ne.n))){
@@ -1657,6 +1660,7 @@
           if (_fixShift[id]) cur.shift = _fixShift[id];
           else if (!cur.shift) cur.shift = SHIFT_MAP[id] || '';
           cur.wallet = WALLET_MAP[id] || String(id);
+          if (item.phone) cur.phone = item.phone;
         }
       });
       emps = emps.filter(e => Number(e.jobNo || e.id) !== 1369);
