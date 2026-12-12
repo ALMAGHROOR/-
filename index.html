@@ -8,9 +8,15 @@
   <link rel="icon" href="IMG_2775.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="التاج الذهبي">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#0F2040">
+  <link rel="manifest" href="manifest.json">
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+  </script>
   <style>
     /* ===== متغيرات الهوية البصرية والألوان (كحلي + ذهبي) ===== */
     :root {
@@ -50,7 +56,7 @@
     }
 
     body {
-      font-family: 'Cairo', 'Inter', sans-serif;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Cairo', 'Inter', sans-serif;
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.6;
@@ -108,7 +114,7 @@
       color: var(--gold-light);
       font-weight: 700;
       letter-spacing: 0.8px;
-      font-family: 'Inter', 'Cairo', sans-serif;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Inter', 'Cairo', sans-serif;
     }
 
     .header-actions {
@@ -469,7 +475,7 @@
     .stmt-banner-sub {
       font-size: 0.75rem;
       color: var(--gold-light);
-      font-family: 'Inter', sans-serif;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Inter', sans-serif;
       letter-spacing: 0.6px;
     }
 
@@ -2035,7 +2041,7 @@
       current = emp;
       statementAllMonths = false;
       const stMonth = document.getElementById('stMonth');
-     if (stMonth) stMonth.value = currentMonthStr();
+      if (stMonth) stMonth.value = currentMonthStr();
       document.getElementById('stFrom').value = '';
       document.getElementById('stTo').value = '';
       document.getElementById('statement').style.display = 'block';
@@ -2136,8 +2142,7 @@
      if(!phone){ alert('رقم جوال '+emp.name+' مو مسجل، سجله من تعديل الموظف أولاً'); return; }
 
      let kind = resolveTxKind(t);
-     let dir = t.type === 'rateb' ? 'له - مستحق له': (t.type === 'salaf' ? 'عليه - خصم منه': '');
-          let msg = [
+     let msg = [
      '👑 التاج الذهبي للخدمات الأمنية',
      '--------------------------',
      '🧾 إشعار عملية منفردة',
