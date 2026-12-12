@@ -1656,19 +1656,13 @@
         else if (kind === 'مستأذن' || kind === 'مستاذن') mostazenDays++;
         else if (kind === 'غايب') ghayebDays++;
         else otherCount++;
-
-        // التغطية بس هي اللي تزيد على الراتب
         if (kind === 'تغطية') extraCredit += amt;
-        // السلفة والمخالفة وخرج تنحسب مثل ما هي
         else if (kind === 'سلفة' || kind === 'مخالفة' || kind === 'خرج لظروف خاصة' || kind === 'سحب التغطية') otherDeduct += amt;
       });
 
-      // القاعدة النهائية: كل الشهور 30 يوم حتى لو 31
       const daily = (Number(emp.salary) || 3000) / 30;
-      const dedMostazen = mostazenDays * daily; // الاستئذان: 100
-      const dedGhayeb = ghayebDays * daily * 2; // الغياب: 200 = 100 مخالفة + 100 يوم ما ينحسب
-
-      // المستحقات ثابتة = الراتب + تغطية فقط، ما تنقص
+      const dedMostazen = mostazenDays * daily;
+      const dedGhayeb = ghayebDays * daily * 2;
       const totalCredit = (Number(emp.salary) || 3000) + extraCredit;
       const totalDeduct = dedMostazen + dedGhayeb + otherDeduct;
       const net = totalCredit - totalDeduct;
