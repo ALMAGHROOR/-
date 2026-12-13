@@ -1385,8 +1385,8 @@
       { n: 1371, name: "حسين حقوي", phone: "", salary: 3000 },
     ];
     const MISSING_SECOND_RECORDS = [
-      { n: 1021, name: "مهدي علي مهدي الربابي - اول الليل", phone: "0546433797", salary: 6000 },
-      { n: 1198, name: "مهدي علي مهدي الربابي", phone: "0546433797", salary: 6000 },
+      { n: 1021, name: "مهدي علي مهدي الربابي - اول الليل", phone: "0563241933", salary: 6000 },
+      { n: 1198, name: "مهدي علي مهدي الربابي", phone: "0563241933", salary: 6000 },
       { n: 1337, name: "فايز البيشي - اخر الليل", phone: "0556058649", salary: 3000 },
     ];
     const WALLET_MAP = { 1021:'MAHDI', 1198:'MAHDI', 1235:'FAIZ', 1337:'FAIZ' };
@@ -1420,14 +1420,14 @@
     }
     function monthBulkInit(){
       let sel = document.getElementById('monthEmp'); if(!sel) return;
-      sel.innerHTML = emps.filter(e=>e.status!=='موقوف').map(e=>'<option value="'+e.id+'">'+escapeHtml(e.name)+' - '+(e.jobNo||e.id)+' - '+(e.shift||'')+'</option>').join('');
+      sel.innerHTML = emps.filter(e=>e.status!=='موقوف').map(e=>'<option value="'+e.id+'">'+escapeHtml(shortEmpName(e.name))+' - '+(e.jobNo||e.id)+' - '+(e.shift||'')+'</option>').join('');
       let m = document.getElementById('monthBulk'); if(m && !m.value) m.value = currentMonthStr();
       monthBulkEmp = Number(sel.value||0);
       renderMonthBulk();
     }
 
     const NEW_EMPLOYEES = [
-      { n: 1198, name: "مهدي علي مهدي الربابي", phone: "0546433797", salary: 6000 },
+      { n: 1198, name: "مهدي علي مهدي الربابي", phone: "0563241933", salary: 6000 },
       { n: 1213, name: "حسن إبراهيم مفرح قريش", phone: "0535911026", salary: 3000 },
       { n: 1329, name: "محمد هاشم طاهر الهاشم", phone: "0583881338", salary: 3000 },
       { n: 1338, name: "محمد سعيد منصور الحرز", phone: "0597074965", salary: 3000 },
@@ -1441,7 +1441,7 @@
       { n: 1368, name: "حسن عبيد الحسين عبيد العبدالعال", phone: "0570557182", salary: 3000 },
       { n: 1020, name: "أحمد علي ناصر العسيري", phone: "0555532725", salary: 3000 },
       { n: 1039, name: "علي محسن إبراهيم مجرشي", phone: "0508894878", salary: 3000 },
-      { n: 1021, name: "مهدي علي مهدي الربابي - اول الليل", phone: "0546433797", salary: 6000 },
+      { n: 1021, name: "مهدي علي مهدي الربابي - اول الليل", phone: "0563241933", salary: 6000 },
       { n: 1290, name: "فهد معيوف مرزوق أحمد", phone: "0502230639", salary: 3000 },
       { n: 1024, name: "صالحة حسن مسبب الزيلعي", phone: "0543699353", salary: 3000 },
       { n: 1309, name: "حسين يحيى حسين دارسي", phone: "0566266547", salary: 3000 },
@@ -1858,7 +1858,7 @@
           <label class="bulk-item">
             <span style="display:flex;align-items:center;gap:8px">
               <input type="checkbox" ${checked} onchange="toggleBulkEmp(${id}, this.checked)">
-              <b>${escapeHtml(e.name)}</b>
+              <b>${escapeHtml(shortEmpName(e.name))}</b>
               <span style="color:var(--text-muted);font-size:.8rem">(${e.jobNo || e.id})</span>
             </span>
             <span class="badge badge-shift">${escapeHtml(e.shift || 'غير محدد')}</span>
@@ -2007,7 +2007,7 @@
       if (selEmp) {
         const prev = selEmp.value;
         selEmp.innerHTML = emps.map(e =>
-          `<option value="${e.id}">${escapeHtml(e.name)} (${e.jobNo || e.id}) ${e.shift ? '- ' + escapeHtml(e.shift) : ''}</option>`
+          `<option value="${e.id}">${escapeHtml(shortEmpName(e.name))} (${e.jobNo || e.id}) ${e.shift ? '- ' + escapeHtml(e.shift) : ''}</option>`
         ).join('');
         if (prev) selEmp.value = prev;
       }
@@ -2026,7 +2026,7 @@
           <div class="emp-row">
             <div>
               <div class="emp-name">
-                <span>${escapeHtml(e.name)}</span>
+                <span>${escapeHtml(shortEmpName(e.name))}</span>
                 <span class="badge badge-shift">#${e.jobNo || e.id}</span>
                 ${e.shift ? `<span class="badge badge-shift">${escapeHtml(e.shift)}</span>` : `<span class="badge badge-zero">غير محدد</span>`}
                 ${wLabel ? `<span class="badge badge-wallet">${escapeHtml(wLabel)}</span>` : ''}
@@ -2092,6 +2092,12 @@
       refreshCurrentStatement();
     }
 
+    function shortEmpName(full) {
+      const parts = String(full || '').trim().split(/\s+/);
+      if (parts.length <= 2) return String(full || '');
+      return parts[0] + ' ' + parts[parts.length - 1];
+    }
+
     function refreshCurrentStatement() {
       if (!current) return;
       const mVal = statementAllMonths ? '' : (document.getElementById('stMonth').value || '');
@@ -2101,8 +2107,9 @@
       const res = calcMonthNet(current, (fromVal || toVal) ? '' : mVal, fromVal, toVal);
       const sorted = [...res.list].sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
-      document.getElementById('stTitle').textContent = `الموظف: ${current.name} (${current.jobNo || current.id})${walletLabel(current)}`;
-      document.getElementById('stMeta').textContent = `الراتب الأساسي: ${fmtSAR(current.salary)} | أجر اليوم (30 يوم): ${fmtSAR(res.daily)} | الوردية: ${current.shift || 'غير محدد'}`;
+      document.getElementById('stTitle').textContent = `الموظف: ${shortEmpName(current.name)} (${current.jobNo || current.id})`;
+      document.getElementById('stMeta').textContent = '';
+      document.getElementById('stMeta').style.display = 'none';
       document.getElementById('stMonthLabel').textContent = statementAllMonths ? 'عرض: كل الأشهر' : (mVal ? `شهر: ${formatArabicMonthYear(mVal)}` : '');
       document.getElementById('stCountBadge').textContent = `عدد الحركات: ${sorted.length}`;
 
@@ -2165,7 +2172,7 @@
      '👑 التاج الذهبي للخدمات الأمنية',
      '--------------------------',
      '🧾 إشعار عملية منفردة',
-     'الموظف: ' + emp.name + ' (' + (emp.jobNo || emp.id) + ')',
+     'الموظف: ' + shortEmpName(emp.name) + ' (' + (emp.jobNo || emp.id) + ')',
      'التاريخ: ' + t.date,
      'النوع: ' + kind,
      'الملاحظة: ' + (t.note || '-'),
@@ -2189,78 +2196,25 @@
       const stmtEl = document.getElementById('statement');
       if (!stmtEl) return;
 
+      // ننسخ الكشف ونحذف الأزرار
       const clone = stmtEl.cloneNode(true);
       clone.style.display = 'block';
-      clone.style.marginTop = '0';
-      clone.style.boxShadow = 'none';
       clone.querySelectorAll('.no-print').forEach(el => el.remove());
 
-      const printWin = window.open('', '_blank', 'width=900,height=700');
-      if (!printWin) {
-        window.print();
-        return;
-      }
+      // iframe مخفي في نفس الصفحة - ما يفتح تبويب جديد
+      let frame = document.getElementById('printFrame');
+      if (frame) frame.remove();
+      frame = document.createElement('iframe');
+      frame.id = 'printFrame';
+      frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
+      document.body.appendChild(frame);
 
-      printWin.document.open();
-      printWin.document.write(`
-        <!DOCTYPE html>
-        <html lang="ar" dir="rtl">
-        <head>
-          <meta charset="UTF-8">
-          <title>كشف حساب - ${escapeHtml(current.name)}</title>
-          <style>
-            * { box-sizing: border-box; margin: 0; padding: 0; }
-            body {
-              font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Cairo', sans-serif;
-              background: #fff;
-              color: #1E293B;
-              padding: 16px;
-              line-height: 1.5;
-            }
-            .statement-card { border: 2px solid #C5A880; border-radius: 12px; overflow: hidden; }
-            .stmt-banner {
-              background: #0F2040;
-              color: #fff;
-              padding: 12px 16px;
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-              border-bottom: 3px solid #C5A880;
-            }
-            .stmt-banner-title { font-weight: 800; color: #C5A880; font-size: 1.05rem; }
-            .stmt-banner-sub { font-size: 0.72rem; color: #DFC8A8; }
-            .stmt-body { padding: 14px; }
-            .stmt-main-title { text-align: center; font-size: 1.15rem; font-weight: 800; color: #0F2040; margin-bottom: 4px; }
-            .stmt-emp-line { text-align: center; font-weight: 700; font-size: 0.92rem; margin-bottom: 2px; }
-            .stmt-period-line { text-align: center; font-size: 0.8rem; color: #5A6577; margin-bottom: 10px; }
-            .att-counters-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-            .att-counter-box { border: 1px solid #CBD5E1; border-top: 3px solid #C5A880; border-radius: 8px; padding: 6px; text-align: center; font-size: 0.78rem; }
-            .att-counter-box b { display: block; font-size: 1rem; color: #0F2040; }
-            .table-wrap { border: 1px solid #CBD5E1; border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
-            table.stmt-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
-            table.stmt-table th { background: #0F2040; color: #fff; padding: 6px 8px; text-align: center; }
-            table.stmt-table td { padding: 6px 8px; border-bottom: 1px solid #E2E8F0; text-align: center; }
-            .summary-row { display: flex; justify-content: space-between; padding: 7px 12px; border: 1px solid #E2E8F0; border-radius: 8px; margin-top: 6px; font-weight: 700; font-size: 0.85rem; }
-            .net-box { background: #EEF2F7; border: 1.5px solid #0F2040; font-weight: 800; }
-            #stDetailNote { margin-top: 10px; padding: 10px 12px; border: 1px dashed #9B7F58; border-radius: 8px; background: #FAF5EE; font-size: 0.84rem; font-weight: 700; color: #0F2040; line-height: 1.7; }
-            .text-green { color: #15803D; }
-            .text-red { color: #B91C1C; }
-            @page { size: A4 portrait; margin: 10mm; }
-          </style>
-        </head>
-        <body>
-          ${clone.outerHTML}
-          <script>
-            window.onload = function() {
-              setTimeout(function() {
-                window.print();
-              }, 200);
-            };
-          <\/script>
-        </body>
-        </html>
-      `);
-      printWin.document.close();
+      const doc = frame.contentDocument || frame.contentWindow.document;
+      doc.open();
+      doc.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>كشف حساب</title><style>body{font-family:system-ui,sans-serif;padding:16px}.statement-card{border:2px solid #C5A880;border-radius:12px;overflow:hidden} table{width:100%;border-collapse:collapse} th,td{border:1px solid #ddd;padding:8px;text-align:center} @page{size:A4 portrait;margin:10mm}</style></head><body>${clone.outerHTML}</body></html>`);
+      doc.close();
+      setTimeout(() => frame.contentWindow.focus(), 200);
+      setTimeout(() => frame.contentWindow.print(), 400);
     }
 
     function sendStatementWhatsApp() {
@@ -2271,7 +2225,7 @@
       const netText = res.net >= 0 ? `له ${fmtSAR(res.net)}` : `عليه ${fmtSAR(Math.abs(res.net))}`;
       const msg = [
         `التاج الذهبي للخدمات الأمنية`,
-        `كشف حساب: ${current.name} (${current.jobNo || current.id})`,
+        `كشف حساب: ${shortEmpName(current.name)} (${current.jobNo || current.id})`,
         mVal ? `الفترة: ${formatArabicMonthYear(mVal)}` : `الفترة: كل الأشهر`,
         `إجمالي المستحقات: ${fmtSAR(res.totalCredit)}`,
         `إجمالي السلف: ${fmtSAR(res.salafTotal)}`,
