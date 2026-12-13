@@ -206,6 +206,10 @@
       box-shadow: var(--shadow);
     }
 
+    .card-body.collapsed {
+      display: none;
+    }
+
     .card-heading {
       display: flex;
       align-items: center;
@@ -760,19 +764,6 @@
         font-size: 1.12rem;
       }
     }
-
-    @media print {
-      body.printing-statement * { visibility: hidden; }
-      body.printing-statement #statement,
-      body.printing-statement #statement * { visibility: visible; }
-      body.printing-statement #statement {
-        position: absolute !important;
-        top: 0;
-        right: 0;
-        width: 100% !important;
-        display: block !important;
-      }
-    }
   </style>
 </head>
 <body>
@@ -802,140 +793,161 @@
 
     <section id="pane-employees" class="tab-pane active">
       <div class="grid-2 no-print">
-        <div class="card">
+        <div class="card" id="cardAddEmp">
           <div class="card-heading">
             <h2>➕ إضافة موظف</h2>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleCardCollapse('bodyAddEmp', this)">➖ تصغير</button>
           </div>
-          <div class="field-group">
-            <label class="field-label" for="empName">اسم الموظف</label>
-            <input id="empName" class="input" placeholder="اسم الموظف">
+          <div class="card-body" id="bodyAddEmp">
+            <div class="field-group">
+              <label class="field-label" for="empName">اسم الموظف</label>
+              <input id="empName" class="input" placeholder="اسم الموظف">
+            </div>
+            <div class="grid-2" style="gap:10px">
+              <div class="field-group">
+                <label class="field-label" for="empSalary">الراتب الشهري (ر.س)</label>
+                <input id="empSalary" class="input" type="number" placeholder="3000">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="empPhone">رقم الجوال - واتساب</label>
+                <input id="empPhone" class="input" type="tel" dir="ltr" placeholder="05XXXXXXXX">
+              </div>
+            </div>
+            <div class="grid-2" style="gap:10px">
+              <div class="field-group">
+                <label class="field-label" for="empJobNo">الرقم الوظيفي</label>
+                <input id="empJobNo" class="input" type="number" placeholder="مثال 1102">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="empShift">الوردية</label>
+                <select id="empShift" class="select">
+                  <option value="">بدون تحديد</option>
+                  <option value="اول الليل">أول الليل</option>
+                  <option value="اخر الليل">آخر الليل</option>
+                  <option value="صباح">صباح</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn" onclick="addEmp()">حفظ الموظف</button>
           </div>
-          <div class="grid-2" style="gap:10px">
-            <div class="field-group">
-              <label class="field-label" for="empSalary">الراتب الشهري (ر.س)</label>
-              <input id="empSalary" class="input" type="number" placeholder="3000">
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="empPhone">رقم الجوال - واتساب</label>
-              <input id="empPhone" class="input" type="tel" dir="ltr" placeholder="05XXXXXXXX">
-            </div>
-          </div>
-          <div class="grid-2" style="gap:10px">
-            <div class="field-group">
-              <label class="field-label" for="empJobNo">الرقم الوظيفي</label>
-              <input id="empJobNo" class="input" type="number" placeholder="مثال 1102">
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="empShift">الوردية</label>
-              <select id="empShift" class="select">
-                <option value="">بدون تحديد</option>
-                <option value="اول الليل">أول الليل</option>
-                <option value="اخر الليل">آخر الليل</option>
-                <option value="صباح">صباح</option>
-              </select>
-            </div>
-          </div>
-          <button class="btn" onclick="addEmp()">حفظ الموظف</button>
         </div>
 
         <div class="card no-print" id="bulkCard">
           <div class="card-heading">
             <h2>✅ تحضير جماعي - حاضر الكل</h2>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleCardCollapse('bodyBulk', this)">➖ تصغير</button>
           </div>
-          <p style="font-size:.88rem;color:var(--text-muted);line-height:1.8;margin-bottom:10px">اضغط <b>حاضر الكل</b>، يحدد كل الموظفين حاضر. بعدين شيل التحديد عن اللي ما حضر، واضغط <b>حفظ الحضور</b>. وبعدها عدّل اللي ما حضر من (إضافة حركة) وحطه مستأذن أو غايب.</p>
-          <div class="grid-2" style="gap:10px">
-            <div class="field-group">
-              <label class="field-label" for="bulkDate">تاريخ التحضير</label>
-              <input id="bulkDate" class="input" type="date">
-            </div>
-            <div class="field-group">
-              <label class="field-label" for="bulkSearch">بحث في القائمة</label>
-              <input id="bulkSearch" class="input" placeholder="ابحث باسم الموظف..." oninput="renderBulkList()">
-              <select id="bulkShift" class="select" style="margin-top:6px" onchange="bulkShiftChanged()">
-                <option value="الكل">الكل - كل الورديات</option>
-                <option value="اول الليل">أول الليل - 31 سجل</option>
-                <option value="اخر الليل">آخر الليل - 9</option>
-                <option value="صباح">صباح - 12 سجل</option>
-              </select>
-            </div>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
-            <button class="btn btn-gold" onclick="bulkSelectAll()">✅ حاضر الكل - تحديد الكل</button>
-            <button class="btn btn-outline" onclick="bulkDeselectAll()">إلغاء تحديد الكل</button>
-            <button class="btn btn-crimson" onclick="bulkSave()">💾 حفظ الحضور للمحددين</button>
-          </div>
-          <div class="card" style="margin-top:12px">
-            <h3 style="margin:0 0 8px">📅 تحضير شهر كامل لفرد واحد - كشف قديم</h3>
-            <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <select id="monthEmp" class="select" style="flex:1" onchange="monthBulkSelected.clear();renderMonthBulk()"></select>
-              <input id="monthBulk" type="month" class="input" style="flex:1" onchange="monthBulkSelected.clear();renderMonthBulk()">
+          <div class="card-body" id="bodyBulk">
+            <p style="font-size:.88rem;color:var(--text-muted);line-height:1.8;margin-bottom:10px">اضغط <b>حاضر الكل</b>، يحدد كل الموظفين حاضر. بعدين شيل التحديد عن اللي ما حضر، واضغط <b>حفظ الحضور</b>. وبعدها عدّل اللي ما حضر من (إضافة حركة) وحطه مستأذن أو غايب.</p>
+            <div class="grid-2" style="gap:10px">
+              <div class="field-group">
+                <label class="field-label" for="bulkDate">تاريخ التحضير</label>
+                <input id="bulkDate" class="input" type="date">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="bulkSearch">بحث في القائمة</label>
+                <input id="bulkSearch" class="input" placeholder="ابحث بالاسم أو الرقم الوظيفي..." oninput="renderBulkList()">
+                <select id="bulkShift" class="select" style="margin-top:6px" onchange="bulkShiftChanged()">
+                  <option value="الكل">الكل - كل الفلاتر</option>
+                  <option value="صباح">صباح</option>
+                  <option value="اول الليل">أول الليل</option>
+                  <option value="اخر الليل">آخر الليل</option>
+                  <option value="غير محدد">غير محدد</option>
+                  <option value="مستقيل">مستقيل</option>
+                  <option value="موقوف">موقوف</option>
+                </select>
+              </div>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
-              <button class="btn btn-gold" onclick="monthBulkSelectAll()">✅ تحديد كل أيام الشهر</button>
-              <button class="btn" onclick="monthBulkClear()">❌ إلغاء الكل</button>
-              <button class="btn btn-green" onclick="monthBulkSave()">💾 حفظ حضور الشهر</button>
+              <button class="btn btn-gold" onclick="bulkSelectAll()">✅ حاضر الكل - تحديد الكل</button>
+              <button class="btn btn-outline" onclick="bulkDeselectAll()">إلغاء تحديد الكل</button>
+              <button class="btn btn-crimson" onclick="bulkSave()">💾 حفظ الحضور للمحددين</button>
             </div>
-            <div id="monthBulkInfo" style="font-size:.85rem;color:var(--text-muted);margin-bottom:8px"></div>
-            <div id="monthBulkList" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px"></div>
-            <div style="font-size:.8rem;color:var(--text-muted);margin-top:8px">الطريقة: اختر الفرد + الشهر القديم &gt; تحديد كل أيام الشهر &gt; شيل الصح من الأيام اللي ما داومها &gt; حفظ</div>
+            <div class="card" style="margin-top:12px">
+              <h3 style="margin:0 0 8px">📅 تحضير شهر كامل لفرد واحد - كشف قديم</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <select id="monthEmp" class="select" style="flex:1" onchange="monthBulkSelected.clear();renderMonthBulk()"></select>
+                <input id="monthBulk" type="month" class="input" style="flex:1" onchange="monthBulkSelected.clear();renderMonthBulk()">
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+                <button class="btn btn-gold" onclick="monthBulkSelectAll()">✅ تحديد كل أيام الشهر</button>
+                <button class="btn" onclick="monthBulkClear()">❌ إلغاء الكل</button>
+                <button class="btn btn-green" onclick="monthBulkSave()">💾 حفظ حضور الشهر</button>
+              </div>
+              <div id="monthBulkInfo" style="font-size:.85rem;color:var(--text-muted);margin-bottom:8px"></div>
+              <div id="monthBulkList" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px"></div>
+              <div style="font-size:.8rem;color:var(--text-muted);margin-top:8px">الطريقة: اختر الفرد + الشهر القديم &gt; تحديد كل أيام الشهر &gt; شيل الصح من الأيام اللي ما داومها &gt; حفظ</div>
+            </div>
+            <div style="font-size:.85rem;font-weight:800;color:var(--text);margin-bottom:8px">المحددين: <span id="bulkCount">0</span> / <span id="bulkTotal">0</span></div>
+            <div id="bulkList" style="max-height:340px;overflow:auto;border:1px solid var(--border);border-radius:12px;padding:10px"></div>
           </div>
-          <div style="font-size:.85rem;font-weight:800;color:var(--text);margin-bottom:8px">المحددين: <span id="bulkCount">0</span> / <span id="bulkTotal">0</span></div>
-          <div id="bulkList" style="max-height:340px;overflow:auto;border:1px solid var(--border);border-radius:12px;padding:10px"></div>
         </div>
 
-        <div class="card">
+        <div class="card" id="cardAddTx">
           <div class="card-heading">
             <h2>📝 إضافة حركة - الكشف الموحد</h2>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleCardCollapse('bodyAddTx', this)">➖ تصغير</button>
           </div>
-          <div class="field-group">
-            <label class="field-label" for="selEmp">اختر الموظف</label>
-            <select id="selEmp" class="select"></select>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="type">نوع الحركة</label>
-            <select id="type" class="select" onchange="handleTypeChange()">
-              <option value="hader">1 - حاضر</option>
-              <option value="ghayeb">2 - غايب</option>
-              <option value="mostazen">3 - مستأذن</option>
-              <option value="salfa">4 - سلفة</option>
-              <option value="mukhalafa">5 - مخالفة</option>
-              <option value="rateb">6 - راتب</option>
-              <option value="taghtiya">7 - تغطية</option>
-              <option value="sahb_taghtiya">8 - سحب التغطية</option>
-              <option value="istiqala">9 - استقالة</option>
-              <option value="mawqoof">10 - موقوف عن العمل</option>
-              <option value="unmawqoof">11 - فك الإيقاف</option>
-              <option value="kharaj">12 - خرج لظروف خاصة</option>
-            </select>
-          </div>
-          <div class="grid-2" style="gap:10px">
+          <div class="card-body" id="bodyAddTx">
             <div class="field-group">
-              <label class="field-label" for="amount">المبلغ</label>
-              <input id="amount" class="input" type="number" value="">
+              <label class="field-label" for="selEmp">اختر الموظف</label>
+              <select id="selEmp" class="select"></select>
             </div>
             <div class="field-group">
-              <label class="field-label" for="date">التاريخ</label>
-              <input id="date" class="input" type="date">
+              <label class="field-label" for="type">نوع الحركة</label>
+              <select id="type" class="select" onchange="handleTypeChange()">
+                <option value="hader">1 - حاضر</option>
+                <option value="ghayeb">2 - غايب</option>
+                <option value="mostazen">3 - مستأذن</option>
+                <option value="salfa">4 - سلفة</option>
+                <option value="mukhalafa">5 - مخالفة</option>
+                <option value="rateb">6 - راتب</option>
+                <option value="taghtiya">7 - تغطية</option>
+                <option value="sahb_taghtiya">8 - سحب التغطية</option>
+                <option value="istiqala">9 - استقالة</option>
+                <option value="mawqoof">10 - موقوف عن العمل</option>
+                <option value="unmawqoof">11 - فك الإيقاف</option>
+                <option value="kharaj">12 - خرج لظروف خاصة</option>
+              </select>
             </div>
+            <div class="grid-2" style="gap:10px">
+              <div class="field-group">
+                <label class="field-label" for="amount">المبلغ</label>
+                <input id="amount" class="input" type="number" value="">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="date">التاريخ</label>
+                <input id="date" class="input" type="date">
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="note">الملاحظة المفصلة / البيان</label>
+              <input id="note" class="input" value="" placeholder="اكتب ملاحظة مفصلة عن الحركة...">
+            </div>
+            <button class="btn btn-gold" onclick="addTx()">إضافة الحركة للكشف الموحد</button>
           </div>
-          <div class="field-group">
-            <label class="field-label" for="note">البيان</label>
-            <input id="note" class="input" value="" placeholder="تفاصيل إضافية (اختياري)">
-          </div>
-          <button class="btn btn-gold" onclick="addTx()">إضافة الحركة للكشف الموحد</button>
         </div>
       </div>
 
-      <div class="card no-print">
+      <div class="card no-print" id="cardEmpList">
         <div class="card-heading">
           <h2 id="empCountTitle">الموظفين - 60 سجل</h2>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <button class="btn btn-outline btn-sm" onclick="quickRepairEmployees()" title="استعادة أو إصلاح قائمة الموظفين دون مسح الحركات">🔄 استعادة / إصلاح القائمة</button>
-            <button class="btn btn-crimson btn-sm" onclick="emergencyRestore()" style="margin-top:6px">🚨 استرجاع سلف وحضور شهر 11 - طارئ</button>
-            <input id="empSearch" class="input" style="width:240px;max-width:100%" oninput="render()" placeholder="بحث باسم الموظف أو الجوال أو الرقم...">
+            <select id="stmtFilter" class="select" style="width:auto" onchange="render()">
+              <option value="الكل">الكشف الموحد: الكل</option>
+              <option value="صباح">صباح</option>
+              <option value="اول الليل">أول الليل</option>
+              <option value="غير محدد">غير محدد</option>
+              <option value="مستقيل">مستقيل</option>
+              <option value="موقوف">موقوف</option>
+            </select>
+            <input id="empSearch" class="input" style="width:240px;max-width:100%" oninput="render()" placeholder="بحث بالاسم أو الرقم...">
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleCardCollapse('bodyEmpList', this)">➖ تصغير</button>
           </div>
         </div>
-        <div id="empList"></div>
+        <div class="card-body" id="bodyEmpList">
+          <div id="empList"></div>
+        </div>
       </div>
 
       <div class="statement-card" id="statement" style="display:none">
@@ -988,7 +1000,7 @@
                 <tr>
                   <th>التاريخ</th>
                   <th>النوع</th>
-                  <th>البيان</th>
+                  <th>الملاحظة المفصلة / البيان</th>
                   <th>المبلغ</th>
                   <th class="no-print">إجراءات</th>
                 </tr>
@@ -997,7 +1009,15 @@
             </table>
           </div>
           <div class="summary-row" id="stSalaf">
-            <span>إجمالي الخصومات</span>
+            <span>إجمالي السلف</span>
+            <span>0 ر.س</span>
+          </div>
+          <div class="summary-row" id="stMukhalafa">
+            <span>إجمالي المخالفات</span>
+            <span>0 ر.س</span>
+          </div>
+          <div class="summary-row" id="stDeductAll">
+            <span>إجمالي الخصومات (استئذان + غياب + سلف/مخالفات)</span>
             <span>0 ر.س</span>
           </div>
           <div class="summary-row" id="stRateb">
@@ -1006,6 +1026,10 @@
           </div>
           <div class="summary-row net-box" id="stNet">
             <span>الصافي: 0 ر.س</span>
+          </div>
+          <div id="stDetailNote" style="margin-top:10px;padding:12px 14px;border:1px dashed var(--gold-dark);border-radius:10px;background:var(--gold-pale);font-size:0.88rem;font-weight:700;color:var(--navy);line-height:1.8">
+            <div id="stNoteLine">ملاحظة: الراتب - السلف - الغياب - الاستئذان - المخالفات = الصافي</div>
+            <div id="stPayoutLine">المبلغ الذي يصرف للموظف = 0 ر.س</div>
           </div>
           <div class="no-print" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0">
             <button class="btn" onclick="printStatementFixed()">حفظ PDF</button>
@@ -1035,53 +1059,61 @@
       <div class="card">
         <div class="card-heading">
           <h2>تسجيل حركة صندوق جديدة</h2>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleCardCollapse('bodyCashForm', this)">➖ تصغير</button>
         </div>
-        <div class="grid-2" style="gap:10px">
-          <div class="field-group">
-            <label class="field-label" for="cashType">نوع الحركة</label>
-            <select id="cashType" class="select">
-              <option value="in">وارد / مقبوضات (+)</option>
-              <option value="out">صادر / مصروفات (-)</option>
-            </select>
+        <div class="card-body" id="bodyCashForm">
+          <div class="grid-2" style="gap:10px">
+            <div class="field-group">
+              <label class="field-label" for="cashType">نوع الحركة</label>
+              <select id="cashType" class="select">
+                <option value="in">وارد / مقبوضات (+)</option>
+                <option value="out">صادر / مصروفات (-)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cashAmount">المبلغ</label>
+              <input id="cashAmount" class="input" type="number" placeholder="0">
+            </div>
           </div>
-          <div class="field-group">
-            <label class="field-label" for="cashAmount">المبلغ</label>
-            <input id="cashAmount" class="input" type="number" placeholder="0">
+          <div class="grid-2" style="gap:10px">
+            <div class="field-group">
+              <label class="field-label" for="cashDate">التاريخ</label>
+              <input id="cashDate" class="input" type="date">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cashNote">البيان</label>
+              <input id="cashNote" class="input" value="" placeholder="تفاصيل الحركة">
+            </div>
           </div>
+          <button class="btn btn-gold" onclick="addCashTx()">حفظ في الصندوق</button>
         </div>
-        <div class="grid-2" style="gap:10px">
-          <div class="field-group">
-            <label class="field-label" for="cashDate">التاريخ</label>
-            <input id="cashDate" class="input" type="date">
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="cashNote">البيان</label>
-            <input id="cashNote" class="input" value="" placeholder="تفاصيل الحركة">
-          </div>
-        </div>
-        <button class="btn btn-gold" onclick="addCashTx()">حفظ في الصندوق</button>
       </div>
 
       <div class="card">
         <div class="card-heading">
           <h2>الصندوق الأسبوعي - يبدأ من أول عملية</h2>
-          <button class="btn btn-gold btn-sm" onclick="exportCashExcel()">تصدير الصندوق Excel</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-gold btn-sm" onclick="exportCashExcel()">تصدير الصندوق Excel</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleCardCollapse('bodyCashTable', this)">➖ تصغير</button>
+          </div>
         </div>
-        <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:12px">الأسبوع = 7 أيام فيها عمليات. اليوم اللي بدون عملية يتخطى تلقائياً. غير مسلمة = (تحويل اليوم + باقي أمس) - المسلمة. اجمالي = مسلمة + 25% من المسلمة فقط. اسحب الجدول يمين ويسار لعرض كل الأعمدة.</p>
-        <div id="weeklyFundContainer"></div>
-        <div class="table-wrap" style="margin-top:16px">
-          <table class="stmt-table">
-            <thead>
-              <tr>
-                <th>التاريخ</th>
-                <th>البيان</th>
-                <th>المبلغ</th>
-                <th>الرصيد التراكمي</th>
-                <th>حذف</th>
-              </tr>
-            </thead>
-            <tbody id="cashTableBody"></tbody>
-          </table>
+        <div class="card-body" id="bodyCashTable">
+          <p style="font-size:.85rem;color:var(--text-muted);margin-bottom:12px">الأسبوع = 7 أيام فيها عمليات. اليوم اللي بدون عملية يتخطى تلقائياً. غير مسلمة = (تحويل اليوم + باقي أمس) - المسلمة. اجمالي = مسلمة + 25% من المسلمة فقط. اسحب الجدول يمين ويسار لعرض كل الأعمدة.</p>
+          <div id="weeklyFundContainer"></div>
+          <div class="table-wrap" style="margin-top:16px">
+            <table class="stmt-table">
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>البيان</th>
+                  <th>المبلغ</th>
+                  <th>الرصيد التراكمي</th>
+                  <th>حذف</th>
+                </tr>
+              </thead>
+              <tbody id="cashTableBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -1093,39 +1125,42 @@
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <input id="monthPicker" type="month" class="input" style="width:auto" onchange="renderMonthlyReport()">
             <button class="btn btn-gold btn-sm" onclick="exportMonthlyExcel()">تصدير الشهر Excel</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleCardCollapse('bodyMonthly', this)">➖ تصغير</button>
           </div>
         </div>
-        <div class="grid-2" style="margin-bottom:16px">
-          <div class="kpi-box">
-            <div class="kpi-label">إجمالي الخصومات</div>
-            <div class="kpi-num text-red" id="mSalaf">0 ر.س</div>
+        <div class="card-body" id="bodyMonthly">
+          <div class="grid-2" style="margin-bottom:16px">
+            <div class="kpi-box">
+              <div class="kpi-label">إجمالي الخصومات</div>
+              <div class="kpi-num text-red" id="mSalaf">0 ر.س</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">إجمالي المستحقات</div>
+              <div class="kpi-num text-green" id="mRateb">0 ر.س</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">وارد الصندوق (الشهر)</div>
+              <div class="kpi-num text-green" id="mCashIn">0 ر.س</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">صادر الصندوق (الشهر)</div>
+              <div class="kpi-num text-red" id="mCashOut">0 ر.س</div>
+            </div>
           </div>
-          <div class="kpi-box">
-            <div class="kpi-label">إجمالي المستحقات</div>
-            <div class="kpi-num text-green" id="mRateb">0 ر.س</div>
+          <div class="table-wrap">
+            <table class="stmt-table">
+              <thead>
+                <tr>
+                  <th>التاريخ</th>
+                  <th>القسم</th>
+                  <th>النوع</th>
+                  <th>الاسم / البيان</th>
+                  <th>المبلغ</th>
+                </tr>
+              </thead>
+              <tbody id="monthlyTableBody"></tbody>
+            </table>
           </div>
-          <div class="kpi-box">
-            <div class="kpi-label">وارد الصندوق (الشهر)</div>
-            <div class="kpi-num text-green" id="mCashIn">0 ر.س</div>
-          </div>
-          <div class="kpi-box">
-            <div class="kpi-label">صادر الصندوق (الشهر)</div>
-            <div class="kpi-num text-red" id="mCashOut">0 ر.س</div>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table class="stmt-table">
-            <thead>
-              <tr>
-                <th>التاريخ</th>
-                <th>القسم</th>
-                <th>النوع</th>
-                <th>الاسم / البيان</th>
-                <th>المبلغ</th>
-              </tr>
-            </thead>
-            <tbody id="monthlyTableBody"></tbody>
-          </table>
         </div>
       </div>
     </section>
@@ -1133,21 +1168,25 @@
     <section id="pane-backup" class="tab-pane">
       <div class="card">
         <div class="card-heading">
-          <h2>النسخ الاحتياطي واستعادة البيانات</h2>
+          <h2>النسخ الاحتياطي، الإصلاح والدمج</h2>
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleCardCollapse('bodyBackup', this)">➖ تصغير</button>
         </div>
-        <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:14px">
-          جميع البيانات محفوظة محلياً على جهازك وتعمل بدون إنترنت. صدر نسخة JSON واستعدها في أي وقت.
-        </p>
-        <div class="grid-3" style="margin-bottom:16px">
-          <button class="btn" onclick="exportBackupJSON()">تحميل نسخة JSON</button>
-          <label class="btn btn-gold" style="cursor:pointer">
-            استعادة ملف JSON
-            <input type="file" accept=".json" style="display:none" onchange="importBackupJSON(event)">
-          </label>
-          <button class="btn btn-outline" onclick="reseedDemoData()">استعادة بيانات الموظفين</button>
-        </div>
-        <div style="display:flex;justify-content:flex-end">
-          <button class="btn btn-crimson btn-sm" onclick="clearAllStorage()">مسح جميع البيانات نهائياً</button>
+        <div class="card-body" id="bodyBackup">
+          <p style="font-size:.88rem;color:var(--text-muted);margin-bottom:14px">
+            جميع العمليات تعمل بنظام <b>الدمج بدون حذف</b>. زر الإصلاح يستعيد المفقود من النسخة المحفوظة ويبقي كل ما هو جديد، وتصدير/استيراد JSON يدمج البيانات دون حذف أي إضافة أحدث.
+          </p>
+
+          <button onclick="repairAndRestore()" style="width:100%;padding:14px;border-radius:12px;border:1px solid var(--navy);background:#fff;color:#0F2040;font-weight:bold;cursor:pointer">🔄 إصلاح واستعادة - بدون حذف</button>
+          <div id="repairMsg" style="text-align:center;margin-top:8px;color:green;font-weight:700"></div>
+
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button onclick="exportAllData()" style="flex:1;padding:12px;border-radius:12px;border:none;background:#0F2040;color:#fff;font-weight:bold;cursor:pointer">📤 تصدير كل البيانات</button>
+            <label style="flex:1;padding:12px;border-radius:12px;border:none;background:#C5A880;color:#0F2040;font-weight:bold;text-align:center;cursor:pointer">📥 استيراد<input type="file" accept=".json" onchange="importAllData(event)" hidden></label>
+          </div>
+
+          <div style="display:flex;justify-content:flex-end;margin-top:18px">
+            <button class="btn btn-crimson btn-sm" onclick="clearAllStorage()">مسح جميع البيانات نهائياً</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1177,12 +1216,14 @@
         <input id="editEmpJobNo" class="input" type="number">
       </div>
       <div class="field-group">
-        <label class="field-label" for="editEmpShift">الوردية</label>
+        <label class="field-label" for="editEmpShift">الوردية / الحالة</label>
         <select id="editEmpShift" class="select">
-          <option value="">بدون تحديد</option>
+          <option value="">غير محدد</option>
           <option value="اول الليل">أول الليل</option>
           <option value="اخر الليل">آخر الليل</option>
           <option value="صباح">صباح</option>
+          <option value="مستقيل">مستقيل</option>
+          <option value="موقوف">موقوف</option>
         </select>
       </div>
       <div style="display:flex;gap:10px;margin-top:14px">
@@ -1217,6 +1258,13 @@
       }[m]));
     }
 
+    function toggleCardCollapse(bodyId, btn) {
+      const body = document.getElementById(bodyId);
+      if (!body) return;
+      const isCollapsed = body.classList.toggle('collapsed');
+      if (btn) btn.textContent = isCollapsed ? '➕ توسيع' : '➖ تصغير';
+    }
+
     const TX_RULES = {
       hader: { label: 'حاضر', type: 'info', autoAmount: 0, category: 'attendance', badgeClass: 'kind-hader', hint: 'حاضر' },
       ghayeb: { label: 'غايب', type: 'salaf', autoAmount: 200, category: 'attendance', badgeClass: 'kind-ghayeb', hint: 'غايب' },
@@ -1243,6 +1291,7 @@
       if (String(l || '').includes('تغطية')) return TX_RULES.taghtiya;
       if (String(l || '').includes('راتب')) return TX_RULES.rateb;
       if (String(l || '').includes('مستاذن') || String(l || '').includes('مستأذن')) return TX_RULES.mostazen;
+      if (String(l || '').includes('مخالفة')) return TX_RULES.mukhalafa;
       if (String(l || '').includes('خرج')) return TX_RULES.kharaj;
       return t === 'rateb' ? TX_RULES.rateb : TX_RULES.salfa;
     }
@@ -1316,6 +1365,12 @@
       localStorage.setItem(EMP_KEY, JSON.stringify(emps));
       localStorage.setItem(TX_KEY, JSON.stringify(txs));
       localStorage.setItem(CASH_KEY, JSON.stringify(cashTxs));
+      localStorage.setItem('daftaar_data', JSON.stringify({ employees: emps, txs, cashTxs }));
+      localStorage.setItem('daftaar_backup', JSON.stringify({ employees: emps, txs, cashTxs, date: new Date().toISOString() }));
+    }
+
+    function saveAll() {
+      saveToStorage();
     }
 
     const SHIFT_MAP = {
@@ -1351,8 +1406,17 @@
       bulkShift = document.getElementById('bulkShift').value || 'الكل';
       bulkSelected.clear(); renderBulkList();
     }
+    function matchEmpFilter(e, filterVal) {
+      if (!filterVal || filterVal === 'الكل') return true;
+      const sh = String(e.shift || SHIFT_MAP[Number(e.jobNo || e.id)] || '').trim();
+      const st = String(e.status || '').trim();
+      if (filterVal === 'موقوف') return st === 'موقوف' || sh === 'موقوف';
+      if (filterVal === 'مستقيل') return st === 'مستقيل' || sh === 'مستقيل';
+      if (filterVal === 'غير محدد') return !sh || sh === 'غير محدد';
+      return sh === filterVal;
+    }
     function bulkFilteredList(){
-      return emps.filter(e => e.status!=='موقوف' && (bulkShift==='الكل' || (e.shift||SHIFT_MAP[Number(e.jobNo||e.id)]||'')===bulkShift));
+      return emps.filter(e => matchEmpFilter(e, bulkShift));
     }
     function monthBulkInit(){
       let sel = document.getElementById('monthEmp'); if(!sel) return;
@@ -1360,45 +1424,6 @@
       let m = document.getElementById('monthBulk'); if(m && !m.value) m.value = currentMonthStr();
       monthBulkEmp = Number(sel.value||0);
       renderMonthBulk();
-    }
-
-    function loadFromStorage() {
-      try {
-        emps = JSON.parse(localStorage.getItem(EMP_KEY) || '[]');
-        txs = JSON.parse(localStorage.getItem(TX_KEY) || '[]');
-        cashTxs = JSON.parse(localStorage.getItem(CASH_KEY) || '[]');
-      } catch (e) {
-        emps = [];
-        txs = [];
-        cashTxs = [];
-      }
-
-      if (!emps.length && !localStorage.getItem(SEED_KEY)) {
-        seedAllEmployees(false);
-      }
-
-      let _fixShift = { 1021:'اول الليل', 1198:'صباح', 1235:'اول الليل', 1337:'اخر الليل' };
-      let _phoneMap = {};
-      [...NEW_EMPLOYEES,...NEW_MORNING_EMPS,...MISSING_SECOND_RECORDS].forEach(x=>{ if(x.phone) _phoneMap[Number(x.n)] = x.phone; });
-      emps.forEach(e=>{
-        let _id = Number(e.jobNo||e.id);
-        if(_fixShift[_id]) e.shift = _fixShift[_id];
-        else if(!e.shift) e.shift = SHIFT_MAP[_id] || '';
-        if(!e.wallet) e.wallet = WALLET_MAP[_id] || String(_id);
-        if(_phoneMap[_id]) e.phone = _phoneMap[_id];
-      });
-      NEW_MORNING_EMPS.forEach(ne=>{
-        if(!emps.some(x=>Number(x.jobNo||x.id)===Number(ne.n))){
-          emps.push({ id: ne.n, jobNo: ne.n, name: ne.name, salary: ne.salary, phone: ne.phone, status: 'نشط', stopDate: null, shift: SHIFT_MAP[Number(ne.n)]||'', wallet: WALLET_MAP[Number(ne.n)]||String(ne.n) });
-        }
-      });
-      MISSING_SECOND_RECORDS.forEach(ne=>{
-        if(!emps.some(x=>Number(x.jobNo||x.id)===Number(ne.n))){
-          emps.push({ id: ne.n, jobNo: ne.n, name: ne.name, salary: ne.salary, phone: ne.phone, status: 'نشط', stopDate: null, shift: _fixShift[Number(ne.n)]||'', wallet: WALLET_MAP[Number(ne.n)]||String(ne.n) });
-        }
-      });
-      emps = emps.filter(e=> Number(e.jobNo||e.id)!==1369);
-      saveToStorage();
     }
 
     const NEW_EMPLOYEES = [
@@ -1559,9 +1584,21 @@
       { n: 1059, d: "2026-11-18", t: "سلفة", a: 250, dir: "عليه" }
     ];
 
+    const SEED_EMPLOYEES = [...NEW_EMPLOYEES, ...NEW_MORNING_EMPS, ...MISSING_SECOND_RECORDS].map(item => ({
+      id: Number(item.n),
+      jobNo: Number(item.n),
+      name: item.name,
+      salary: Number(item.salary) || 3000,
+      phone: item.phone || '',
+      status: 'نشط',
+      stopDate: null,
+      shift: SHIFT_MAP[Number(item.n)] || '',
+      wallet: WALLET_MAP[Number(item.n)] || String(item.n)
+    }));
+
     function seedAllEmployees(resetTxs = false) {
       try{
-        localStorage.setItem('BACKUP_BEFORE_RESTORE', JSON.stringify({ emps: emps, txs: txs, cashTxs: cashTxs, date: new Date().toISOString() }));
+        localStorage.setItem('BACKUP_BEFORE_RESTORE', JSON.stringify({ emps, txs, cashTxs, date: new Date().toISOString() }));
       }catch(e){}
       if (resetTxs || !txs.length) {
         let keys = new Set(txs.map(t => Number(t.empId)+'-'+t.date+'-'+(t.kind||'')+'-'+Number(t.amount)));
@@ -1603,40 +1640,43 @@
       saveToStorage();
     }
 
-    function quickRepairEmployees() {
+    function loadFromStorage() {
+      try {
+        emps = JSON.parse(localStorage.getItem(EMP_KEY) || '[]');
+        txs = JSON.parse(localStorage.getItem(TX_KEY) || '[]');
+        cashTxs = JSON.parse(localStorage.getItem(CASH_KEY) || '[]');
+      } catch (e) {
+        emps = [];
+        txs = [];
+        cashTxs = [];
+      }
+
+      if (!emps.length && !localStorage.getItem(SEED_KEY)) {
+        seedAllEmployees(false);
+      }
+
       let _fixShift = { 1021:'اول الليل', 1198:'صباح', 1235:'اول الليل', 1337:'اخر الليل' };
-      const existingMap = new Map(emps.map(e => [Number(e.jobNo || e.id), e]));
-      const allBase = [...NEW_EMPLOYEES, ...NEW_MORNING_EMPS, ...MISSING_SECOND_RECORDS];
-      let added = 0;
-      allBase.forEach(item => {
-        const id = Number(item.n);
-        if (id === 1369) return;
-        if (!existingMap.has(id)) {
-          emps.push({
-            id: id,
-            jobNo: id,
-            name: item.name,
-            salary: Number(item.salary) || 3000,
-            phone: item.phone || '',
-            status: 'نشط',
-            stopDate: null,
-            shift: _fixShift[id] || SHIFT_MAP[id] || '',
-            wallet: WALLET_MAP[id] || String(id)
-          });
-          added++;
-        } else {
-          const cur = existingMap.get(id);
-          if (_fixShift[id]) cur.shift = _fixShift[id];
-          else if (!cur.shift) cur.shift = SHIFT_MAP[id] || '';
-          cur.wallet = WALLET_MAP[id] || String(id);
-          if (item.phone) cur.phone = item.phone;
+      let _phoneMap = {};
+      [...NEW_EMPLOYEES,...NEW_MORNING_EMPS,...MISSING_SECOND_RECORDS].forEach(x=>{ if(x.phone) _phoneMap[Number(x.n)] = x.phone; });
+      emps.forEach(e=>{
+        let _id = Number(e.jobNo||e.id);
+        if(_fixShift[_id]) e.shift = _fixShift[_id];
+        else if(!e.shift) e.shift = SHIFT_MAP[_id] || '';
+        if(!e.wallet) e.wallet = WALLET_MAP[_id] || String(_id);
+        if(_phoneMap[_id]) e.phone = _phoneMap[_id];
+      });
+      NEW_MORNING_EMPS.forEach(ne=>{
+        if(!emps.some(x=>Number(x.jobNo||x.id)===Number(ne.n))){
+          emps.push({ id: ne.n, jobNo: ne.n, name: ne.name, salary: ne.salary, phone: ne.phone, status: 'نشط', stopDate: null, shift: SHIFT_MAP[Number(ne.n)]||'', wallet: WALLET_MAP[Number(ne.n)]||String(ne.n) });
         }
       });
-      emps = emps.filter(e => Number(e.jobNo || e.id) !== 1369);
+      MISSING_SECOND_RECORDS.forEach(ne=>{
+        if(!emps.some(x=>Number(x.jobNo||x.id)===Number(ne.n))){
+          emps.push({ id: ne.n, jobNo: ne.n, name: ne.name, salary: ne.salary, phone: ne.phone, status: 'نشط', stopDate: null, shift: _fixShift[Number(ne.n)]||'', wallet: WALLET_MAP[Number(ne.n)]||String(ne.n) });
+        }
+      });
+      emps = emps.filter(e=> Number(e.jobNo||e.id)!==1369);
       saveToStorage();
-      render();
-      monthBulkInit();
-      showToast(`تم فحص وإصلاح القائمة (${emps.length} سجل، أُضيف ${added})`);
     }
 
     function calcMonthNet(emp, monthStr, fromDate = '', toDate = '') {
@@ -1647,7 +1687,7 @@
       if (toDate) list = list.filter(t => String(t.date || '') <= toDate);
 
       let haderDays = 0, mostazenDays = 0, ghayebDays = 0, otherCount = 0;
-      let extraCredit = 0, otherDeduct = 0;
+      let extraCredit = 0, salafTotal = 0, mukhalafaTotal = 0, otherDeduct = 0;
 
       list.forEach(t => {
         const kind = resolveTxKind(t);
@@ -1656,18 +1696,25 @@
         else if (kind === 'مستأذن' || kind === 'مستاذن') mostazenDays++;
         else if (kind === 'غايب') ghayebDays++;
         else otherCount++;
+
         if (kind === 'تغطية') extraCredit += amt;
-        else if (kind === 'سلفة' || kind === 'مخالفة' || kind === 'خرج لظروف خاصة' || kind === 'سحب التغطية') otherDeduct += amt;
+        else if (kind === 'سلفة') salafTotal += amt;
+        else if (kind === 'مخالفة') mukhalafaTotal += amt;
+        else if (kind === 'خرج لظروف خاصة' || kind === 'سحب التغطية') otherDeduct += amt;
       });
 
       const daily = (Number(emp.salary) || 3000) / 30;
       const dedMostazen = mostazenDays * daily;
       const dedGhayeb = ghayebDays * daily * 2;
       const totalCredit = (Number(emp.salary) || 3000) + extraCredit;
-      const totalDeduct = dedMostazen + dedGhayeb + otherDeduct;
+      const totalDeduct = dedMostazen + dedGhayeb + salafTotal + mukhalafaTotal + otherDeduct;
       const net = totalCredit - totalDeduct;
 
-      return { list, haderDays, mostazenDays, ghayebDays, otherCount, totalDeduct, totalCredit, net, dedMostazen, dedGhayeb, daily };
+      return {
+        list, haderDays, mostazenDays, ghayebDays, otherCount,
+        salafTotal, mukhalafaTotal, totalDeduct, totalCredit, net,
+        dedMostazen, dedGhayeb, daily
+      };
     }
 
     function switchTab(tab) {
@@ -1703,7 +1750,7 @@
         name,
         salary,
         phone,
-        status: 'نشط',
+        status: shift === 'موقوف' ? 'موقوف' : (shift === 'مستقيل' ? 'مستقيل' : 'نشط'),
         stopDate: null,
         shift,
         wallet: WALLET_MAP[jobNo] || String(jobNo)
@@ -1733,7 +1780,7 @@
         amtInput.value = '';
       }
       if (!noteInput.value) {
-        noteInput.placeholder = rule.hint;
+        noteInput.placeholder = `ملاحظة مفصلة (${rule.hint})...`;
       }
     }
 
@@ -1755,11 +1802,17 @@
       const date = document.getElementById('date').value || todayStr();
       const note = document.getElementById('note').value.trim() || rule.label;
 
-      if (key === 'mawqoof' || key === 'istiqala') {
+      if (key === 'mawqoof') {
         emp.status = 'موقوف';
+        emp.shift = 'موقوف';
+        emp.stopDate = date;
+      } else if (key === 'istiqala') {
+        emp.status = 'مستقيل';
+        emp.shift = 'مستقيل';
         emp.stopDate = date;
       } else if (key === 'unmawqoof') {
         emp.status = 'نشط';
+        if (emp.shift === 'موقوف' || emp.shift === 'مستقيل') emp.shift = SHIFT_MAP[Number(emp.jobNo || emp.id)] || '';
         emp.stopDate = null;
       }
 
@@ -1934,16 +1987,21 @@
 
     function render() {
       const q = (document.getElementById('empSearch')?.value || '').trim().toLowerCase();
-      const filtered = emps.filter(e =>
-        !q ||
-        e.name.toLowerCase().includes(q) ||
-        String(e.phone || '').includes(q) ||
-        String(e.jobNo || e.id).includes(q) ||
-        String(e.shift || '').includes(q)
-      );
+      const stmtFilter = document.getElementById('stmtFilter')?.value || 'الكل';
+
+      const filtered = emps.filter(e => {
+        if (!matchEmpFilter(e, stmtFilter)) return false;
+        if (!q) return true;
+        return (
+          e.name.toLowerCase().includes(q) ||
+          String(e.phone || '').includes(q) ||
+          String(e.jobNo || e.id).includes(q) ||
+          String(e.shift || '').includes(q)
+        );
+      });
 
       const titleEl = document.getElementById('empCountTitle');
-      if (titleEl) titleEl.textContent = `الموظفين - ${emps.length} سجل`;
+      if (titleEl) titleEl.textContent = `الموظفين - ${filtered.length} من ${emps.length} سجل`;
 
       const selEmp = document.getElementById('selEmp');
       if (selEmp) {
@@ -1970,9 +2028,10 @@
               <div class="emp-name">
                 <span>${escapeHtml(e.name)}</span>
                 <span class="badge badge-shift">#${e.jobNo || e.id}</span>
-                ${e.shift ? `<span class="badge badge-shift">${escapeHtml(e.shift)}</span>` : ''}
+                ${e.shift ? `<span class="badge badge-shift">${escapeHtml(e.shift)}</span>` : `<span class="badge badge-zero">غير محدد</span>`}
                 ${wLabel ? `<span class="badge badge-wallet">${escapeHtml(wLabel)}</span>` : ''}
                 ${e.status === 'موقوف' ? `<span class="badge badge-co">موقوف</span>` : ''}
+                ${e.status === 'مستقيل' ? `<span class="badge badge-co">مستقيل</span>` : ''}
               </div>
               <div class="emp-meta">
                 <span>الراتب: <b>${fmtSAR(e.salary)}</b></span>
@@ -2072,11 +2131,22 @@
         `;
       }).join('') || '<tr><td colspan="5" style="color:var(--text-muted);padding:16px">لا توجد حركات في هذه الفترة</td></tr>';
 
-      document.getElementById('stSalaf').innerHTML = `<span>إجمالي الخصومات (استئذان ${fmtSAR(res.dedMostazen)} + غياب ${fmtSAR(res.dedGhayeb)} + سلف/خصومات)</span><span class="text-red">${fmtSAR(res.totalDeduct)}</span>`;
+      document.getElementById('stSalaf').innerHTML = `<span>إجمالي السلف</span><span class="text-red">${fmtSAR(res.salafTotal)}</span>`;
+      document.getElementById('stMukhalafa').innerHTML = `<span>إجمالي المخالفات</span><span class="text-red">${fmtSAR(res.mukhalafaTotal)}</span>`;
+      document.getElementById('stDeductAll').innerHTML = `<span>إجمالي الخصومات (استئذان ${fmtSAR(res.dedMostazen)} + غياب ${fmtSAR(res.dedGhayeb)} + سلف/مخالفات)</span><span class="text-red">${fmtSAR(res.totalDeduct)}</span>`;
       document.getElementById('stRateb').innerHTML = `<span>إجمالي المستحقات (الراتب + التغطية)</span><span class="text-green">${fmtSAR(res.totalCredit)}</span>`;
 
       const netLabel = res.net >= 0 ? `الصافي: له ${fmtSAR(res.net)}` : `الصافي: عليه ${fmtSAR(Math.abs(res.net))}`;
       document.getElementById('stNet').innerHTML = `<span>${netLabel}</span>`;
+
+      const payoutEl = document.getElementById('stPayoutLine');
+      if (payoutEl) {
+        payoutEl.textContent = `المبلغ الذي يصرف للموظف = ${fmtSAR(res.net > 0 ? res.net : 0)}`;
+      }
+      const noteEl = document.getElementById('stNoteLine');
+      if (noteEl) {
+        noteEl.textContent = `ملاحظة: الراتب ${fmtSAR(res.totalCredit)} - السلف ${fmtSAR(res.salafTotal)} - الغياب ${fmtSAR(res.dedGhayeb)} - الاستئذان ${fmtSAR(res.dedMostazen)} - المخالفات ${fmtSAR(res.mukhalafaTotal)} = ${fmtSAR(res.net)}`;
+      }
     }
 
     function sendTxWhatsApp(txId){
@@ -2098,6 +2168,7 @@
      'الموظف: ' + emp.name + ' (' + (emp.jobNo || emp.id) + ')',
      'التاريخ: ' + t.date,
      'النوع: ' + kind,
+     'الملاحظة: ' + (t.note || '-'),
      'المبلغ: ' + fmtSAR(t.amount),
      '--------------------------'
      ].join('\n');
@@ -2114,9 +2185,82 @@
     }
 
     function printStatementFixed() {
-      document.body.classList.add('printing-statement');
-      window.print();
-      setTimeout(() => document.body.classList.remove('printing-statement'), 500);
+      if (!current) return;
+      const stmtEl = document.getElementById('statement');
+      if (!stmtEl) return;
+
+      const clone = stmtEl.cloneNode(true);
+      clone.style.display = 'block';
+      clone.style.marginTop = '0';
+      clone.style.boxShadow = 'none';
+      clone.querySelectorAll('.no-print').forEach(el => el.remove());
+
+      const printWin = window.open('', '_blank', 'width=900,height=700');
+      if (!printWin) {
+        window.print();
+        return;
+      }
+
+      printWin.document.open();
+      printWin.document.write(`
+        <!DOCTYPE html>
+        <html lang="ar" dir="rtl">
+        <head>
+          <meta charset="UTF-8">
+          <title>كشف حساب - ${escapeHtml(current.name)}</title>
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; }
+            body {
+              font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Cairo', sans-serif;
+              background: #fff;
+              color: #1E293B;
+              padding: 16px;
+              line-height: 1.5;
+            }
+            .statement-card { border: 2px solid #C5A880; border-radius: 12px; overflow: hidden; }
+            .stmt-banner {
+              background: #0F2040;
+              color: #fff;
+              padding: 12px 16px;
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              border-bottom: 3px solid #C5A880;
+            }
+            .stmt-banner-title { font-weight: 800; color: #C5A880; font-size: 1.05rem; }
+            .stmt-banner-sub { font-size: 0.72rem; color: #DFC8A8; }
+            .stmt-body { padding: 14px; }
+            .stmt-main-title { text-align: center; font-size: 1.15rem; font-weight: 800; color: #0F2040; margin-bottom: 4px; }
+            .stmt-emp-line { text-align: center; font-weight: 700; font-size: 0.92rem; margin-bottom: 2px; }
+            .stmt-period-line { text-align: center; font-size: 0.8rem; color: #5A6577; margin-bottom: 10px; }
+            .att-counters-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+            .att-counter-box { border: 1px solid #CBD5E1; border-top: 3px solid #C5A880; border-radius: 8px; padding: 6px; text-align: center; font-size: 0.78rem; }
+            .att-counter-box b { display: block; font-size: 1rem; color: #0F2040; }
+            .table-wrap { border: 1px solid #CBD5E1; border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
+            table.stmt-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+            table.stmt-table th { background: #0F2040; color: #fff; padding: 6px 8px; text-align: center; }
+            table.stmt-table td { padding: 6px 8px; border-bottom: 1px solid #E2E8F0; text-align: center; }
+            .summary-row { display: flex; justify-content: space-between; padding: 7px 12px; border: 1px solid #E2E8F0; border-radius: 8px; margin-top: 6px; font-weight: 700; font-size: 0.85rem; }
+            .net-box { background: #EEF2F7; border: 1.5px solid #0F2040; font-weight: 800; }
+            #stDetailNote { margin-top: 10px; padding: 10px 12px; border: 1px dashed #9B7F58; border-radius: 8px; background: #FAF5EE; font-size: 0.84rem; font-weight: 700; color: #0F2040; line-height: 1.7; }
+            .text-green { color: #15803D; }
+            .text-red { color: #B91C1C; }
+            @page { size: A4 portrait; margin: 10mm; }
+          </style>
+        </head>
+        <body>
+          ${clone.outerHTML}
+          <script>
+            window.onload = function() {
+              setTimeout(function() {
+                window.print();
+              }, 200);
+            };
+          <\/script>
+        </body>
+        </html>
+      `);
+      printWin.document.close();
     }
 
     function sendStatementWhatsApp() {
@@ -2130,8 +2274,11 @@
         `كشف حساب: ${current.name} (${current.jobNo || current.id})`,
         mVal ? `الفترة: ${formatArabicMonthYear(mVal)}` : `الفترة: كل الأشهر`,
         `إجمالي المستحقات: ${fmtSAR(res.totalCredit)}`,
+        `إجمالي السلف: ${fmtSAR(res.salafTotal)}`,
+        `إجمالي المخالفات: ${fmtSAR(res.mukhalafaTotal)}`,
         `إجمالي الخصومات: ${fmtSAR(res.totalDeduct)}`,
-        `الصافي: ${netText}`
+        `الصافي: ${netText}`,
+        `المبلغ الذي يصرف للموظف: ${fmtSAR(res.net > 0 ? res.net : 0)}`
       ].join('\n');
       const url = phone
         ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
@@ -2147,7 +2294,7 @@
       document.getElementById('editEmpSalary').value = emp.salary;
       document.getElementById('editEmpPhone').value = emp.phone || '';
       document.getElementById('editEmpJobNo').value = emp.jobNo || emp.id;
-      document.getElementById('editEmpShift').value = emp.shift || '';
+      document.getElementById('editEmpShift').value = emp.shift || (emp.status === 'موقوف' ? 'موقوف' : (emp.status === 'مستقيل' ? 'مستقيل' : ''));
       document.getElementById('editEmpModal').classList.add('open');
     }
 
@@ -2161,12 +2308,16 @@
       if (!emp) return;
 
       const newJobNo = Number(document.getElementById('editEmpJobNo').value) || oldId;
+      const newShift = document.getElementById('editEmpShift').value || '';
       emp.name = document.getElementById('editEmpName').value.trim() || emp.name;
       emp.salary = Number(document.getElementById('editEmpSalary').value) || 3000;
       emp.phone = document.getElementById('editEmpPhone').value.trim();
       emp.jobNo = newJobNo;
       emp.id = newJobNo;
-      emp.shift = document.getElementById('editEmpShift').value || '';
+      emp.shift = newShift;
+      if (newShift === 'موقوف') emp.status = 'موقوف';
+      else if (newShift === 'مستقيل') emp.status = 'مستقيل';
+      else emp.status = 'نشط';
       emp.wallet = WALLET_MAP[newJobNo] || String(newJobNo);
 
       if (newJobNo !== oldId) {
@@ -2428,54 +2579,12 @@
       downloadCSV(`التقرير_الشهري_${ym}.csv`, ['التاريخ', 'الموظف', 'النوع', 'البيان', 'المبلغ'], rows);
     }
 
-    function exportBackupJSON() {
-      const payload = { version: 4, exportedAt: new Date().toISOString(), emps, txs, cashTxs };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `golden_crown_backup_${todayStr()}.json`;
-      a.click();
-      URL.revokeObjectURL(a.href);
-      showToast('تم تحميل النسخة الاحتياطية');
-    }
-
-    function importBackupJSON(ev) {
-      const file = ev.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(reader.result);
-          if (Array.isArray(data.emps)) emps = data.emps;
-          if (Array.isArray(data.txs)) txs = data.txs;
-          if (Array.isArray(data.cashTxs)) cashTxs = data.cashTxs;
-          saveToStorage();
-          render();
-          monthBulkInit();
-          renderCashbox();
-          renderMonthlyReport();
-          showToast('تمت استعادة النسخة بنجاح');
-        } catch (err) {
-          showToast('ملف JSON غير صالح');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function reseedDemoData() {
-      openConfirmModal('سيتم دمج بيانات الموظفين وحركات نوفمبر الأساسية بدون مسح الحالي. هل تريد المتابعة؟', () => {
-        seedAllEmployees(true);
-        render();
-        monthBulkInit();
-        showToast('تمت استعادة بيانات الموظفين');
-      });
-    }
-
     function clearAllStorage() {
       openConfirmModal('تحذير: سيتم مسح جميع البيانات من المتصفح نهائياً!', () => {
         localStorage.removeItem(EMP_KEY);
         localStorage.removeItem(TX_KEY);
         localStorage.removeItem(CASH_KEY);
+        localStorage.removeItem('daftaar_data');
         localStorage.setItem(SEED_KEY, '1');
         emps = [];
         txs = [];
@@ -2504,6 +2613,177 @@
       closeConfirmModal();
     };
 
+    function renderAll() {
+      render();
+      monthBulkInit();
+      renderCashbox();
+      renderMonthlyReport();
+      if (current) refreshCurrentStatement();
+    }
+
+    function repairAndRestore() {
+      let backup = null;
+      try { backup = JSON.parse(localStorage.getItem('daftaar_backup') || 'null'); } catch(e) {}
+      if (!backup && typeof SEED_EMPLOYEES !== 'undefined') {
+        backup = { employees: SEED_EMPLOYEES, txs: NOV_TXS.map((x, idx) => ({
+          id: 2000000 + idx,
+          empId: Number(x.n),
+          date: x.d,
+          kind: x.t,
+          type: x.dir === 'له' ? 'rateb' : 'salaf',
+          amount: Number(x.a),
+          note: x.t
+        })), cashTxs: [] };
+      }
+
+      if (!backup) { alert('ما فيه نسخة محفوظة للاستعادة'); return; }
+
+      let addedEmp = 0, addedTx = 0, addedCash = 0;
+
+      const srcEmps = backup.employees || backup.emps || [];
+      srcEmps.forEach(b => {
+        const bId = b.id ?? b.jobNo ?? b.n;
+        if (bId !== undefined && !emps.find(e => String(e.id) === String(bId) || String(e.jobNo) === String(bId))) {
+          emps.push({
+            id: Number(bId),
+            jobNo: Number(b.jobNo ?? bId),
+            name: b.name || '',
+            salary: Number(b.salary) || 3000,
+            phone: b.phone || '',
+            status: b.status || 'نشط',
+            stopDate: b.stopDate || null,
+            shift: b.shift || SHIFT_MAP[Number(bId)] || '',
+            wallet: b.wallet || WALLET_MAP[Number(bId)] || String(bId)
+          });
+          addedEmp++;
+        }
+      });
+
+      const key = t => [t.empId ?? t.n, t.date ?? t.d, resolveTxKind(t), Number(t.amount ?? t.a)].join('|');
+      const existingKeys = new Set(txs.map(key));
+      (backup.txs || []).forEach(t => {
+        const k = key(t);
+        if (!existingKeys.has(k)) {
+          txs.push({
+            id: t.id || (Date.now() + Math.floor(Math.random() * 100000) + addedTx),
+            empId: Number(t.empId ?? t.n),
+            date: t.date ?? t.d,
+            kind: resolveTxKind(t),
+            type: t.type || (t.dir === 'له' ? 'rateb' : 'salaf'),
+            amount: Number(t.amount ?? t.a) || 0,
+            note: t.note || resolveTxKind(t)
+          });
+          addedTx++;
+          existingKeys.add(k);
+        }
+      });
+
+      if (Array.isArray(backup.cashTxs)) {
+        const cashKeys = new Set(cashTxs.map(c => [c.date, c.type, Number(c.amount), c.note || ''].join('|')));
+        backup.cashTxs.forEach(c => {
+          const ck = [c.date, c.type, Number(c.amount), c.note || ''].join('|');
+          if (!cashKeys.has(ck)) {
+            cashTxs.push({
+              id: c.id || (Date.now() + Math.floor(Math.random() * 100000) + addedCash),
+              type: c.type,
+              amount: Number(c.amount) || 0,
+              date: c.date,
+              note: c.note || ''
+            });
+            addedCash++;
+            cashKeys.add(ck);
+          }
+        });
+      }
+
+      saveAll();
+      const msgEl = document.getElementById('repairMsg');
+      if (msgEl) {
+        msgEl.textContent = `تم ✅ استعدنا ${addedEmp} موظف و ${addedTx} حركة${addedCash ? ' و ' + addedCash + ' حركة صندوق' : ''}، وما انحذف شي جديد`;
+      }
+      renderAll();
+    }
+
+    function exportAllData() {
+      const data = { employees: emps, emps, txs, cashTxs, exportedAt: new Date().toISOString() };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'daftaar-backup-' + new Date().toISOString().slice(0,10) + '.json';
+      a.click();
+      localStorage.setItem('daftaar_backup', JSON.stringify(data));
+      alert('تم التصدير ✅ احفظ الملف عندك');
+    }
+
+    function importAllData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          let addedEmp = 0, addedTx = 0;
+          const srcEmps = data.employees || data.emps || [];
+          srcEmps.forEach(b => {
+            const bId = b.id ?? b.jobNo ?? b.n;
+            if (bId !== undefined && !emps.find(x => String(x.id) === String(bId) || String(x.jobNo) === String(bId))) {
+              emps.push({
+                id: Number(bId),
+                jobNo: Number(b.jobNo ?? bId),
+                name: b.name || '',
+                salary: Number(b.salary) || 3000,
+                phone: b.phone || '',
+                status: b.status || 'نشط',
+                stopDate: b.stopDate || null,
+                shift: b.shift || SHIFT_MAP[Number(bId)] || '',
+                wallet: b.wallet || WALLET_MAP[Number(bId)] || String(bId)
+              });
+              addedEmp++;
+            }
+          });
+          const key = t => [t.empId ?? t.n, t.date ?? t.d, resolveTxKind(t), Number(t.amount ?? t.a)].join('|');
+          const keys = new Set(txs.map(key));
+          (data.txs || []).forEach(t => {
+            const k = key(t);
+            if (!keys.has(k)) {
+              txs.push({
+                id: t.id || (Date.now() + Math.floor(Math.random() * 100000) + addedTx),
+                empId: Number(t.empId ?? t.n),
+                date: t.date ?? t.d,
+                kind: resolveTxKind(t),
+                type: t.type || (t.dir === 'له' ? 'rateb' : 'salaf'),
+                amount: Number(t.amount ?? t.a) || 0,
+                note: t.note || resolveTxKind(t)
+              });
+              addedTx++;
+              keys.add(k);
+            }
+          });
+          if (Array.isArray(data.cashTxs)) {
+            const cashKeys = new Set(cashTxs.map(c => [c.date, c.type, Number(c.amount), c.note || ''].join('|')));
+            data.cashTxs.forEach(c => {
+              const ck = [c.date, c.type, Number(c.amount), c.note || ''].join('|');
+              if (!cashKeys.has(ck)) {
+                cashTxs.push({
+                  id: c.id || (Date.now() + Math.floor(Math.random() * 100000)),
+                  type: c.type,
+                  amount: Number(c.amount) || 0,
+                  date: c.date,
+                  note: c.note || ''
+                });
+                cashKeys.add(ck);
+              }
+            });
+          }
+          saveAll();
+          localStorage.setItem('daftaar_backup', JSON.stringify({ employees: emps, txs, cashTxs }));
+          alert(`تم الاستيراد ✅ أضفنا ${addedEmp} موظف و ${addedTx} حركة، وما انحذف شي جديد`);
+          location.reload();
+        } catch(err) { alert('الملف مو صحيح'); }
+      };
+      reader.readAsText(file);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       document.getElementById('date').value = todayStr();
       document.getElementById('bulkDate').value = todayStr();
@@ -2511,36 +2791,9 @@
       document.getElementById('monthPicker').value = currentMonthStr();
       handleTypeChange();
       loadFromStorage();
-      render();
-      renderCashbox();
-      renderMonthlyReport();
+      renderAll();
       applyDark();
     });
-
-    function emergencyRestore(){
-      if(!confirm('بيرجع سلف وحضور شهر 11 من الكود، بدون مسح الحالي. متأكد؟')) return;
-      let before = txs.length;
-      let keys = new Set(txs.map(t => Number(t.empId)+'-'+t.date+'-'+(t.kind||'')+'-'+Number(t.amount)));
-      let added = 0;
-      NOV_TXS.forEach((x, idx)=>{
-        let key = Number(x.n)+'-'+x.d+'-'+x.t+'-'+Number(x.a);
-        if(!keys.has(key)){
-          txs.push({
-            id: 3000000 + idx + Math.floor(Math.random()*100000),
-            empId: Number(x.n),
-            date: x.d,
-            kind: x.t,
-            type: x.dir === "له" ? 'rateb': 'salaf',
-            amount: Number(x.a),
-            note: x.t
-          });
-          added++;
-        }
-      });
-      saveToStorage();
-      render();
-      alert('تم: كان عندك '+before+' حركة، أضفنا '+added+' حركة من شهر 11. الحين الكشف لازم يطلع.');
-    }
 
     function applyDark(){
       let isDark = localStorage.getItem('DARK_MODE')==='1';
@@ -2553,6 +2806,35 @@
     }
     applyDark();
     setTimeout(monthBulkInit, 300);
+
+    // بحث موحد لكل قوائم الموظفين - بالاسم أو الرقم الوظيفي
+    function makeAllEmpSelectsSearchable() {
+      document.querySelectorAll('select').forEach(sel => {
+        const isEmpSelect = [...sel.options].some(o => /\d{3,}/.test(o.text) && o.text.length > 5);
+        if (!isEmpSelect) return;
+        if (sel.dataset.searchAdded) return;
+        sel.dataset.searchAdded = '1';
+
+        const search = document.createElement('input');
+        search.className = 'input';
+        search.placeholder = '🔍 ابحث بالاسم أو الرقم الوظيفي...';
+        search.style.marginBottom = '8px';
+        search.oninput = () => {
+          const q = search.value.trim();
+          let first = null;
+          [...sel.options].forEach(opt => {
+            const show = !q || opt.text.includes(q);
+            opt.hidden = !show;
+            if (show && !first) first = opt;
+          });
+          if (first) sel.value = first.value;
+        };
+        sel.parentNode.insertBefore(search, sel);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', makeAllEmpSelectsSearchable);
+    setInterval(makeAllEmpSelectsSearchable, 1000);
   </script>
 </body>
 </html>
