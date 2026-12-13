@@ -17,7 +17,7 @@
       });
     }
   </script>
-  <style>
+  <style id="themeStyles">
     :root {
       --navy: #0F2040;
       --navy-dark: #091429;
@@ -951,12 +951,12 @@
       </div>
 
       <div class="statement-card" id="statement" style="display:none">
-        <div class="stmt-banner no-print">
+        <div class="stmt-banner">
           <div>
             <div class="stmt-banner-title">التاج الذهبي للخدمات الأمنية</div>
             <div class="stmt-banner-sub">GOLDEN CROWN SECURITY SERVICES</div>
           </div>
-          <button class="btn btn-outline btn-sm" onclick="closeStatement()">إغلاق الكشف ✕</button>
+          <button class="btn btn-outline btn-sm no-print" onclick="closeStatement()">إغلاق الكشف ✕</button>
         </div>
         <div class="stmt-body">
           <div class="stmt-main-title">كشف حساب موحد</div>
@@ -2092,20 +2092,18 @@
       refreshCurrentStatement();
     }
 
-    
-  function shortEmpName(full) {
-  let s = String(full || '').trim();
-  let suffix = '';
-  if (s.includes(' - ')) {
-    const p = s.split(' - ');
-    suffix = ' - ' + p.slice(1).join(' - ');
-    s = p[0];
-  }
-  const parts = s.split(/\s+/);
-  if (parts.length <= 2) return s + suffix;
-  return parts[0] + ' ' + parts[parts.length - 1] + suffix;
-}
-
+    function shortEmpName(full) {
+      let s = String(full || '').trim();
+      let suffix = '';
+      if (s.includes(' - ')) {
+        const p = s.split(' - ');
+        suffix = ' - ' + p.slice(1).join(' - ');
+        s = p[0];
+      }
+      const parts = s.split(/\s+/);
+      if (parts.length <= 2) return s + suffix;
+      return parts[0] + ' ' + parts[parts.length - 1] + suffix;
+    }
 
     function refreshCurrentStatement() {
       if (!current) return;
@@ -2205,12 +2203,12 @@
       const stmtEl = document.getElementById('statement');
       if (!stmtEl) return;
 
-      // ننسخ الكشف ونحذف الأزرار
       const clone = stmtEl.cloneNode(true);
       clone.style.display = 'block';
       clone.querySelectorAll('.no-print').forEach(el => el.remove());
 
-      // iframe مخفي في نفس الصفحة - ما يفتح تبويب جديد
+      const allStyles = Array.from(document.querySelectorAll('style')).map(s => s.textContent).join('\n');
+
       let frame = document.getElementById('printFrame');
       if (frame) frame.remove();
       frame = document.createElement('iframe');
@@ -2220,7 +2218,7 @@
 
       const doc = frame.contentDocument || frame.contentWindow.document;
       doc.open();
-      doc.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>كشف حساب</title><style>body{font-family:system-ui,sans-serif;padding:16px}.statement-card{border:2px solid #C5A880;border-radius:12px;overflow:hidden} table{width:100%;border-collapse:collapse} th,td{border:1px solid #ddd;padding:8px;text-align:center} @page{size:A4 portrait;margin:10mm}</style></head><body>${clone.outerHTML}</body></html>`);
+      doc.write(`<!DOCTYPE html><html lang="ar" dir="rtl" data-theme="light"><head><meta charset="UTF-8"><title>كشف حساب</title><style>${allStyles} body{padding:16px;background:#fff;color:#1E293B} @page{size:A4 portrait;margin:10mm} *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}</style></head><body>${clone.outerHTML}</body></html>`);
       doc.close();
       setTimeout(() => frame.contentWindow.focus(), 200);
       setTimeout(() => frame.contentWindow.print(), 400);
