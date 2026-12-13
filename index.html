@@ -765,9 +765,31 @@
       }
     }
 
+    #printArea { display: none; }
+    body.printing #main, body.printing .nav-tabs, body.printing button { display: none !important; }
+    body.printing #printArea { display: block !important; }
+
     @media print {
       body {
         background: #fff !important;
+      }
+      body.printing * {
+        visibility: hidden !important;
+      }
+      body.printing #printArea,
+      body.printing #printArea * {
+        visibility: visible !important;
+      }
+      body.printing #printArea {
+        display: block !important;
+        position: absolute !important;
+        top: 0 !important;
+        right: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        background: #FFFFFF !important;
+        color: #0F2040 !important;
+        padding: 12px !important;
       }
       body.printing-statement * {
         visibility: hidden !important;
@@ -816,7 +838,7 @@
     </div>
   </header>
 
-  <main class="main-shell">
+  <main id="main" class="main-shell">
     <nav class="nav-tabs no-print" aria-label="أقسام التطبيق">
       <button class="nav-tab active" id="nav-employees" onclick="switchTab('employees')">👥 الموظفين والكشف الموحد</button>
       <button class="nav-tab" id="nav-cashbox" onclick="switchTab('cashbox')">💰 الصندوق الأسبوعي</button>
@@ -1064,10 +1086,11 @@
             <div id="stNoteLine">ملاحظة: الراتب - السلف - الغياب - الاستئذان - المخالفات = الصافي</div>
             <div id="stPayoutLine">المبلغ الذي يصرف للموظف = 0 ر.س</div>
           </div>
-          <div class="no-print" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0">
-            <button class="btn" onclick="printStatementFixed()">حفظ PDF</button>
-            <button class="btn btn-gold" onclick="exportExcel()">تصدير Excel</button>
-            <button class="btn btn-whatsapp" onclick="sendStatementWhatsApp()">إرسال واتساب</button>
+          <div class="no-print" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0">
+            <button type="button" class="btn btn-outline" onclick="printDirect()">🖨️ طباعة الكشف</button>
+            <button type="button" class="btn" onclick="printStatementFixed()">حفظ PDF</button>
+            <button type="button" class="btn btn-gold" onclick="exportExcel()">تصدير Excel</button>
+            <button type="button" class="btn btn-whatsapp" onclick="sendStatementWhatsApp()">إرسال واتساب</button>
           </div>
         </div>
       </div>
@@ -1279,6 +1302,8 @@
   </div>
 
   <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+
+  <div id="printArea" style="display:none"></div>
 
   <script>
     function escapeHtml(s) {
@@ -2229,6 +2254,64 @@
       render();
       refreshCurrentStatement();
       showToast('تم حذف الحركة');
+    }
+
+    function printDirect() {
+      if (!current) {
+        showToast('افتح كشف حساب موظف أولاً');
+        return;
+      }
+      const mVal = statementAllMonths ? '' : (document.getElementById('stMonth')?.value || '');
+      const fromVal = document.getElementById('stFrom')?.value || '';
+      const toVal = document.getElementById('stTo')?.value || '';
+      const res = calcMonthNet(current, (fromVal || toVal) ? '' : mVal, fromVal, toVal);
+      const sorted = [...res.list].sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+      const rows = sorted.map(t => {
+        const kind = resolveTxKind(t);
+        const sign = t.type === 'rateb' ? '+' : (t.type === 'salaf' ? '-' : '');
+        return `<tr>
+          <td style="border:1px solid #CBD5E1;padding:7px;text-align:center">${escapeHtml(t.date)}</td>
+          <td style="border:1px solid #CBD5E1;padding:7px;text-align:center">${escapeHtml(kind)}</td>
+          <td style="border:1px solid #CBD5E1;padding:7px;text-align:right">${escapeHtml(t.note || kind)}</td>
+          <td style="border:1px solid #CBD5E1;padding:7px;text-align:center;font-weight:700">${sign}${fmtSAR(t.amount)}</td>
+        </tr>`;
+      }).join('') || `<tr><td colspan="4" style="border:1px solid #CBD5E1;padding:12px;text-align:center">لا توجد حركات مسجلة</td></tr>`;
+
+      const periodText = fromVal || toVal
+        ? `من ${fromVal || 'البداية'} إلى ${toVal || 'النهاية'}`
+        : (statementAllMonths ? 'كل الأشهر' : (mVal ? formatArabicMonthYear(mVal) : 'كل الأشهر'));
+
+      const netLabel = res.net >= 0 ? `له ${fmtSAR(res.net)}` : `عليه ${fmtSAR(Math.abs(res.net))}`;
+
+      document.getElementById('printArea').innerHTML = `
+        <div style="direction:rtl;font-family:inherit;color:#0F2040;padding:8px">
+          <h2 style="text-align:center;margin-bottom:6px;border-bottom:2px solid #C5A880;padding-bottom:8px">👑 التاج الذهبي - كشف حساب</h2>
+          <p style="margin:6px 0;font-weight:700">الموظف: ${escapeHtml(shortEmpName(current.name))} (${escapeHtml(String(current.jobNo || current.id))}) | الفترة: ${escapeHtml(periodText)}</p>
+          <p style="margin:6px 0;font-size:0.9rem;color:#475569">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-SA')} | حضور: ${res.haderDays} | استئذان: ${res.mostazenDays} | غياب: ${res.ghayebDays}</p>
+          <table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:0.9rem">
+            <thead>
+              <tr style="background:#0F2040;color:#fff">
+                <th style="border:1px solid #0F2040;padding:8px">التاريخ</th>
+                <th style="border:1px solid #0F2040;padding:8px">النوع</th>
+                <th style="border:1px solid #0F2040;padding:8px">البيان</th>
+                <th style="border:1px solid #0F2040;padding:8px">المبلغ</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div style="margin-top:12px;font-size:0.92rem;line-height:1.8">
+            <div>إجمالي المستحقات: <b>${fmtSAR(res.totalCredit)}</b> | إجمالي السلف: <b>${fmtSAR(res.salafTotal)}</b> | إجمالي المخالفات: <b>${fmtSAR(res.mukhalafaTotal)}</b></div>
+            <div>إجمالي الخصومات: <b>${fmtSAR(res.totalDeduct)}</b></div>
+          </div>
+          <h3 style="margin-top:10px;padding:10px;background:#FAF5EE;border:1px solid #C5A880;border-radius:8px">الرصيد الإجمالي (الصافي): ${netLabel}</h3>
+        </div>`;
+
+      document.body.classList.add('printing');
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => { document.body.classList.remove('printing'); }, 500);
+      }, 100);
     }
 
     function printStatementFixed() {
