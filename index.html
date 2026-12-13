@@ -764,6 +764,39 @@
         font-size: 1.12rem;
       }
     }
+
+    @media print {
+      body {
+        background: #fff !important;
+      }
+      body.printing-statement * {
+        visibility: hidden !important;
+      }
+      body.printing-statement #statement,
+      body.printing-statement #statement * {
+        visibility: visible !important;
+      }
+      body.printing-statement #statement {
+        display: block !important;
+        position: fixed !important;
+        top: 0 !important;
+        right: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        background: var(--card) !important;
+      }
+      .no-print, header, nav, .btn {
+        display: none !important;
+      }
+      @page {
+        size: A4 portrait;
+        margin: 10mm;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2200,28 +2233,9 @@
 
     function printStatementFixed() {
       if (!current) return;
-      const stmtEl = document.getElementById('statement');
-      if (!stmtEl) return;
-
-      const clone = stmtEl.cloneNode(true);
-      clone.style.display = 'block';
-      clone.querySelectorAll('.no-print').forEach(el => el.remove());
-
-      const allStyles = Array.from(document.querySelectorAll('style')).map(s => s.textContent).join('\n');
-
-      let frame = document.getElementById('printFrame');
-      if (frame) frame.remove();
-      frame = document.createElement('iframe');
-      frame.id = 'printFrame';
-      frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
-      document.body.appendChild(frame);
-
-      const doc = frame.contentDocument || frame.contentWindow.document;
-      doc.open();
-      doc.write(`<!DOCTYPE html><html lang="ar" dir="rtl" data-theme="light"><head><meta charset="UTF-8"><title>كشف حساب</title><style>${allStyles} body{padding:16px;background:#fff;color:#1E293B} @page{size:A4 portrait;margin:10mm} *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}</style></head><body>${clone.outerHTML}</body></html>`);
-      doc.close();
-      setTimeout(() => frame.contentWindow.focus(), 200);
-      setTimeout(() => frame.contentWindow.print(), 400);
+      document.body.classList.add('printing-statement');
+      setTimeout(() => window.print(), 100);
+      setTimeout(() => document.body.classList.remove('printing-statement'), 1000);
     }
 
     function sendStatementWhatsApp() {
