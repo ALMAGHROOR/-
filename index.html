@@ -2092,11 +2092,20 @@
       refreshCurrentStatement();
     }
 
-    function shortEmpName(full) {
-      const parts = String(full || '').trim().split(/\s+/);
-      if (parts.length <= 2) return String(full || '');
-      return parts[0] + ' ' + parts[parts.length - 1];
-    }
+    
+  function shortEmpName(full) {
+  let s = String(full || '').trim();
+  let suffix = '';
+  if (s.includes(' - ')) {
+    const p = s.split(' - ');
+    suffix = ' - ' + p.slice(1).join(' - ');
+    s = p[0];
+  }
+  const parts = s.split(/\s+/);
+  if (parts.length <= 2) return s + suffix;
+  return parts[0] + ' ' + parts[parts.length - 1] + suffix;
+}
+}
 
     function refreshCurrentStatement() {
       if (!current) return;
