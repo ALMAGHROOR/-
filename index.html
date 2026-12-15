@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +8,7 @@
   <link rel="icon" href="logo-navy.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="التاج الذهبي">
-  <meta name="theme-color" content="#0F2040">
+  <meta name="theme-color" content="#0A111E">
   <link rel="manifest" href="manifest.json">
   <script>
     if ('serviceWorker' in navigator) {
@@ -19,22 +19,23 @@
   </script>
   <style id="themeStyles">
     :root {
+      color-scheme: dark;
       --navy: #0F2040;
       --navy-dark: #091429;
       --navy-card: #13284F;
-      --navy-soft: #EEF2F7;
+      --navy-soft: #172A4A;
       --gold: #C5A880;
       --gold-light: #DFC8A8;
-      --gold-pale: #FAF5EE;
+      --gold-pale: #192B47;
       --gold-dark: #9B7F58;
       --beige-bar: #E8DDD0;
       --crimson: #7A0C1D;
       --crimson-dark: #4A0E19;
-      --bg: #F3F5F8;
-      --card: #FFFFFF;
-      --text: #1E293B;
-      --text-muted: #5A6577;
-      --border: #DCE3EC;
+      --bg: #0A111E;
+      --card: #12213B;
+      --text: #E2E8F0;
+      --text-muted: #94A3B8;
+      --border: #1E3254;
       --green: #15803D;
       --green-bg: #DCFCE7;
       --red: #B91C1C;
@@ -56,14 +57,18 @@
     }
 
     [data-theme="dark"] .input,
-    [data-theme="dark"] .select {
+    [data-theme="dark"] .select,
+    .input,
+    .select {
       background: #0B1526;
       color: #E2E8F0;
       border-color: #253D66;
     }
 
     [data-theme="dark"] input,
-    [data-theme="dark"] select {
+    [data-theme="dark"] select,
+    input,
+    select {
       color-scheme: dark;
     }
 
@@ -409,7 +414,7 @@
     .card-heading h2 {
       font-size: 1.06rem;
       font-weight: 800;
-      color: var(--navy);
+      color: var(--gold-light);
     }
 
     [data-theme="dark"] .card-heading h2 {
@@ -443,19 +448,19 @@
     .input, .select {
       width: 100%;
       padding: 10px 12px;
-      border: 1.5px solid #CBD5E1;
+      border: 1.5px solid #253D66;
       border-radius: 10px;
       font-family: inherit;
       font-size: 0.92rem;
-      color: var(--text);
-      background: #FFFFFF;
+      color: #E2E8F0;
+      background: #0B1526;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .input:focus, .select:focus {
       outline: none;
-      border-color: var(--navy);
-      box-shadow: 0 0 0 3px rgba(15, 32, 64, 0.12);
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(197, 168, 128, 0.18);
     }
 
     .btn {
@@ -493,9 +498,9 @@
     }
 
     .btn-outline {
-      background: #FFFFFF;
-      color: var(--navy);
-      border: 1.5px solid var(--navy);
+      background: #0B1526;
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold);
     }
 
     .btn-outline:hover {
@@ -568,8 +573,8 @@
 
     .badge-emp { background: var(--green-bg); color: var(--green); }
     .badge-co { background: var(--red-bg); color: var(--red); }
-    .badge-zero { background: #E2E8F0; color: #475569; }
-    .badge-shift { background: var(--navy-soft); color: var(--navy); }
+    .badge-zero { background: #1E3254; color: #CBD5E1; }
+    .badge-shift { background: var(--navy-soft); color: var(--gold-light); }
     [data-theme="dark"] .badge-shift { color: var(--gold-light); }
     .badge-wallet { background: var(--amber-bg); color: var(--amber); }
 
@@ -633,7 +638,7 @@
       text-align: center;
       font-size: 1.22rem;
       font-weight: 800;
-      color: var(--navy);
+      color: var(--gold-light);
       margin-bottom: 4px;
     }
 
@@ -669,7 +674,7 @@
     .att-counter-box b {
       display: block;
       font-size: 1.2rem;
-      color: var(--navy);
+      color: var(--gold-light);
       margin-top: 2px;
     }
 
@@ -713,15 +718,6 @@
       background: #FAF5EE;
     }
 
-    [data-theme="dark"] table.stmt-table td {
-      background: #12213B;
-      color: #E2E8F0;
-    }
-
-    [data-theme="dark"] table.stmt-table tr:nth-child(even) td {
-      background: #182C4E;
-    }
-
     .summary-beige {
       background: #E8DDD0;
       color: #0F2040;
@@ -760,6 +756,26 @@
       border: 1.5px solid #C5A880;
     }
 
+    /* ثيم ملخص أسفل الكشف */
+    #stDetailNote {
+      margin-top: 12px !important;
+      padding: 12px 14px !important;
+      border-radius: 10px !important;
+      background: #E8DDD0 !important;
+      color: #0F2040 !important;
+      border: none !important;
+    }
+
+    #stPayoutLine {
+      background: #7A0C1D !important;
+      color: #fff !important;
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      font-weight: 800;
+      text-align: center;
+    }
+
     .kpi-box {
       background: var(--card);
       border: 1px solid var(--border);
@@ -780,15 +796,15 @@
     .kpi-num {
       font-size: 1.22rem;
       font-weight: 800;
-      color: var(--navy);
+      color: var(--gold-light);
     }
 
     [data-theme="dark"] .kpi-num {
       color: var(--gold-light);
     }
 
-    .text-green { color: var(--green); }
-    .text-red { color: var(--red); }
+    .text-green { color: #4ADE80; }
+    .text-red { color: #F87171; }
 
     .week-title {
       background: var(--gold-pale);
@@ -824,7 +840,7 @@
     }
 
     .day-chip {
-      border: 1px solid #CBD5E1;
+      border: 1px solid #253D66;
       border-radius: 8px;
       padding: 6px 4px;
       text-align: center;
@@ -1014,7 +1030,6 @@
         </div>
       </div>
       <div class="header-actions">
-        <button onclick="toggleDark()" id="darkBtn" class="btn btn-outline btn-sm">🌙 ليلي</button>
         <div class="header-pill" id="headerDatePill">النظام المالي الموحد • حفظ تلقائي</div>
       </div>
     </div>
@@ -1315,7 +1330,7 @@
                 <span style="font-size:.9rem;font-weight:800;color:var(--text)">كشف شهر:</span>
                 <input id="stMonth" type="month" class="input" style="width:auto" onchange="onStatementMonthChange()">
                 <button class="btn btn-outline btn-sm" onclick="showAllMonthsStatement()">كل الأشهر</button>
-                <span id="stMonthLabel" style="font-size:.85rem;font-weight:800;color:#7A0C1D"></span>
+                <span id="stMonthLabel" style="font-size:.85rem;font-weight:800;color:#F87171"></span>
               </div>
               <span style="font-size:.85rem;font-weight:700">الفترة من:</span>
               <input id="stFrom" type="date" class="input" style="width:auto" onchange="refreshCurrentStatement()">
@@ -1348,18 +1363,18 @@
               <span>0 ر.س</span>
             </div>
 
-            <div class="summary-row" id="stMukhalafa">
+            <div class="summary-beige" id="stMukhalafa">
               <span>إجمالي المخالفات</span>
               <span>0 ر.س</span>
             </div>
-            <div class="summary-row" id="stRateb">
+            <div class="summary-beige" id="stRateb">
               <span>إجمالي المستحقات والإضافات</span>
               <span>0 ر.س</span>
             </div>
 
             <div class="net-crimson" id="stNet">الصافي: 0 ر.س</div>
 
-            <div id="stDetailNote" style="margin-top:10px;padding:12px 14px;border:1px dashed var(--gold-dark);border-radius:10px;background:var(--gold-pale);font-size:0.88rem;font-weight:700;color:var(--navy);line-height:1.8">
+            <div id="stDetailNote" style="margin-top:10px;padding:12px 14px;border-radius:10px;background:#E8DDD0;color:#0F2040;font-size:0.88rem;font-weight:800;line-height:1.8">
               <div id="stNoteLine">ملاحظة: الراتب - السلف - الغياب - الاستئذان - المخالفات = الصافي</div>
               <div id="stPayoutLine">المبلغ الذي يصرف للموظف = 0 ر.س</div>
             </div>
@@ -1512,8 +1527,8 @@
               جميع العمليات تعمل بنظام <b>الدمج بدون حذف</b>. زر الإصلاح يستعيد المفقود من النسخة المحفوظة ويبقي كل ما هو جديد، وتصدير/استيراد JSON يدمج البيانات دون حذف أي إضافة أحدث.
             </p>
 
-            <button onclick="repairAndRestore()" style="width:100%;padding:14px;border-radius:12px;border:1.5px solid var(--navy);background:#fff;color:#0F2040;font-weight:bold;cursor:pointer">🔄 إصلاح واستعادة - بدون حذف</button>
-            <div id="repairMsg" style="text-align:center;margin-top:8px;color:green;font-weight:700"></div>
+            <button onclick="repairAndRestore()" style="width:100%;padding:14px;border-radius:12px;border:1.5px solid var(--gold);background:#0B1526;color:var(--gold-light);font-weight:bold;cursor:pointer">🔄 إصلاح واستعادة - بدون حذف</button>
+            <div id="repairMsg" style="text-align:center;margin-top:8px;color:#4ADE80;font-weight:700"></div>
 
             <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
               <button onclick="exportAllData()" style="flex:1;padding:12px;border-radius:12px;border:none;background:#0F2040;color:#fff;font-weight:bold;cursor:pointer">📤 تصدير كل البيانات (JSON)</button>
@@ -1537,7 +1552,7 @@
   <div id="editEmpModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="editEmpTitle">
     <div class="modal-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-        <h3 id="editEmpTitle" style="color:var(--navy)">تعديل بيانات الموظف</h3>
+        <h3 id="editEmpTitle" style="color:var(--gold-light)">تعديل بيانات الموظف</h3>
         <button onclick="closeEditEmpModal()" aria-label="إغلاق">✕</button>
       </div>
       <input type="hidden" id="editEmpId">
@@ -1579,7 +1594,7 @@
   <div id="confirmModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
     <div class="modal-panel" style="max-width:380px;text-align:center">
       <div style="font-size:2rem;margin-bottom:6px">⚠️</div>
-      <h3 id="confirmTitle" style="color:var(--navy);margin-bottom:6px">تأكيد الإجراء</h3>
+      <h3 id="confirmTitle" style="color:var(--gold-light);margin-bottom:6px">تأكيد الإجراء</h3>
       <p id="confirmDesc" style="font-size:.88rem;color:var(--text-muted);margin-bottom:18px"></p>
       <div style="display:flex;gap:10px">
         <button id="confirmOkBtn" class="btn btn-crimson">تأكيد</button>
@@ -2631,12 +2646,12 @@
         `;
       }).join('') || '<tr><td colspan="5" style="color:var(--text-muted);padding:16px">لا توجد حركات في هذه الفترة</td></tr>';
 
-      // 1. الملخص: شريطين بيج (سلف + خصومات) + شريط عنابي (الصافي)
+      // 1. الملخص: 4 أشرطة بيج (سلف + خصومات + مخالفات + مستحقات) + شريط عنابي (الصافي)
       document.getElementById('stSalaf').innerHTML = `<span>إجمالي السلف</span><span>${fmtSAR(res.salafTotal)}</span>`;
       document.getElementById('stDeductAll').innerHTML = `<span>إجمالي الخصومات</span><span>${fmtSAR(res.totalDeduct)}</span>`;
 
-      document.getElementById('stMukhalafa').innerHTML = `<span>إجمالي المخالفات</span><span class="text-red">${fmtSAR(res.mukhalafaTotal)}</span>`;
-      document.getElementById('stRateb').innerHTML = `<span>إجمالي المستحقات (الراتب + التغطية)</span><span class="text-green">${fmtSAR(res.totalCredit)}</span>`;
+      document.getElementById('stMukhalafa').innerHTML = `<span>إجمالي المخالفات</span><span>${fmtSAR(res.mukhalafaTotal)}</span>`;
+      document.getElementById('stRateb').innerHTML = `<span>إجمالي المستحقات (الراتب + التغطية)</span><span>${fmtSAR(res.totalCredit)}</span>`;
 
       const netLabel = res.net >= 0 ? `الصافي: له ${fmtSAR(res.net)}` : `الصافي: عليه ${fmtSAR(Math.abs(res.net))}`;
       document.getElementById('stNet').textContent = netLabel;
@@ -2703,7 +2718,7 @@
       }
     }
 
-    // 2. الطباعة باستخدام logo-white.png
+    // 2. الطباعة باستخدام logo-white.png و4 أشرطة بيج موحدة مع الشاشة
     function printDirect() {
       if (!current) {
         showToast('افتح كشف حساب موظف أولاً');
@@ -2758,6 +2773,12 @@
           </div>
           <div style="background:#E8DDD0;border-radius:8px;padding:8px 12px;margin:8px 0;font-weight:800;display:flex;justify-content:space-between">
             <span>إجمالي الخصومات</span><span>${fmtSAR(res.totalDeduct)}</span>
+          </div>
+          <div style="background:#E8DDD0;border-radius:8px;padding:8px 12px;margin:8px 0;font-weight:800;display:flex;justify-content:space-between">
+            <span>إجمالي المخالفات</span><span>${fmtSAR(res.mukhalafaTotal)}</span>
+          </div>
+          <div style="background:#E8DDD0;border-radius:8px;padding:8px 12px;margin:8px 0;font-weight:800;display:flex;justify-content:space-between">
+            <span>إجمالي المستحقات</span><span>${fmtSAR(res.totalCredit)}</span>
           </div>
           <div style="background:#7A0C1D;color:#fff;border-radius:8px;padding:10px;font-weight:800;text-align:center;margin-top:8px">
             الصافي: ${netLabel}
@@ -3081,7 +3102,7 @@
       const csvLines = [headers.join(',')].concat(
         rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
       );
-      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const blob = new Blob(['\ufeff' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = filename;
@@ -3336,15 +3357,8 @@
     });
 
     function applyDark() {
-      let isDark = localStorage.getItem('DARK_MODE') === '1';
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-      let b = document.getElementById('darkBtn');
-      if (b) b.textContent = isDark ? '☀️ نهاري' : '🌙 ليلي';
-    }
-
-    function toggleDark() {
-      localStorage.setItem('DARK_MODE', localStorage.getItem('DARK_MODE') === '1' ? '0' : '1');
-      applyDark();
+      localStorage.setItem('DARK_MODE', '1');
+      document.documentElement.setAttribute('data-theme', 'dark');
     }
     applyDark();
 
