@@ -2256,6 +2256,20 @@
       showToast('تم حذف الحركة');
     }
 
+    function triggerNativeOrBrowserPrint(cleanupFn) {
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.print) {
+        window.webkit.messageHandlers.print.postMessage('print');
+        setTimeout(() => {
+          if (typeof cleanupFn === 'function') cleanupFn();
+        }, 1500);
+      } else {
+        window.print();
+        setTimeout(() => {
+          if (typeof cleanupFn === 'function') cleanupFn();
+        }, 500);
+      }
+    }
+
     function printDirect() {
       if (!current) {
         showToast('افتح كشف حساب موظف أولاً');
@@ -2309,16 +2323,20 @@
 
       document.body.classList.add('printing');
       setTimeout(() => {
-        window.print();
-        setTimeout(() => { document.body.classList.remove('printing'); }, 500);
+        triggerNativeOrBrowserPrint(() => {
+          document.body.classList.remove('printing');
+        });
       }, 100);
     }
 
     function printStatementFixed() {
       if (!current) return;
       document.body.classList.add('printing-statement');
-      setTimeout(() => window.print(), 100);
-      setTimeout(() => document.body.classList.remove('printing-statement'), 1000);
+      setTimeout(() => {
+        triggerNativeOrBrowserPrint(() => {
+          document.body.classList.remove('printing-statement');
+        });
+      }, 100);
     }
 
     function sendStatementWhatsApp() {
