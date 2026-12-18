@@ -1755,5 +1755,81 @@ window.addEventListener('DOMContentLoaded',()=>{
   loadFromStorage();render();renderDashboard();renderCashbox();renderMonthlyReport();handleTypeChange();
 });
 </script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<div id="loginBox" style="display:none;position:fixed;inset:0;background:#0A111E;z-index:9999;align-items:center;justify-content:center;padding:20px">
+ <div style="width:100%;max-width:340px;background:#12213B;border:1px solid #C5A880;border-radius:16px;padding:22px;text-align:center">
+ <h2 style="color:#DFC8A8;margin-bottom:14px">تسجيل الدخول</h2>
+ <input id="loginEmail" class="input" type="email" placeholder="الإيميل" dir="ltr" style="margin-bottom:10px">
+ <input id="loginPass" class="input" type="password" placeholder="كلمة المرور" dir="ltr" style="margin-bottom:12px">
+ <button class="btn btn-gold" onclick="doLogin()">دخول</button>
+ <p id="loginErr" style="color:#F87171;font-size:.85rem;margin-top:10px"></p>
+ </div>
+</div>
+
+<script>
+firebase.initializeApp({
+ apiKey: "AIzaSyDT_2HOnlNVlwCW3HE6BUSUpxyDWvCbsFY",
+ authDomain: "golden-crown-.firebaseapp.com",
+ projectId: "golden-crown-",
+ storageBucket: "golden-crown-.firebasestorage.app",
+ messagingSenderId: "366554742138",
+ appId: "1:366554742138:web:a301e675ed1aac72322ac3"
+});
+const db = firebase.firestore();
+let fbUser = null, applyingRemote = false, pushTimer = null;
+
+function doLogin(){
+ firebase.auth().signInWithEmailAndPassword(
+ document.getElementById('loginEmail').value.trim(),
+ document.getElementById('loginPass').value
+ ).catch(e => document.getElementById('loginErr').textContent = 'بيانات الدخول غير صحيحة');
+}
+
+function pushToCloud(){
+ if(!fbUser || applyingRemote) return;
+ clearTimeout(pushTimer);
+ pushTimer = setTimeout(() => {
+ db.collection('appData').doc('main').set({
+ employees: emps, txs: txs, cashTxs: cashTxs,
+ updatedAt: Date.now()
+ }).catch(() => showToast('تعذر الحفظ السحابي'));
+ }, 600);
+}
+
+const _saveLocal = saveToStorage;
+saveToStorage = function(){ _saveLocal(); pushToCloud(); };
+
+firebase.auth().onAuthStateChanged(user => {
+ fbUser = user;
+ document.getElementById('loginBox').style.display = user ? 'none': 'flex';
+ if(!user) return;
+ db.collection('appData').doc('main').onSnapshot(snap => {
+ if(snap.exists){
+ const d = snap.data() || {};
+ const cloudEmps = Array.isArray(d.employees) ? d.employees : [];
+ const cloudTxs = Array.isArray(d.txs) ? d.txs : [];
+ const cloudCash = Array.isArray(d.cashTxs) ? d.cashTxs : [];
+ const cloudHasData = cloudEmps.length > 0 || cloudTxs.length > 0 || cloudCash.length > 0;
+ const localHasEmps = Array.isArray(emps) && emps.length > 0;
+ if(!cloudHasData && localHasEmps){
+ pushToCloud();
+ return;
+ }
+ applyingRemote = true;
+ emps = cloudEmps; txs = cloudTxs; cashTxs = cloudCash;
+ _saveLocal();
+ render(); renderDashboard(); renderCashbox(); renderMonthlyReport();
+ if(current) refreshCurrentStatement();
+ applyingRemote = false;
+ } else {
+ pushToCloud();
+ }
+ }, () => showToast('تعذر الاتصال بالمزامنة'));
+});
+</script>
 </body>
 </html>
