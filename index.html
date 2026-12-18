@@ -267,6 +267,79 @@ body {
 .btn-whatsapp { background: #25D366; color: #fff; }
 .btn-sm { width: auto; padding: 5px 11px; font-size: 0.8rem; border-radius: 8px; }
 
+/* Unified Search Box */
+.search-box-wrap { margin-bottom: 10px; }
+.search-box-row { display: flex; align-items: stretch; gap: 8px; }
+.search-box-input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid #253D66;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.94rem;
+  color: #E2E8F0;
+  background: #0B1526;
+  transition: .18s ease;
+}
+.search-box-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(197, 168, 128, .18);
+}
+.search-clear-btn {
+  width: 64px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--gold);
+  border-radius: 10px;
+  background: #0B1526;
+  color: var(--gold-light);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.search-clear-btn:hover { background: rgba(197, 168, 128, 0.14); color: #FFFFFF; }
+.search-results-list {
+  display: none;
+  margin-top: 6px;
+  background: #0B1526;
+  border: 1.5px solid rgba(197, 168, 128, 0.55);
+  border-radius: 10px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.search-results-list.open { display: block; }
+.search-result-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 10px 12px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  text-align: right;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.search-result-item:last-child { border-bottom: none; }
+.search-result-item:hover { background: rgba(197, 168, 128, 0.14); color: var(--gold-light); }
+.search-result-empty {
+  padding: 10px 12px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
 .tx-actions-cell {
   width: 144px;
   min-width: 144px;
@@ -314,9 +387,7 @@ body {
   align-items: center;
   justify-content: center;
 }
-.tx-btn-del:hover {
-  filter: brightness(1.1);
-}
+.tx-btn-del:hover { filter: brightness(1.1); }
 
 .emp-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 13px 14px; border: 1px solid var(--border); border-right: 4px solid var(--gold); border-radius: 12px; margin-bottom: 10px; background: var(--card); }
 .emp-name { font-size: 0.98rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
@@ -592,7 +663,18 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
 
         <div class="card">
           <div class="card-heading"><h2>📝 إضافة حركة - الكشف الموحد</h2></div>
-          <div class="field-group"><label class="field-label" for="selEmp">اختر الموظف</label><select id="selEmp" class="select"></select></div>
+          <div class="field-group">
+            <label class="field-label" for="txSearch">بحث سريع عن موظف</label>
+            <div class="search-box-wrap">
+              <div class="search-box-row">
+                <input id="txSearch" class="search-box-input" type="text" placeholder="ابحث بالاسم أو الرقم الوظيفي..." oninput="handleUnifiedSearch('tx')">
+                <button type="button" class="search-clear-btn" onclick="clearUnifiedSearch('tx')">مسح</button>
+              </div>
+              <div id="txSearchResults" class="search-results-list"></div>
+            </div>
+            <label class="field-label" for="selEmp">اختر الموظف</label>
+            <select id="selEmp" class="select"></select>
+          </div>
           <div class="field-group"><label class="field-label" for="type">نوع الحركة</label><select id="type" class="select" onchange="handleTypeChange()"><option value="hader">حاضر</option><option value="ghayeb">غايب</option><option value="mostazen">مستأذن</option><option value="salfa">سلفة</option><option value="mukhalafa">مخالفة</option><option value="rateb">راتب</option><option value="ziyada">زيادة راتب</option><option value="taghtiya">تغطية</option><option value="sahb_taghtiya">سحب التغطية</option><option value="istiqala">استقالة</option><option value="mawqoof">موقوف عن العمل</option><option value="unmawqoof">فك الإيقاف</option><option value="kharaj">خرج لظروف خاصة</option></select></div>
           <div class="grid-2" style="gap:10px">
             <div class="field-group"><label class="field-label" for="amount">المبلغ</label><input id="amount" class="input" type="text" inputmode="decimal"></div>
@@ -606,10 +688,14 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
       <div class="card no-print">
         <div class="card-heading">
           <h2 id="empCountTitle">الموظفين</h2>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <select id="stmtFilter" class="select" style="width:auto" onchange="render()"><option value="الكل">الكل</option><option value="صباح">صباح</option><option value="اول الليل">أول الليل</option><option value="اخر الليل">آخر الليل</option></select>
-            <input id="empSearch" class="input" style="width:220px" oninput="render()" placeholder="بحث...">
+          <select id="stmtFilter" class="select" style="width:auto" onchange="render()"><option value="الكل">الكل</option><option value="صباح">صباح</option><option value="اول الليل">أول الليل</option><option value="اخر الليل">آخر الليل</option></select>
+        </div>
+        <div class="search-box-wrap">
+          <div class="search-box-row">
+            <input id="empSearch" class="search-box-input" type="text" placeholder="ابحث بالاسم أو الرقم الوظيفي..." oninput="handleUnifiedSearch('emp')">
+            <button type="button" class="search-clear-btn" onclick="clearUnifiedSearch('emp')">مسح</button>
           </div>
+          <div id="empSearchResults" class="search-results-list"></div>
         </div>
         <div id="empList"></div>
       </div>
@@ -618,6 +704,16 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
     <section id="pane-attendance" class="tab-pane">
       <div class="card no-print">
         <div class="card-heading"><h2>📅 التحضير الشهري اليدوي (بالمحفظة)</h2></div>
+        <div class="field-group">
+          <label class="field-label" for="monthAttSearch">بحث سريع عن محفظة أو موظف</label>
+          <div class="search-box-wrap">
+            <div class="search-box-row">
+              <input id="monthAttSearch" class="search-box-input" type="text" placeholder="ابحث بالاسم أو الرقم الوظيفي أو المحفظة..." oninput="handleUnifiedSearch('monthAtt')">
+              <button type="button" class="search-clear-btn" onclick="clearUnifiedSearch('monthAtt')">مسح</button>
+            </div>
+            <div id="monthAttSearchResults" class="search-results-list"></div>
+          </div>
+        </div>
         <div class="grid-2" style="gap:10px">
           <div class="field-group"><label class="field-label" for="monthAttWallet">اختر المحفظة / الموظف</label><select id="monthAttWallet" class="select" onchange="renderMonthlyAttendanceGrid()"></select></div>
           <div class="field-group"><label class="field-label" for="monthAttPicker">الشهر</label><input id="monthAttPicker" type="month" class="input" onchange="renderMonthlyAttendanceGrid()"></div>
@@ -655,6 +751,16 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
     <section id="pane-statements" class="tab-pane">
       <div class="card no-print">
         <div class="card-heading"><h2>📄 كشف حساب موظف</h2></div>
+        <div class="field-group">
+          <label class="field-label" for="stmtSearch">بحث سريع عن موظف</label>
+          <div class="search-box-wrap">
+            <div class="search-box-row">
+              <input id="stmtSearch" class="search-box-input" type="text" placeholder="اكتب الاسم أو الرقم الوظيفي..." oninput="handleUnifiedSearch('stmt')">
+              <button type="button" class="search-clear-btn" onclick="clearUnifiedSearch('stmt')">مسح</button>
+            </div>
+            <div id="stmtSearchResults" class="search-results-list"></div>
+          </div>
+        </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <select id="quickStmtEmp" class="select" style="flex:1" onchange="if(this.value) openStatement(Number(this.value))"></select>
           <button class="btn btn-gold" style="width:auto" onclick="const v=document.getElementById('quickStmtEmp').value; if(v) openStatement(Number(v))">فتح الكشف</button>
@@ -861,6 +967,115 @@ function walletBaseSalary(emp){
   return Number.isFinite(n)?n:3000;
 }
 function shortEmpName(full){let s=String(full||'').trim();const p=s.split(/\s+/);return p.length<=2?s:`${p[0]} ${p[p.length-1]}`;}
+
+/* Unified Search Across 4 Screens */
+function matchEmployees(query){
+  const q=normalizeDigits(query||'').trim().toLowerCase();
+  if(!q)return [];
+  return emps.filter(e=>
+    String(e.name||'').toLowerCase().includes(q) ||
+    String(e.jobNo||e.id||'').toLowerCase().includes(q) ||
+    String(walletOf(e)||'').toLowerCase().includes(q)
+  );
+}
+function matchWallets(query){
+  const q=normalizeDigits(query||'').trim().toLowerCase();
+  if(!q)return [];
+  return getUniqueWallets().filter(g=>{
+    const names=g.members.map(m=>String(m.name||'').toLowerCase()).join(' ');
+    const jobs=g.members.map(m=>String(m.jobNo||m.id||'').toLowerCase()).join(' ');
+    const w=String(g.wallet||'').toLowerCase();
+    return names.includes(q)||jobs.includes(q)||w.includes(q);
+  });
+}
+function renderSearchDropdown(mode,query){
+  const box=document.getElementById(mode+'SearchResults');
+  if(!box)return;
+  const q=normalizeDigits(query||'').trim();
+  if(!q){box.classList.remove('open');box.innerHTML='';return;}
+
+  if(mode==='monthAtt'){
+    const groups=matchWallets(q);
+    if(!groups.length){
+      box.innerHTML='<div class="search-result-empty">لا توجد نتائج</div>';
+      box.classList.add('open');
+      return;
+    }
+    box.innerHTML=groups.map(g=>{
+      const names=Array.from(new Set(g.members.map(m=>shortEmpName(m.name)))).join(' / ');
+      const jobs=g.members.map(m=>m.jobNo||m.id).join('، ');
+      return `<button type="button" class="search-result-item" onclick="selectSearchResult('monthAtt','${escapeHtml(g.wallet)}')"><span>${escapeHtml(names)}</span><span>#${escapeHtml(jobs)}</span></button>`;
+    }).join('');
+    box.classList.add('open');
+    return;
+  }
+
+  const matches=matchEmployees(q);
+  if(!matches.length){
+    box.innerHTML='<div class="search-result-empty">لا توجد نتائج</div>';
+    box.classList.add('open');
+    return;
+  }
+  box.innerHTML=matches.map(e=>
+    `<button type="button" class="search-result-item" onclick="selectSearchResult('${mode}',${Number(e.id)})"><span>${escapeHtml(shortEmpName(e.name))}</span><span>#${escapeHtml(String(e.jobNo||e.id))}</span></button>`
+  ).join('');
+  box.classList.add('open');
+}
+function selectSearchResult(mode,value){
+  if(mode==='emp'){
+    const emp=emps.find(e=>Number(e.id)===Number(value));
+    if(!emp)return;
+    document.getElementById('empSearch').value=shortEmpName(emp.name);
+    document.getElementById('empSearchResults')?.classList.remove('open');
+    renderEmpListOnly();
+    return;
+  }
+  if(mode==='stmt'){
+    const emp=emps.find(e=>Number(e.id)===Number(value));
+    if(!emp)return;
+    document.getElementById('quickStmtEmp').value=String(emp.id);
+    document.getElementById('stmtSearch').value=shortEmpName(emp.name);
+    document.getElementById('stmtSearchResults')?.classList.remove('open');
+    openStatement(Number(emp.id));
+    return;
+  }
+  if(mode==='tx'){
+    const emp=emps.find(e=>Number(e.id)===Number(value));
+    if(!emp)return;
+    document.getElementById('selEmp').value=String(emp.id);
+    document.getElementById('txSearch').value=`${shortEmpName(emp.name)} (#${emp.jobNo||emp.id})`;
+    document.getElementById('txSearchResults')?.classList.remove('open');
+    return;
+  }
+  if(mode==='monthAtt'){
+    const sel=document.getElementById('monthAttWallet');
+    if(sel)sel.value=String(value);
+    const group=getUniqueWallets().find(g=>g.wallet===String(value));
+    if(group){
+      const names=Array.from(new Set(group.members.map(m=>shortEmpName(m.name)))).join(' / ');
+      document.getElementById('monthAttSearch').value=`${names} (${group.wallet})`;
+    }
+    document.getElementById('monthAttSearchResults')?.classList.remove('open');
+    renderMonthlyAttendanceGrid();
+  }
+}
+function handleUnifiedSearch(mode){
+  const input=document.getElementById(mode+'Search');
+  if(!input)return;
+  const val=input.value;
+  if(mode==='emp'){
+    renderEmpListOnly();
+  }
+  renderSearchDropdown(mode,val);
+}
+function clearUnifiedSearch(mode){
+  const input=document.getElementById(mode+'Search');
+  const box=document.getElementById(mode+'SearchResults');
+  if(input)input.value='';
+  if(box){box.innerHTML='';box.classList.remove('open');}
+  if(mode==='emp')renderEmpListOnly();
+}
+
 function saveToStorage(){
   localStorage.setItem(EMP_KEY,JSON.stringify(emps));
   localStorage.setItem(TX_KEY,JSON.stringify(txs));
@@ -1183,10 +1398,19 @@ function bulkSave(){
   wallets.forEach(w=>setWalletAttendanceForDate(w,d,'حاضر'));
   saveToStorage();renderDashboard();renderMonthlyAttendanceGrid();if(current)refreshCurrentStatement();showToast('تم حفظ الحضور');
 }
-function render(){
-  const q=normalizeDigits(document.getElementById('empSearch')?.value||'').trim().toLowerCase(),f=document.getElementById('stmtFilter')?.value||'الكل';
-  const filtered=emps.filter(e=>(f==='الكل'||e.shift===f)&&(!q||e.name.toLowerCase().includes(q)||String(e.jobNo||e.id).includes(q)));
+function renderEmpListOnly(){
+  const q=normalizeDigits(document.getElementById('empSearch')?.value||'').trim().toLowerCase();
+  const f=document.getElementById('stmtFilter')?.value||'الكل';
+  const filtered=emps.filter(e=>(f==='الكل'||e.shift===f)&&(!q||e.name.toLowerCase().includes(q)||String(e.jobNo||e.id).includes(q)||walletOf(e).toLowerCase().includes(q)));
   document.getElementById('empCountTitle').textContent=`الموظفين - ${filtered.length} من ${emps.length}`;
+  document.getElementById('empList').innerHTML=filtered.map(e=>{
+    const s=calcMonthNet(e,currentMonthStr());
+    const w=walletOf(e);
+    const showWalletBadge=w&&w!==String(e.jobNo||e.id);
+    return `<div class="emp-row"><div><div class="emp-name"><span>${escapeHtml(shortEmpName(e.name))}</span><span class="badge badge-shift">#${e.jobNo||e.id}</span>${showWalletBadge?`<span class="badge badge-wallet">${escapeHtml(w)}</span>`:''}</div><div class="emp-meta"><span>الراتب: <b>${fmtSAR(e.salary)}</b></span>${e.phone?`<span>جوال: <b dir="ltr">${escapeHtml(e.phone)}</b></span>`:''}<span class="badge ${s.net>=0?'badge-emp':'badge-co'}">${s.net>=0?'له: '+fmtSAR(s.net):'عليه: '+fmtSAR(Math.abs(s.net))}</span></div></div><div class="emp-actions"><button class="btn btn-sm" onclick="openStatement(${e.id})">📄 كشف</button><button class="btn btn-outline btn-sm" onclick="startEditEmp(${e.id})">✏️ تعديل</button><button class="btn btn-crimson btn-sm" onclick="deleteEmp(${e.id})">🗑 حذف</button></div></div>`;
+  }).join('');
+}
+function render(){
   const opts=emps.map(e=>`<option value="${e.id}">${escapeHtml(shortEmpName(e.name))} (${e.jobNo||e.id})</option>`).join('');
   document.getElementById('selEmp').innerHTML=opts;
   document.getElementById('quickStmtEmp').innerHTML='<option value="">-- اختر الموظف --</option>'+opts;
@@ -1203,12 +1427,7 @@ function render(){
     if(prev&&wallets.some(g=>g.wallet===prev))monthAttWallet.value=prev;
   }
 
-  document.getElementById('empList').innerHTML=filtered.map(e=>{
-    const s=calcMonthNet(e,currentMonthStr());
-    const w=walletOf(e);
-    const showWalletBadge=w&&w!==String(e.jobNo||e.id);
-    return `<div class="emp-row"><div><div class="emp-name"><span>${escapeHtml(shortEmpName(e.name))}</span><span class="badge badge-shift">#${e.jobNo||e.id}</span>${showWalletBadge?`<span class="badge badge-wallet">${escapeHtml(w)}</span>`:''}</div><div class="emp-meta"><span>الراتب: <b>${fmtSAR(e.salary)}</b></span>${e.phone?`<span>جوال: <b dir="ltr">${escapeHtml(e.phone)}</b></span>`:''}<span class="badge ${s.net>=0?'badge-emp':'badge-co'}">${s.net>=0?'له: '+fmtSAR(s.net):'عليه: '+fmtSAR(Math.abs(s.net))}</span></div></div><div class="emp-actions"><button class="btn btn-sm" onclick="openStatement(${e.id})">📄 كشف</button><button class="btn btn-outline btn-sm" onclick="startEditEmp(${e.id})">✏️ تعديل</button><button class="btn btn-crimson btn-sm" onclick="deleteEmp(${e.id})">🗑 حذف</button></div></div>`;
-  }).join('');
+  renderEmpListOnly();
   renderBulkList();
   renderMonthlyAttendanceGrid();
 }
@@ -1497,7 +1716,8 @@ function renderMonthlyReport(){
 async function exportAllData(){
   const fileName=`backup-${todayStr()}.json`;
   const text=JSON.stringify({employees:emps,txs,cashTxs},null,2);
-  const file=new File([text],fileName,{type:'application/json'});
+  const isAndroid=/Android/i.test(navigator.userAgent||'');
+  const file=new File([text],fileName,{type:isAndroid?'text/plain':'application/json'});
 
   try{
     if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
@@ -1536,6 +1756,9 @@ document.addEventListener('click',e=>{
   if(nav&&nav.classList.contains('mobile-open')&&!nav.contains(e.target)&&btn&&!btn.contains(e.target)){
     nav.classList.remove('mobile-open');
   }
+  if(!e.target.closest('.search-box-wrap')){
+    document.querySelectorAll('.search-results-list.open').forEach(el=>el.classList.remove('open'));
+  }
 });
 window.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('.card').forEach(card=>{
@@ -1552,7 +1775,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     else card.prepend(btn);
   });
 
-  ['empSalary','empJobNo','empPhone','amount','cashAmount','empSearch','bulkSearch'].forEach(id=>{
+  ['empSalary','empJobNo','empPhone','amount','cashAmount','empSearch','stmtSearch','txSearch','monthAttSearch','bulkSearch'].forEach(id=>{
     const el=document.getElementById(id);
     if(!el)return;
     el.addEventListener('beforeinput',e=>{
@@ -1568,7 +1791,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     el.addEventListener('paste',()=>{
       setTimeout(()=>{
         const norm=normalizeDigits(el.value);
-        if(el.value!==norm)el.value=norm;
+        if(el.value!==norm){el.value=norm;el.dispatchEvent(new Event('input',{bubbles:true}));}
       },0);
     });
     el.addEventListener('input',()=>{
