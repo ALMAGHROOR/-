@@ -20,8 +20,8 @@
   --gold-light: #DFC8A8;
   --gold-pale: #192B47;
   --gold-dark: #9B7F58;
-  --beige-bar: #E8DDD0;
-  --crimson: #7A0C1D;
+  --beige-bar: #E7E2DC;
+  --crimson: #6D1220;
   --crimson-dark: #4A0E19;
   --bg: #0A111E;
   --card: #12213B;
@@ -36,15 +36,6 @@
   --amber-bg: #FEF3C7;
   --shadow: 0 8px 24px rgba(15, 32, 64, 0.08);
   --radius: 14px;
-}
-[data-theme="dark"] {
-  --bg: #0A111E;
-  --card: #12213B;
-  --text: #E2E8F0;
-  --text-muted: #94A3B8;
-  --border: #1E3254;
-  --navy-soft: #172A4A;
-  --gold-pale: #192B47;
 }
 .input, .select {
   width: 100%;
@@ -104,12 +95,7 @@ body {
 .hero-panel { background: rgba(9, 20, 41, 0.55); border: 1px solid rgba(197, 168, 128, 0.45); border-radius: 14px; padding: 14px; }
 .hero-panel h3 { font-size: 0.96rem; color: var(--gold); margin-bottom: 10px; text-align: center; border-bottom: 1px solid rgba(197, 168, 128, 0.25); padding-bottom: 6px; }
 .mini-att-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.84rem; }
-.pill-mini { padding: 2px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
-.pill-mini.hader { background: #15803D; color: #fff; }
-.pill-mini.mostazen { background: #B45309; color: #fff; }
-.pill-mini.ghayeb { background: #7A0C1D; color: #fff; }
 .card { background: var(--card); border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; }
-.card-body.collapsed { display: none; }
 .card-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--gold-pale); }
 .card-heading h2 { font-size: 1.06rem; font-weight: 800; color: var(--gold-light); }
 .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
@@ -118,7 +104,6 @@ body {
 .field-label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; }
 .btn { width: 100%; padding: 11px 16px; border: none; border-radius: 10px; background: var(--navy); color: #fff; font-family: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .btn-gold { background: var(--gold); color: var(--navy); }
-.btn-green { background: #15803D; color: #FFFFFF; }
 .btn-outline { background: #0B1526; color: var(--gold-light); border: 1.5px solid var(--gold); }
 .btn-crimson { background: var(--crimson); color: #FFFFFF; }
 .btn-whatsapp { background: #25D366; color: #fff; }
@@ -129,50 +114,92 @@ body {
 .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
 .badge-emp { background: var(--green-bg); color: var(--green); }
 .badge-co { background: var(--red-bg); color: var(--red); }
-.badge-zero { background: #1E3254; color: #CBD5E1; }
 .badge-shift { background: var(--navy-soft); color: var(--gold-light); }
 .badge-wallet { background: var(--amber-bg); color: var(--amber); }
-.kind-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
-.kind-hader { background: #DCFCE7; color: #166534; }
-.kind-mostazen { background: #FEF3C7; color: #92400E; }
-.kind-ghayeb { background: #FEE2E2; color: #991B1B; }
-.kind-deduct { background: #FFE4E6; color: #9F1239; }
-.kind-credit { background: #E0F2FE; color: #075985; }
-.statement-card { background: var(--card); border: 2px solid var(--gold); border-radius: var(--radius); overflow: hidden; margin-top: 18px; }
-.statement-header { background: #0F2040; text-align: center; padding: 16px; border-bottom: 3px solid #C5A880; position: relative; color: #FFFFFF; }
-.statement-header img { width: 72px; height: auto; display: block; margin: 0 auto 6px; }
-.statement-header .stmt-co-name { font-size: 1.1rem; font-weight: 800; color: #C5A880; }
-.statement-header .stmt-close-btn { position: absolute; left: 14px; top: 14px; }
-.stmt-body { padding: 20px; }
-.stmt-main-title { text-align: center; font-size: 1.22rem; font-weight: 800; color: var(--gold-light); margin-bottom: 4px; }
-.stmt-emp-line { text-align: center; font-size: 0.96rem; font-weight: 800; margin-bottom: 12px; }
-.att-counters-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
-.att-counter-box { background: var(--bg); border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: 10px; padding: 10px; text-align: center; font-size: 0.82rem; color: var(--text-muted); }
-.att-counter-box b { display: block; font-size: 1.2rem; color: var(--gold-light); margin-top: 2px; }
-.table-wrap { width: 100%; overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
-table.stmt-table { width: 100%; border-collapse: collapse; min-width: 520px; font-size: 0.88rem; }
-table.stmt-table th { background: #0F2040 !important; color: #fff !important; padding: 10px 12px; text-align: center; border-bottom: 2px solid var(--gold); }
-table.stmt-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); text-align: center; background: #FFFFFF; color: #1E293B; }
-.summary-beige { background: #E8DDD0; color: #0F2040; border-radius: 10px; padding: 10px 14px; margin: 8px 0; font-weight: 800; display: flex; justify-content: space-between; align-items: center; font-size: 0.94rem; }
-.net-crimson { background: #7A0C1D; color: #fff; border-radius: 10px; padding: 12px; margin-top: 10px; font-weight: 800; font-size: 1.05rem; text-align: center; border: 1.5px solid #C5A880; }
-#stDetailNote { margin-top: 12px !important; padding: 12px 14px !important; border-radius: 10px !important; background: #E8DDD0 !important; color: #0F2040 !important; border: none !important; }
-#stPayoutLine { background: #7A0C1D !important; color: #fff !important; border-radius: 8px; padding: 8px 12px; margin-top: 8px; font-weight: 800; text-align: center; }
+
+/* بطاقة كشف الحساب المطابقة للصورة الثالثة */
+.statement-card {
+  background: var(--card);
+  border: 2px solid var(--gold);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-top: 18px;
+}
+.statement-header {
+  background: #0F2040;
+  padding: 16px 20px;
+  border-bottom: 3px solid #C5A880;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  color: #FFFFFF;
+}
+.stmt-brand-right { display: flex; align-items: center; gap: 12px; }
+.stmt-brand-right img { width: 46px; height: 46px; object-fit: contain; border-radius: 8px; background: #091429; padding: 4px; border: 1px solid #C5A880; }
+.stmt-co-name { font-size: 1.12rem; font-weight: 800; color: #FFFFFF; line-height: 1.25; }
+.stmt-co-sub { font-size: 0.72rem; letter-spacing: 0.04em; color: #C5A880; font-weight: 700; }
+.stmt-body { padding: 22px; }
+.stmt-main-title { text-align: center; font-size: 1.32rem; font-weight: 800; color: var(--gold-light); margin-bottom: 4px; }
+.stmt-emp-line { text-align: center; font-size: 1.05rem; font-weight: 800; margin-bottom: 8px; }
+.stmt-meta-line {
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1.5px solid #0F2040;
+  color: var(--text-muted);
+}
+.att-counters-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+.att-counter-box { background: var(--bg); border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: 10px; padding: 9px; text-align: center; font-size: 0.8rem; color: var(--text-muted); }
+.att-counter-box b { display: block; font-size: 1.15rem; color: var(--gold-light); margin-top: 2px; }
+.stmt-table-card {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #CBD5E1;
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+table.stmt-table { width: 100%; border-collapse: collapse; min-width: 500px; font-size: 0.9rem; }
+table.stmt-table th { background: #0F2040 !important; color: #FFFFFF !important; padding: 11px 12px; text-align: center; font-weight: 800; }
+table.stmt-table td { padding: 11px 12px; border-bottom: 1px solid #E2E8F0; text-align: center; background: #FFFFFF; color: #0F2040; font-weight: 700; }
+table.stmt-table tr:nth-child(even) td { background: #FAF7F2; }
+.stmt-section-title { text-align: center; font-weight: 800; font-size: 1.02rem; margin: 14px 0 10px; color: var(--gold-light); }
+.stmt-bar-beige {
+  background: #E7E2DC;
+  color: #1E293B;
+  border-radius: 12px;
+  padding: 13px 18px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+}
+.stmt-bar-crimson {
+  background: #6D1220;
+  color: #FFFFFF;
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  font-size: 1.02rem;
+}
+
 .kpi-box { background: var(--card); border: 1px solid var(--border); border-bottom: 3px solid var(--gold); border-radius: 12px; padding: 14px; text-align: center; }
 .kpi-label { font-size: 0.82rem; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
 .kpi-num { font-size: 1.22rem; font-weight: 800; color: var(--gold-light); }
 .text-green { color: #4ADE80; }
 .text-red { color: #F87171; }
-.week-title { background: var(--gold-pale); border-right: 4px solid var(--gold); padding: 8px 12px; border-radius: 8px; font-weight: 800; font-size: 0.9rem; margin: 14px 0 8px; }
-.week-total td { background: #E8DDD0 !important; font-weight: 800; color: #0F2040 !important; border-top: 2px solid var(--gold); }
 .bulk-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--border); cursor: pointer; border-radius: 8px; }
-.day-chip { border: 1px solid #253D66; border-radius: 8px; padding: 6px 4px; text-align: center; font-size: 0.78rem; font-weight: 700; cursor: pointer; background: var(--card); }
-.day-chip.selected { background: #0F2040; color: #C5A880; border-color: #C5A880; }
-.modal-backdrop { position: fixed; inset: 0; background: rgba(9, 20, 41, 0.58); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
-.modal-backdrop.open { display: flex; }
-.modal-panel { width: 100%; max-width: 460px; background: var(--card); color: var(--text); border-radius: var(--radius); padding: 20px; border-top: 4px solid var(--gold); }
 .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--navy-dark); color: #FFFFFF; border: 1.5px solid var(--gold); padding: 10px 20px; border-radius: 999px; font-size: 0.88rem; font-weight: 700; opacity: 0; pointer-events: none; z-index: 2000; }
 .toast.show { opacity: 1; }
 .app-footer { text-align: center; padding: 16px; font-size: 0.8rem; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: 24px; }
+
 @media (max-width: 960px) {
   .app-layout { grid-template-columns: 1fr; }
   .mobile-menu-btn { display: inline-flex; }
@@ -184,11 +211,66 @@ table.stmt-table td { padding: 9px 12px; border-bottom: 1px solid var(--border);
   .status-pills-grid, .grid-2, .grid-3 { grid-template-columns: 1fr; }
   .att-counters-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
 @media print {
-  body.printing-statement * { visibility: hidden !important; }
-  body.printing-statement #statement, body.printing-statement #statement * { visibility: visible !important; }
-  body.printing-statement #statement { position: fixed; inset: 0; background: #FFFFFF; }
-  .no-print, header, nav, aside, .btn { display: none !important; }
+  @page { size: A4 portrait; margin: 10mm; }
+  html, body {
+    background: #FFFFFF !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  body.printing-statement > *:not(#print-portal) {
+    display: none !important;
+  }
+  #print-portal, #print-portal * {
+    visibility: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  #print-portal .no-print,
+  #print-portal .stmt-close-btn,
+  #print-portal .att-counters-grid {
+    display: none !important;
+  }
+  #print-portal .statement-card {
+    display: block !important;
+    margin: 0 !important;
+    background: #FFFFFF !important;
+    color: #0F2040 !important;
+    border: 1.5px solid #0F2040 !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+  }
+  #print-portal .stmt-main-title,
+  #print-portal .stmt-emp-line,
+  #print-portal .stmt-meta-line,
+  #print-portal .stmt-section-title {
+    color: #0F2040 !important;
+  }
+  #print-portal table.stmt-table {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  #print-portal table.stmt-table th {
+    background: #0F2040 !important;
+    color: #FFFFFF !important;
+  }
+  #print-portal table.stmt-table td {
+    background: #FFFFFF !important;
+    color: #0F2040 !important;
+  }
+  #print-portal table.stmt-table tr:nth-child(even) td {
+    background: #FAF7F2 !important;
+  }
+  #print-portal .stmt-bar-beige {
+    background: #E7E2DC !important;
+    color: #1E293B !important;
+  }
+  #print-portal .stmt-bar-crimson {
+    background: #6D1220 !important;
+    color: #FFFFFF !important;
+  }
 }
 </style>
 </head>
@@ -203,9 +285,10 @@ table.stmt-table td { padding: 9px 12px; border-bottom: 1px solid var(--border);
         <div class="brand-sub">GOLDEN CROWN SECURITY SERVICES • نظام الحسابات والصندوق الذكي</div>
       </div>
     </div>
-    <div class="header-actions"><div class="header-pill">النظام المالي الموحد • حفظ تلقائي</div></div>
+    <div class="header-pill">النظام المالي الموحد • حفظ تلقائي</div>
   </div>
 </header>
+
 <div id="main" class="app-layout">
   <aside class="sidebar-nav no-print" id="sidebarNav">
     <div class="sidebar-brand-mini"><img src="logo-navy.png" alt="التاج الذهبي" onerror="this.style.display='none'"><div>لوحة الإدارة والحسابات</div></div>
@@ -218,6 +301,7 @@ table.stmt-table td { padding: 9px 12px; border-bottom: 1px solid var(--border);
     <button class="nav-tab" id="nav-backup" onclick="switchTab('backup')">💾 النسخ والطباعة</button>
     <div class="sidebar-footer"><button class="btn btn-gold btn-sm" style="width:100%" onclick="exportAllData()">📤 نسخة احتياطية سريعة</button></div>
   </aside>
+
   <main style="min-width:0">
     <section id="pane-dashboard" class="tab-pane active">
       <div class="hero-dashboard">
@@ -238,6 +322,7 @@ table.stmt-table td { padding: 9px 12px; border-bottom: 1px solid var(--border);
         </div>
       </div>
     </section>
+
     <section id="pane-employees" class="tab-pane">
       <div class="grid-2 no-print">
         <div class="card">
@@ -253,6 +338,7 @@ table.stmt-table td { padding: 9px 12px; border-bottom: 1px solid var(--border);
           </div>
           <button class="btn" onclick="addEmp()">حفظ الموظف</button>
         </div>
+
         <div class="card">
           <div class="card-heading"><h2>📝 إضافة حركة - الكشف الموحد</h2></div>
           <div class="field-group"><label class="field-label" for="selEmp">اختر الموظف</label><select id="selEmp" class="select"></select></div>
@@ -265,6 +351,7 @@ table.stmt-table td { padding: 9px 12px; border-bottom: 1px solid var(--border);
           <button class="btn btn-gold" onclick="addTx()">إضافة الحركة للكشف الموحد</button>
         </div>
       </div>
+
       <div class="card no-print">
         <div class="card-heading">
           <h2 id="empCountTitle">الموظفين</h2>
@@ -276,6 +363,7 @@ table.stmt-table td { padding: 9px 12px; border-bottom: 1px solid var(--border);
         <div id="empList"></div>
       </div>
     </section>
+
     <section id="pane-attendance" class="tab-pane">
       <div class="card no-print">
         <div class="card-heading"><h2>✅ تحضير جماعي</h2></div>
@@ -292,6 +380,7 @@ table.stmt-table td { padding: 9px 12px; border-bottom: 1px solid var(--border);
         <div id="bulkList" style="max-height:340px;overflow:auto;margin-top:8px"></div>
       </div>
     </section>
+
     <section id="pane-statements" class="tab-pane">
       <div class="card no-print">
         <div class="card-heading"><h2>📄 كشف حساب موظف</h2></div>
@@ -300,38 +389,56 @@ table.stmt-table td { padding: 9px 12px; border-bottom: 1px solid var(--border);
           <button class="btn btn-gold" style="width:auto" onclick="const v=document.getElementById('quickStmtEmp').value; if(v) openStatement(Number(v))">فتح الكشف</button>
         </div>
       </div>
+
       <div class="statement-card" id="statement" style="display:none">
         <div class="statement-header">
+          <div class="stmt-brand-right">
+            <img src="logo-navy.png" alt="التاج الذهبي" onerror="this.style.display='none'">
+            <div>
+              <div class="stmt-co-name">التاج الذهبي للخدمات الأمنية</div>
+              <div class="stmt-co-sub">GOLDEN CROWN SECURITY SERVICES</div>
+            </div>
+          </div>
           <button class="btn btn-outline btn-sm no-print stmt-close-btn" onclick="closeStatement()">إغلاق ✕</button>
-          <img src="logo-navy.png" alt="التاج الذهبي" onerror="this.style.display='none'">
-          <div class="stmt-co-name">التاج الذهبي للخدمات الأمنية</div>
         </div>
         <div class="stmt-body">
-          <div class="stmt-main-title">كشف حساب موحد</div>
+          <div class="stmt-main-title">كشف حساب</div>
           <div class="stmt-emp-line" id="stTitle">الموظف: </div>
-          <div class="att-counters-grid">
+          <div class="stmt-meta-line" id="stMetaLine"></div>
+
+          <div class="att-counters-grid no-print">
             <div class="att-counter-box"><div>الحضور</div><b id="cntHader">0</b></div>
             <div class="att-counter-box"><div>الاستئذان</div><b id="cntMostazen">0</b></div>
             <div class="att-counter-box"><div>الغياب</div><b id="cntGhayeb">0</b></div>
             <div class="att-counter-box"><div>السلف / أخرى</div><b id="cntOther">0</b></div>
           </div>
+
           <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-            <input id="stMonth" type="month" class="input" style="width:auto" onchange="refreshCurrentStatement()">
+            <input id="stMonth" type="month" class="input" style="width:auto" onchange="statementAllMonths=false;refreshCurrentStatement()">
             <button class="btn btn-outline btn-sm" onclick="statementAllMonths=true;refreshCurrentStatement()">كل الأشهر</button>
             <span id="stCountBadge" style="font-size:.82rem;color:var(--text-muted)"></span>
           </div>
-          <div class="table-wrap">
-            <table class="stmt-table"><thead><tr><th>التاريخ</th><th>النوع</th><th>البيان</th><th>المبلغ</th><th class="no-print">إجراء</th></tr></thead><tbody id="stBody"></tbody></table>
+
+          <div class="stmt-table-card">
+            <table class="stmt-table">
+              <thead>
+                <tr>
+                  <th>راتب - لك</th>
+                  <th>سلف / إذن - عليك</th>
+                  <th>البيان</th>
+                  <th>التاريخ</th>
+                  <th class="no-print">إجراء</th>
+                </tr>
+              </thead>
+              <tbody id="stBody"></tbody>
+            </table>
           </div>
-          <div class="summary-beige" id="stSalaf"><span>إجمالي السلف</span><span>0 ر.س</span></div>
-          <div class="summary-beige" id="stDeductAll"><span>إجمالي الخصومات</span><span>0 ر.س</span></div>
-          <div class="summary-beige" id="stMukhalafa"><span>إجمالي المخالفات</span><span>0 ر.س</span></div>
-          <div class="summary-beige" id="stRateb"><span>إجمالي المستحقات والإضافات</span><span>0 ر.س</span></div>
-          <div class="net-crimson" id="stNet">الصافي: 0 ر.س</div>
-          <div id="stDetailNote">
-            <div id="stNoteLine"></div>
-            <div id="stPayoutLine"></div>
-          </div>
+
+          <div class="stmt-section-title">ملخص الحساب</div>
+          <div class="stmt-bar-beige" id="stSalaf"><span>إجمالي السلف والاستئذان</span><span>0 ر.س</span></div>
+          <div class="stmt-bar-beige" id="stRateb"><span>إجمالي الراتب المستحق</span><span>0 ر.س</span></div>
+          <div class="stmt-bar-crimson" id="stNet"><span>الصافي المستحق للموظف</span><span>0 ر.س</span></div>
+
           <div class="no-print" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0">
             <button type="button" class="btn" onclick="printDirect()">🖨️ طباعة الكشف</button>
             <button type="button" class="btn btn-gold" onclick="exportExcel()">تصدير Excel</button>
@@ -340,6 +447,7 @@ table.stmt-table td { padding: 9px 12px; border-bottom: 1px solid var(--border);
         </div>
       </div>
     </section>
+
     <section id="pane-cashbox" class="tab-pane">
       <div class="grid-3" style="margin-bottom:16px">
         <div class="kpi-box"><div class="kpi-label">الوارد (+)</div><div class="kpi-num text-green" id="cashInTotal">0 ر.س</div></div>
@@ -358,10 +466,10 @@ table.stmt-table td { padding: 9px 12px; border-bottom: 1px solid var(--border);
         <button class="btn btn-gold" onclick="addCashTx()">حفظ في الصندوق</button>
       </div>
       <div class="card">
-        <div id="weeklyFundContainer"></div>
-        <div class="table-wrap" style="margin-top:14px"><table class="stmt-table"><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الرصيد</th><th>حذف</th></tr></thead><tbody id="cashTableBody"></tbody></table></div>
+        <div class="stmt-table-card"><table class="stmt-table"><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الرصيد</th><th>حذف</th></tr></thead><tbody id="cashTableBody"></tbody></table></div>
       </div>
     </section>
+
     <section id="pane-monthly" class="tab-pane">
       <div class="card">
         <div class="card-heading"><h2>التقرير الشهري</h2><input id="monthPicker" type="month" class="input" style="width:auto" onchange="renderMonthlyReport()"></div>
@@ -371,9 +479,10 @@ table.stmt-table td { padding: 9px 12px; border-bottom: 1px solid var(--border);
           <div class="kpi-box"><div class="kpi-label">وارد الصندوق</div><div class="kpi-num text-green" id="mCashIn">0 ر.س</div></div>
           <div class="kpi-box"><div class="kpi-label">صادر الصندوق</div><div class="kpi-num text-red" id="mCashOut">0 ر.س</div></div>
         </div>
-        <div class="table-wrap"><table class="stmt-table"><thead><tr><th>التاريخ</th><th>القسم</th><th>النوع</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody id="monthlyTableBody"></tbody></table></div>
+        <div class="stmt-table-card"><table class="stmt-table"><thead><tr><th>التاريخ</th><th>القسم</th><th>النوع</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody id="monthlyTableBody"></tbody></table></div>
       </div>
     </section>
+
     <section id="pane-backup" class="tab-pane">
       <div class="card">
         <div class="card-heading"><h2>النسخ الاحتياطي</h2></div>
@@ -386,26 +495,27 @@ table.stmt-table td { padding: 9px 12px; border-bottom: 1px solid var(--border);
     <footer class="app-footer no-print">التاج الذهبي للخدمات الأمنية • 2026</footer>
   </main>
 </div>
+
 <div id="toast" class="toast no-print"></div>
 <script>
 const EMP_KEY = 'golden_emps_v4', TX_KEY = 'golden_txs_v4', CASH_KEY = 'golden_cash_txs_v4';
 const WALLET_MAP = { 1021:'MAHDI', 1198:'MAHDI', 1235:'FAIZ', 1337:'FAIZ' };
-const SHIFT_MAP = { 1021:'اول الليل', 1198:'صباح', 1235:'اول الليل', 1337:'اخر الليل' };
 const TX_RULES = {
-  hader:{label:'حاضر',type:'info',autoAmount:0,badgeClass:'kind-hader'},
-  ghayeb:{label:'غايب',type:'salaf',autoAmount:200,badgeClass:'kind-ghayeb'},
-  mostazen:{label:'مستأذن',type:'salaf',autoAmount:100,badgeClass:'kind-mostazen'},
-  salfa:{label:'سلفة',type:'salaf',autoAmount:null,badgeClass:'kind-deduct'},
-  mukhalafa:{label:'مخالفة',type:'salaf',autoAmount:null,badgeClass:'kind-deduct'},
-  rateb:{label:'راتب',type:'rateb',autoAmount:null,badgeClass:'kind-credit'},
-  taghtiya:{label:'تغطية',type:'rateb',autoAmount:null,badgeClass:'kind-credit'},
-  sahb_taghtiya:{label:'سحب التغطية',type:'salaf',autoAmount:null,badgeClass:'kind-deduct'},
-  istiqala:{label:'استقالة',type:'info',autoAmount:0,badgeClass:'kind-deduct'},
-  mawqoof:{label:'موقوف عن العمل',type:'info',autoAmount:0,badgeClass:'kind-deduct'},
-  unmawqoof:{label:'فك الإيقاف',type:'info',autoAmount:0,badgeClass:'kind-credit'},
-  kharaj:{label:'خرج لظروف خاصة',type:'salaf',autoAmount:50,badgeClass:'kind-deduct'}
+  hader:{label:'حاضر',type:'info',autoAmount:0},
+  ghayeb:{label:'غايب',type:'salaf',autoAmount:200},
+  mostazen:{label:'مستأذن',type:'salaf',autoAmount:100},
+  salfa:{label:'سلفة',type:'salaf',autoAmount:null},
+  mukhalafa:{label:'مخالفة',type:'salaf',autoAmount:null},
+  rateb:{label:'راتب',type:'rateb',autoAmount:null},
+  taghtiya:{label:'تغطية',type:'rateb',autoAmount:null},
+  sahb_taghtiya:{label:'سحب التغطية',type:'salaf',autoAmount:null},
+  istiqala:{label:'استقالة',type:'info',autoAmount:0},
+  mawqoof:{label:'موقوف عن العمل',type:'info',autoAmount:0},
+  unmawqoof:{label:'فك الإيقاف',type:'info',autoAmount:0},
+  kharaj:{label:'خرج لظروف خاصة',type:'salaf',autoAmount:50}
 };
 let emps = [], txs = [], cashTxs = [], current = null, statementAllMonths = false, bulkSelected = new Set();
+
 function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 function fmtSAR(v){const n=Number(v)||0;return n.toLocaleString('en-US',{maximumFractionDigits:2})+' ر.س';}
 function todayStr(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
@@ -423,7 +533,6 @@ function switchTab(t){
   if(t==='monthly')renderMonthlyReport();
 }
 function resolveTxKind(tx){return tx.kind||(tx.type==='rateb'?'راتب':'سلفة');}
-function getKindMeta(l,t){return Object.values(TX_RULES).find(r=>r.label===l)||(t==='rateb'?TX_RULES.rateb:TX_RULES.salfa);}
 function walletOf(e){return !e?'':(WALLET_MAP[Number(e.jobNo||e.id)]||String(e.jobNo||e.id));}
 function walletIds(w){const ids=emps.filter(e=>walletOf(e)===String(w)).map(e=>Number(e.id));return ids.length?ids:[Number(w)];}
 function shortEmpName(full){let s=String(full||'').trim();const p=s.split(/\s+/);return p.length<=2?s:`${p[0]} ${p[p.length-1]}`;}
@@ -531,20 +640,47 @@ function refreshCurrentStatement(){
   if(!current)return;
   const m=statementAllMonths?'':(document.getElementById('stMonth').value||'');
   const res=calcMonthNet(current,m);
-  document.getElementById('stTitle').textContent=`الموظف: ${shortEmpName(current.name)} (${current.jobNo||current.id})`;
+  const periodText=m?`${m}-01 إلى ${m}-31`:'كل الأشهر';
+  document.getElementById('stTitle').textContent=`الموظف: ${shortEmpName(current.name)}`;
+  document.getElementById('stMetaLine').textContent=`الفترة: ${periodText} | التاريخ: ${todayStr()} | الراتب الشهري: ${fmtSAR(current.salary||3000)} | الجوال: ${current.phone||'-'}`;
   document.getElementById('stCountBadge').textContent=`عدد الحركات: ${res.list.length}`;
-  document.getElementById('cntHader').textContent=res.haderDays;document.getElementById('cntMostazen').textContent=res.mostazenDays;document.getElementById('cntGhayeb').textContent=res.ghayebDays;document.getElementById('cntOther').textContent=res.otherCount;
-  document.getElementById('stBody').innerHTML=res.list.map(t=>{const k=resolveTxKind(t),meta=getKindMeta(k,t.type);return `<tr><td>${escapeHtml(t.date)}</td><td><span class="kind-badge ${meta.badgeClass}">${escapeHtml(k)}</span></td><td>${escapeHtml(t.note||'')}</td><td>${fmtSAR(t.amount)}</td><td class="no-print"><button class="btn btn-crimson btn-sm" onclick="deleteTx(${t.id})">حذف</button></td></tr>`;}).join('');
-  document.getElementById('stSalaf').innerHTML=`<span>إجمالي السلف</span><span>${fmtSAR(res.salafTotal)}</span>`;
-  document.getElementById('stDeductAll').innerHTML=`<span>إجمالي الخصومات</span><span>${fmtSAR(res.totalDeduct)}</span>`;
-  document.getElementById('stMukhalafa').innerHTML=`<span>إجمالي المخالفات</span><span>${fmtSAR(res.mukhalafaTotal)}</span>`;
-  document.getElementById('stRateb').innerHTML=`<span>إجمالي المستحقات والإضافات</span><span>${fmtSAR(res.totalCredit)}</span>`;
-  document.getElementById('stNet').textContent=res.net>=0?`الصافي: له ${fmtSAR(res.net)}`:`الصافي: عليه ${fmtSAR(Math.abs(res.net))}`;
-  document.getElementById('stNoteLine').textContent=`ملاحظة: ${fmtSAR(res.totalCredit)} - ${fmtSAR(res.salafTotal)} - ${fmtSAR(res.dedGhayeb)} - ${fmtSAR(res.dedMostazen)} - ${fmtSAR(res.mukhalafaTotal)} = ${fmtSAR(res.net)}`;
-  document.getElementById('stPayoutLine').textContent=`المبلغ الذي يصرف للموظف = ${fmtSAR(res.net>0?res.net:0)}`;
+  document.getElementById('cntHader').textContent=res.haderDays;
+  document.getElementById('cntMostazen').textContent=res.mostazenDays;
+  document.getElementById('cntGhayeb').textContent=res.ghayebDays;
+  document.getElementById('cntOther').textContent=res.otherCount;
+
+  document.getElementById('stBody').innerHTML=res.list.map(t=>{
+    const k=resolveTxKind(t),amt=Number(t.amount)||0;
+    const isCredit=k==='راتب'||k==='تغطية'||t.type==='rateb';
+    const isDebit=!isCredit&&amt>0;
+    return `<tr><td>${isCredit?fmtSAR(amt):''}</td><td>${isDebit?fmtSAR(amt):''}</td><td>${escapeHtml(k)}${t.note?' - '+escapeHtml(t.note):''}</td><td>${escapeHtml(t.date)}</td><td class="no-print"><button class="btn btn-crimson btn-sm" onclick="deleteTx(${t.id})">حذف</button></td></tr>`;
+  }).join('');
+
+  const totalSalafAndLeave=res.salafTotal+res.dedMostazen+res.dedGhayeb+res.mukhalafaTotal;
+  document.getElementById('stSalaf').innerHTML=`<span>إجمالي السلف والاستئذان</span><span>${fmtSAR(totalSalafAndLeave)}</span>`;
+  document.getElementById('stRateb').innerHTML=`<span>إجمالي الراتب المستحق</span><span>${fmtSAR(res.totalCredit)}</span>`;
+  document.getElementById('stNet').innerHTML=`<span>الصافي المستحق للموظف - لصالح ${escapeHtml(shortEmpName(current.name))}</span><span>${fmtSAR(res.net)}</span>`;
 }
 function deleteTx(id){txs=txs.filter(t=>Number(t.id)!==Number(id));saveToStorage();render();refreshCurrentStatement();}
-function printDirect(){if(!current)return;document.body.classList.add('printing-statement');window.print();setTimeout(()=>document.body.classList.remove('printing-statement'),500);}
+function printDirect(){
+  const stmt=document.getElementById('statement');
+  if(!current||!stmt)return;
+  let portal=document.getElementById('print-portal');
+  if(!portal){portal=document.createElement('div');portal.id='print-portal';document.body.appendChild(portal);}
+  const parent=stmt.parentNode,nextSibling=stmt.nextSibling;
+  portal.innerHTML='';
+  portal.appendChild(stmt);
+  document.body.classList.add('printing-statement');
+  const cleanup=()=>{
+    if(nextSibling)parent.insertBefore(stmt,nextSibling);
+    else parent.appendChild(stmt);
+    portal.remove();
+    document.body.classList.remove('printing-statement');
+  };
+  window.addEventListener('afterprint',cleanup,{once:true});
+  window.print();
+  setTimeout(cleanup,1800);
+}
 function sendStatementWhatsApp(){if(!current)return;const r=calcMonthNet(current,statementAllMonths?'':document.getElementById('stMonth').value);const msg=`${shortEmpName(current.name)} | المستحقات: ${fmtSAR(r.totalCredit)} | السلف: ${fmtSAR(r.salafTotal)} | الصافي: ${fmtSAR(r.net)}`;window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');}
 function renderDashboard(){
   const td=todayStr(),ym=currentMonthStr(),tt=txs.filter(t=>t.date===td);
