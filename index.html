@@ -339,8 +339,15 @@ body {
   text-align: center;
 }
 
-.tx-actions-cell { width: 144px; min-width: 144px; white-space: nowrap; }
-.tx-actions-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.tx-actions-cell { width: 204px; min-width: 204px; white-space: nowrap; }
+.tx-actions-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.tx-btn-edit {
+  width: 58px; height: 32px; padding: 0; border-radius: 8px;
+  border: 1.5px solid #38BDF8; background: transparent; color: #7DD3FC;
+  font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.tx-btn-edit:hover { background: rgba(56, 189, 248, 0.16); color: #FFFFFF; }
 .tx-btn-send {
   width: 64px; height: 32px; padding: 0; border-radius: 8px;
   border: 1.5px solid var(--gold); background: transparent; color: var(--gold-light);
@@ -825,6 +832,52 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
   </main>
 </div>
 
+<div id="editTxModal" class="no-print" style="display:none;position:fixed;inset:0;background:rgba(5,10,20,0.82);z-index:9997;align-items:center;justify-content:center;padding:16px">
+  <div style="width:100%;max-width:420px;background:var(--card);border:1.5px solid var(--gold);border-radius:16px;padding:20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:10px">
+      <h3 style="color:var(--gold-light);font-size:1.05rem;font-weight:800">✏️ تعديل العملية</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeEditTxModal()">✕</button>
+    </div>
+    <input type="hidden" id="editTxId">
+    <div class="field-group">
+      <label class="field-label" for="editTxType">نوع الحركة</label>
+      <select id="editTxType" class="select">
+        <option value="hader">حاضر</option>
+        <option value="ghayeb">غايب</option>
+        <option value="mostazen">مستأذن</option>
+        <option value="salfa">سلفة</option>
+        <option value="mukhalafa">مخالفة</option>
+        <option value="rateb">راتب</option>
+        <option value="ziyada">زيادة راتب</option>
+        <option value="taghtiya">تغطية</option>
+        <option value="sahb_taghtiya">سحب التغطية</option>
+        <option value="istiqala">استقالة</option>
+        <option value="mawqoof">موقوف عن العمل</option>
+        <option value="unmawqoof">فك الإيقاف</option>
+        <option value="kharaj">خرج لظروف خاصة</option>
+      </select>
+    </div>
+    <div class="grid-2" style="gap:10px">
+      <div class="field-group">
+        <label class="field-label" for="editTxAmount">المبلغ</label>
+        <input id="editTxAmount" class="input" type="text" inputmode="decimal">
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="editTxDate">التاريخ</label>
+        <input id="editTxDate" class="input" type="date">
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="editTxNote">الملاحظة / البيان</label>
+      <input id="editTxNote" class="input" type="text">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button type="button" class="btn btn-gold" onclick="saveEditedTx()">💾 حفظ التعديل</button>
+      <button type="button" class="btn btn-outline" onclick="closeEditTxModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <div id="pdf-export-stage" aria-hidden="true"></div>
 <div id="toast" class="toast no-print"></div>
 <script>
@@ -1206,6 +1259,53 @@ function addTx(){
   txs.push({id:Date.now()+Math.floor(Math.random()*999),empId,date:document.getElementById('date').value||todayStr(),kind:r.label,type:r.type,amount,note:document.getElementById('note').value.trim()});
   document.getElementById('note').value='';saveToStorage();render();renderDashboard();if(current)refreshCurrentStatement();showToast('تمت الإضافة');
 }
+function findTxRuleKeyByLabel(label){
+  const entry=Object.entries(TX_RULES).find(([,r])=>r.label===label);
+  return entry?entry[0]:'salfa';
+}
+function openEditTxModal(txId){
+  const tx=txs.find(t=>Number(t.id)===Number(txId));
+  if(!tx){showToast('تعذر العثور على العملية');return;}
+  const label=resolveTxKind(tx);
+  document.getElementById('editTxId').value=String(tx.id);
+  document.getElementById('editTxType').value=findTxRuleKeyByLabel(label);
+  document.getElementById('editTxAmount').value=String(Math.max(0,Number(tx.amount)||0));
+  document.getElementById('editTxDate').value=tx.date||todayStr();
+  document.getElementById('editTxNote').value=tx.note||'';
+  document.getElementById('editTxModal').style.display='flex';
+}
+function closeEditTxModal(){
+  const modal=document.getElementById('editTxModal');
+  if(modal)modal.style.display='none';
+}
+function saveEditedTx(){
+  const txId=Number(document.getElementById('editTxId').value);
+  const idx=txs.findIndex(t=>Number(t.id)===txId);
+  if(idx===-1){showToast('العملية غير موجودة');return;}
+  const key=document.getElementById('editTxType').value;
+  const rule=TX_RULES[key];
+  if(!rule)return;
+  const rawAmt=Number(normalizeDigits(document.getElementById('editTxAmount').value))||0;
+  if(rawAmt<0){showToast('المبلغ لا يمكن أن يكون سالباً');return;}
+  const needsAmount=['salfa','mukhalafa','ziyada','taghtiya','sahb_taghtiya','kharaj'].includes(key);
+  if(needsAmount&&rawAmt<=0){showToast('أدخل المبلغ');return;}
+  const emp=emps.find(e=>Number(e.id)===Number(txs[idx].empId));
+  let amount=rawAmt;
+  if(key==='rateb'&&!amount&&emp)amount=walletBaseSalary(emp);
+  if(rule.type==='info')amount=0;
+  txs[idx]={
+    ...txs[idx],
+    kind:rule.label,
+    type:rule.type,
+    amount,
+    date:document.getElementById('editTxDate').value||todayStr(),
+    note:document.getElementById('editTxNote').value.trim()
+  };
+  closeEditTxModal();
+  saveToStorage();render();renderDashboard();renderCashbox();renderMonthlyReport();
+  if(current)refreshCurrentStatement();
+  showToast('تم تحديث العملية');
+}
 function setWalletAttendanceForDate(walletKey,dateStr,statusLabel){
   const members=emps.filter(e=>walletOf(e)===String(walletKey));
   if(!members.length)return;
@@ -1420,7 +1520,7 @@ function refreshCurrentStatement(){
     const isDebit=!isCredit&&!isAttendanceAuto&&amt>0;
     const note=String(t.note||'').trim();
     const bayan=note?`${escapeHtml(k)} - ${escapeHtml(note)}`:escapeHtml(k);
-    return `<tr><td>${isCredit?fmtSAR(amt):''}</td><td>${isDebit?fmtSAR(amt):''}</td><td>${bayan}</td><td>${escapeHtml(t.date)}</td><td class="no-print tx-actions-cell"><div class="tx-actions-wrap"><button type="button" class="tx-btn-send" onclick="sendSingleTxWhatsApp(${t.id})">إرسال</button><button type="button" class="tx-btn-del" onclick="deleteTx(${t.id})">حذف</button></div></td></tr>`;
+    return `<tr><td>${isCredit?fmtSAR(amt):''}</td><td>${isDebit?fmtSAR(amt):''}</td><td>${bayan}</td><td>${escapeHtml(t.date)}</td><td class="no-print tx-actions-cell"><div class="tx-actions-wrap"><button type="button" class="tx-btn-edit" onclick="openEditTxModal(${t.id})">تعديل</button><button type="button" class="tx-btn-send" onclick="sendSingleTxWhatsApp(${t.id})">إرسال</button><button type="button" class="tx-btn-del" onclick="deleteTx(${t.id})">حذف</button></div></td></tr>`;
   }).join('');
 
   document.getElementById('stSalaf').innerHTML=`<span>إجمالي السلف والخصومات</span><span>${fmtSAR(res.totalDeduct)}</span>`;
@@ -1725,7 +1825,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     else card.prepend(btn);
   });
 
-  ['empSalary','empJobNo','empPhone','amount','cashAmount','empSearch','stmtSearch','txSearch','monthAttSearch','bulkSearch'].forEach(id=>{
+  ['empSalary','empJobNo','empPhone','amount','editTxAmount','cashAmount','empSearch','stmtSearch','txSearch','monthAttSearch','bulkSearch'].forEach(id=>{
     const el=document.getElementById(id);
     if(!el)return;
     el.addEventListener('beforeinput',e=>{
