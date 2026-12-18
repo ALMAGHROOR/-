@@ -117,7 +117,7 @@ body {
 .badge-shift { background: var(--navy-soft); color: var(--gold-light); }
 .badge-wallet { background: var(--amber-bg); color: var(--amber); }
 
-/* بطاقة كشف الحساب المطابقة للصورة الثالثة */
+/* بطاقة كشف الحساب */
 .statement-card {
   background: var(--card);
   border: 2px solid var(--gold);
@@ -142,16 +142,7 @@ body {
 .stmt-co-sub { font-size: 0.72rem; letter-spacing: 0.04em; color: #C5A880; font-weight: 700; }
 .stmt-body { padding: 22px; }
 .stmt-main-title { text-align: center; font-size: 1.32rem; font-weight: 800; color: var(--gold-light); margin-bottom: 4px; }
-.stmt-emp-line { text-align: center; font-size: 1.05rem; font-weight: 800; margin-bottom: 8px; }
-.stmt-meta-line {
-  text-align: center;
-  font-size: 0.85rem;
-  font-weight: 700;
-  padding-bottom: 12px;
-  margin-bottom: 16px;
-  border-bottom: 1.5px solid #0F2040;
-  color: var(--text-muted);
-}
+.stmt-emp-line { text-align: center; font-size: 1.05rem; font-weight: 800; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1.5px solid #0F2040; }
 .att-counters-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
 .att-counter-box { background: var(--bg); border: 1px solid var(--border); border-top: 3px solid var(--gold); border-radius: 10px; padding: 9px; text-align: center; font-size: 0.8rem; color: var(--text-muted); }
 .att-counter-box b { display: block; font-size: 1.15rem; color: var(--gold-light); margin-top: 2px; }
@@ -188,6 +179,23 @@ table.stmt-table tr:nth-child(even) td { background: #FAF7F2; }
   align-items: center;
   font-weight: 800;
   font-size: 1.02rem;
+}
+.stmt-note-box {
+  margin-top: 14px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #F8FAFC;
+  color: #1E293B;
+  border-top: 1.5px solid #0F2040;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.85;
+  text-align: right;
+}
+#stPayoutLine {
+  margin-top: 4px;
+  font-weight: 800;
+  color: #0F2040;
 }
 
 .kpi-box { background: var(--card); border: 1px solid var(--border); border-bottom: 3px solid var(--gold); border-radius: 12px; padding: 14px; text-align: center; }
@@ -244,7 +252,6 @@ table.stmt-table tr:nth-child(even) td { background: #FAF7F2; }
   }
   #print-portal .stmt-main-title,
   #print-portal .stmt-emp-line,
-  #print-portal .stmt-meta-line,
   #print-portal .stmt-section-title {
     color: #0F2040 !important;
   }
@@ -270,6 +277,14 @@ table.stmt-table tr:nth-child(even) td { background: #FAF7F2; }
   #print-portal .stmt-bar-crimson {
     background: #6D1220 !important;
     color: #FFFFFF !important;
+  }
+  #print-portal .stmt-note-box {
+    background: #FFFFFF !important;
+    color: #1E293B !important;
+    border-top: 1.5px solid #0F2040 !important;
+  }
+  #print-portal #stPayoutLine {
+    color: #0F2040 !important;
   }
 }
 </style>
@@ -404,7 +419,6 @@ table.stmt-table tr:nth-child(even) td { background: #FAF7F2; }
         <div class="stmt-body">
           <div class="stmt-main-title">كشف حساب</div>
           <div class="stmt-emp-line" id="stTitle">الموظف: </div>
-          <div class="stmt-meta-line" id="stMetaLine"></div>
 
           <div class="att-counters-grid no-print">
             <div class="att-counter-box"><div>الحضور</div><b id="cntHader">0</b></div>
@@ -438,6 +452,13 @@ table.stmt-table tr:nth-child(even) td { background: #FAF7F2; }
           <div class="stmt-bar-beige" id="stSalaf"><span>إجمالي السلف والاستئذان</span><span>0 ر.س</span></div>
           <div class="stmt-bar-beige" id="stRateb"><span>إجمالي الراتب المستحق</span><span>0 ر.س</span></div>
           <div class="stmt-bar-crimson" id="stNet"><span>الصافي المستحق للموظف</span><span>0 ر.س</span></div>
+
+          <div id="stDetailNote" class="stmt-note-box">
+            <div id="stFormulaLine"></div>
+            <div id="stExampleLine"></div>
+            <div id="stNoteLine"></div>
+            <div id="stPayoutLine"></div>
+          </div>
 
           <div class="no-print" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0">
             <button type="button" class="btn" onclick="printDirect()">🖨️ طباعة الكشف</button>
@@ -640,9 +661,7 @@ function refreshCurrentStatement(){
   if(!current)return;
   const m=statementAllMonths?'':(document.getElementById('stMonth').value||'');
   const res=calcMonthNet(current,m);
-  const periodText=m?`${m}-01 إلى ${m}-31`:'كل الأشهر';
   document.getElementById('stTitle').textContent=`الموظف: ${shortEmpName(current.name)}`;
-  document.getElementById('stMetaLine').textContent=`الفترة: ${periodText} | التاريخ: ${todayStr()} | الراتب الشهري: ${fmtSAR(current.salary||3000)} | الجوال: ${current.phone||'-'}`;
   document.getElementById('stCountBadge').textContent=`عدد الحركات: ${res.list.length}`;
   document.getElementById('cntHader').textContent=res.haderDays;
   document.getElementById('cntMostazen').textContent=res.mostazenDays;
@@ -660,6 +679,12 @@ function refreshCurrentStatement(){
   document.getElementById('stSalaf').innerHTML=`<span>إجمالي السلف والاستئذان</span><span>${fmtSAR(totalSalafAndLeave)}</span>`;
   document.getElementById('stRateb').innerHTML=`<span>إجمالي الراتب المستحق</span><span>${fmtSAR(res.totalCredit)}</span>`;
   document.getElementById('stNet').innerHTML=`<span>الصافي المستحق للموظف - لصالح ${escapeHtml(shortEmpName(current.name))}</span><span>${fmtSAR(res.net)}</span>`;
+
+  const payout=res.net>0?res.net:0;
+  document.getElementById('stFormulaLine').textContent='ملاحظة: الراتب 3,000 - السلف - الغياب - الاستئذان - المخالفات = يصرف للموظف';
+  document.getElementById('stExampleLine').textContent='مثال: فلان خلال الشهر اجمالي سلفياته 1000 - غاب يومين 400 - استأذن ثلاث ايام 300';
+  document.getElementById('stNoteLine').textContent=`ملاحظة: الراتب ${fmtSAR(res.totalCredit)} - السلف ${fmtSAR(res.salafTotal)} - الغياب ${fmtSAR(res.dedGhayeb)} - الاستئذان ${fmtSAR(res.dedMostazen)} - المخالفات ${fmtSAR(res.mukhalafaTotal)} = ${fmtSAR(res.net)}`;
+  document.getElementById('stPayoutLine').textContent=`المبلغ الذي يصرف للموظف = ${fmtSAR(payout)}`;
 }
 function deleteTx(id){txs=txs.filter(t=>Number(t.id)!==Number(id));saveToStorage();render();refreshCurrentStatement();}
 function printDirect(){
