@@ -320,11 +320,12 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
 
 #pdf-export-stage {
   position: fixed;
-  left: -99999px;
+  left: 0;
   top: 0;
   width: 794px;
   background: #FFFFFF;
   color: #0F2040;
+  opacity: 0;
   z-index: -1;
   pointer-events: none;
 }
@@ -691,6 +692,10 @@ function todayStr(){const d=new Date();return new Date(d.getTime()-d.getTimezone
 function currentMonthStr(){return todayStr().slice(0,7);}
 function showToast(m){const el=document.getElementById('toast');if(!el)return;el.textContent=m;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2500);}
 function toggleMobileMenu(){document.getElementById('sidebarNav').classList.toggle('mobile-open');}
+function isMobileOrWebView(){
+  const ua=navigator.userAgent||'';
+  return /Android|iPhone|iPad|iPod|wv|WebView/i.test(ua)||window.matchMedia('(max-width: 960px)').matches;
+}
 function switchTab(t){
   document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
   document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
@@ -971,22 +976,26 @@ function deleteTx(id){
 }
 function printDirect(){
   const stmt=document.getElementById('statement');
-  if(!current||!stmt)return;
+  if(!current||!stmt||stmt.style.display==='none'){showToast('افتح كشف الموظف أولاً');return;}
+  if(isMobileOrWebView()){
+    shareStatementPdf();
+    return;
+  }
   let portal=document.getElementById('print-portal');
   if(!portal){portal=document.createElement('div');portal.id='print-portal';document.body.appendChild(portal);}
-  const parent=stmt.parentNode,nextSibling=stmt.nextSibling;
+  const clone=stmt.cloneNode(true);
+  clone.style.display='block';
+  clone.querySelectorAll('.no-print, .stmt-close-btn, .att-counters-grid').forEach(el=>el.remove());
   portal.innerHTML='';
-  portal.appendChild(stmt);
+  portal.appendChild(clone);
   document.body.classList.add('printing-statement');
   const cleanup=()=>{
-    if(nextSibling)parent.insertBefore(stmt,nextSibling);
-    else parent.appendChild(stmt);
-    portal.remove();
+    const p=document.getElementById('print-portal');
+    if(p)p.remove();
     document.body.classList.remove('printing-statement');
   };
   window.addEventListener('afterprint',cleanup,{once:true});
-  window.print();
-  setTimeout(cleanup,1800);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>window.print()));
 }
 function ensureHtml2Pdf(){
   if(window.html2pdf)return Promise.resolve(window.html2pdf);
@@ -1024,6 +1033,7 @@ async function shareStatementPdf(){
     clone.querySelectorAll('.no-print, .stmt-close-btn, .att-counters-grid').forEach(el=>el.remove());
     stage.innerHTML='';
     stage.appendChild(clone);
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
 
     const safeName=shortEmpName(current.name).replace(/[^\u0600-\u06FF\w\-]+/g,'_');
     const period=statementAllMonths?'all':(document.getElementById('stMonth').value||currentMonthStr());
