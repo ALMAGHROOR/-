@@ -326,7 +326,6 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
   background: #FFFFFF;
   color: #0F2040;
   opacity: 0;
-  z-index: -1;
   pointer-events: none;
 }
 #pdf-export-stage .statement-card {
@@ -1019,56 +1018,56 @@ function ensureHtml2Pdf(){
 }
 async function shareStatementPdf(){
   const stmt=document.getElementById('statement');
-  const btn=document.getElementById('sharePdfBtn');
   if(!current||!stmt||stmt.style.display==='none'){showToast('افتح كشف الموظف أولاً');return;}
   if(pdfBusy)return;
   pdfBusy=true;
-  if(btn)btn.disabled=true;
-  showToast('جاري تجهيز ملف PDF...');
+  showToast('جاري تجهيز الكشف...');
+
   const stage=document.getElementById('pdf-export-stage');
   try{
     const html2pdf=await ensureHtml2Pdf();
     const clone=stmt.cloneNode(true);
     clone.style.display='block';
-    clone.querySelectorAll('.no-print, .stmt-close-btn, .att-counters-grid').forEach(el=>el.remove());
+    clone.querySelectorAll('.no-print,.stmt-close-btn,.att-counters-grid').forEach(el=>el.remove());
+    clone.querySelectorAll('img').forEach(img=>{if(!img.complete||!img.naturalWidth)img.remove();});
+
     stage.innerHTML='';
     stage.appendChild(clone);
+    window.scrollTo(0,0);
+    if(document.fonts&&document.fonts.ready)await document.fonts.ready;
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    await new Promise(r=>setTimeout(r,350));
 
     const safeName=shortEmpName(current.name).replace(/[^\u0600-\u06FF\w\-]+/g,'_');
     const period=statementAllMonths?'all':(document.getElementById('stMonth').value||currentMonthStr());
     const fileName=`كشف-${safeName}-${current.jobNo||current.id}-${period}.pdf`;
 
-    const worker=html2pdf().set({
+    const pdfObj=await html2pdf().set({
       margin:[7,7,7,7],
       filename:fileName,
       image:{type:'jpeg',quality:0.95},
-      html2canvas:{scale:2,useCORS:true,backgroundColor:'#FFFFFF',logging:false},
+      html2canvas:{scale:1.5,useCORS:true,backgroundColor:'#FFFFFF',logging:false,scrollX:0,scrollY:0,windowWidth:794},
       jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
-    }).from(clone).toPdf();
+    }).from(clone).toPdf().get('pdf');
 
-    const pdfObj=await worker.get('pdf');
     const blob=pdfObj.output('blob');
     const file=new File([blob],fileName,{type:'application/pdf'});
 
     if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
       await navigator.share({files:[file],title:fileName});
-      showToast('تم فتح قائمة المشاركة');
     }else{
       const url=URL.createObjectURL(blob);
       const a=document.createElement('a');
-      a.href=url;
-      a.download=fileName;
-      a.click();
-      setTimeout(()=>URL.revokeObjectURL(url),4000);
-      showToast('تم تحميل ملف PDF');
+      a.href=url;a.target='_blank';a.rel='noopener';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+      showToast('انفتح الكشف، من القائمة اختر طباعة');
     }
   }catch(err){
-    showToast('تعذر إنشاء PDF — تحقق من الاتصال أو المكتبة');
+    if(err&&err.name!=='AbortError')showToast('تعذر إنشاء PDF');
   }finally{
     stage.innerHTML='';
     pdfBusy=false;
-    if(btn)btn.disabled=false;
   }
 }
 function sendStatementWhatsApp(){
