@@ -267,7 +267,6 @@ body {
 .btn-whatsapp { background: #25D366; color: #fff; }
 .btn-sm { width: auto; padding: 5px 11px; font-size: 0.8rem; border-radius: 8px; }
 
-/* Unified Search Box */
 .search-box-wrap { margin-bottom: 10px; }
 .search-box-row { display: flex; align-items: stretch; gap: 8px; }
 .search-box-input {
@@ -340,52 +339,20 @@ body {
   text-align: center;
 }
 
-.tx-actions-cell {
-  width: 144px;
-  min-width: 144px;
-  white-space: nowrap;
-}
-.tx-actions-wrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
+.tx-actions-cell { width: 144px; min-width: 144px; white-space: nowrap; }
+.tx-actions-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .tx-btn-send {
-  width: 64px;
-  height: 32px;
-  padding: 0;
-  border-radius: 8px;
-  border: 1.5px solid var(--gold);
-  background: transparent;
-  color: var(--gold-light);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  width: 64px; height: 32px; padding: 0; border-radius: 8px;
+  border: 1.5px solid var(--gold); background: transparent; color: var(--gold-light);
+  font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
 }
-.tx-btn-send:hover {
-  background: rgba(197, 168, 128, 0.14);
-  color: #FFFFFF;
-}
+.tx-btn-send:hover { background: rgba(197, 168, 128, 0.14); color: #FFFFFF; }
 .tx-btn-del {
-  width: 64px;
-  height: 32px;
-  padding: 0;
-  border-radius: 8px;
-  border: none;
-  background: #DC2626;
-  color: #FFFFFF;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  width: 64px; height: 32px; padding: 0; border-radius: 8px;
+  border: none; background: #DC2626; color: #FFFFFF;
+  font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
 }
 .tx-btn-del:hover { filter: brightness(1.1); }
 
@@ -399,25 +366,11 @@ body {
 .badge-shift { background: var(--navy-soft); color: var(--gold-light); }
 .badge-wallet { background: rgba(251, 191, 36, .15); color: #FBBF24; }
 
-.month-att-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 12px;
-}
+.month-att-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .day-att-btn {
-  border: 1.5px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 6px;
-  background: #0B1526;
-  color: var(--text);
-  font-family: inherit;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  transition: .14s ease;
+  border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 6px;
+  background: #0B1526; color: var(--text); font-family: inherit; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 2px; transition: .14s ease;
 }
 .day-att-btn:hover { border-color: var(--gold); }
 .day-att-btn .d-num { font-size: 0.96rem; font-weight: 800; }
@@ -426,23 +379,8 @@ body {
 .day-att-btn.st-mostazen { background: rgba(217, 119, 6, 0.22); border-color: #F59E0B; color: #FDE68A; }
 .day-att-btn.st-ghayeb { background: rgba(220, 38, 38, 0.22); border-color: #EF4444; color: #FCA5A5; }
 .day-att-btn.is-future { opacity: 0.48; border-style: dashed; }
-.month-att-meta {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-top: 10px;
-  font-size: 0.82rem;
-  color: var(--text-muted);
-}
-.month-att-summary {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  font-size: 0.84rem;
-  font-weight: 700;
-}
+.month-att-meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; font-size: 0.82rem; color: var(--text-muted); }
+.month-att-summary { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 0.84rem; font-weight: 700; }
 
 .statement-card { background: var(--card); border: 2px solid var(--gold); border-radius: 18px; overflow: hidden; margin-top: 18px; }
 .statement-header { background: #0F2040; padding: 16px 20px; border-bottom: 3px solid #C5A880; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #FFFFFF; }
@@ -493,24 +431,31 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
   width: 794px;
   background: #FFFFFF;
   color: #0F2040;
+  direction: rtl;
+  overflow: hidden;
   opacity: 0;
   pointer-events: none;
+  z-index: -1;
 }
 #pdf-export-stage .statement-card {
   display: block !important;
-  margin: 0 !important;
+  width: 760px !important;
+  max-width: 760px !important;
+  margin: 0 auto !important;
   background: #FFFFFF !important;
   color: #0F2040 !important;
   border: 1.5px solid #0F2040 !important;
   border-radius: 14px !important;
   box-shadow: none !important;
+  overflow: hidden !important;
 }
 #pdf-export-stage .no-print, #pdf-export-stage .stmt-close-btn, #pdf-export-stage .att-counters-grid { display: none !important; }
+#pdf-export-stage .stmt-table-card { overflow: visible !important; }
 #pdf-export-stage .stmt-body { padding: 16px !important; }
 #pdf-export-stage .stmt-main-title, #pdf-export-stage .stmt-emp-line, #pdf-export-stage .stmt-section-title { color: #0F2040 !important; }
-#pdf-export-stage table.stmt-table { min-width: 0 !important; width: 100% !important; }
+#pdf-export-stage table.stmt-table { min-width: 0 !important; width: 100% !important; table-layout: fixed !important; }
 #pdf-export-stage table.stmt-table th { background: #0F2040 !important; color: #FFFFFF !important; }
-#pdf-export-stage table.stmt-table td { background: #FFFFFF !important; color: #0F2040 !important; }
+#pdf-export-stage table.stmt-table td { background: #FFFFFF !important; color: #0F2040 !important; word-break: break-word; }
 #pdf-export-stage table.stmt-table tr:nth-child(even) td { background: #FAF7F2 !important; }
 #pdf-export-stage .stmt-bar-beige { background: #E7E2DC !important; color: #1E293B !important; }
 #pdf-export-stage .stmt-bar-crimson { background: #6D1220 !important; color: #FFFFFF !important; }
@@ -906,7 +851,7 @@ let emps = [], txs = [], cashTxs = [], current = null, editingEmpId = null, stat
 function normalizeDigits(s){
   return String(s||'')
     .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
-    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵٦٧٨٩'.indexOf(d))
+    .replace(/[۰-۹]/g, d => '۰۱۲۳٤۵٦٧٨٩'.indexOf(d))
     .replace(/٫/g, '.')
     .replace(/٬/g, '');
 }
@@ -968,7 +913,6 @@ function walletBaseSalary(emp){
 }
 function shortEmpName(full){let s=String(full||'').trim();const p=s.split(/\s+/);return p.length<=2?s:`${p[0]} ${p[p.length-1]}`;}
 
-/* Unified Search Across 4 Screens */
 function matchEmployees(query){
   const q=normalizeDigits(query||'').trim().toLowerCase();
   if(!q)return [];
@@ -1063,9 +1007,7 @@ function handleUnifiedSearch(mode){
   const input=document.getElementById(mode+'Search');
   if(!input)return;
   const val=input.value;
-  if(mode==='emp'){
-    renderEmpListOnly();
-  }
+  if(mode==='emp'){renderEmpListOnly();}
   renderSearchDropdown(mode,val);
 }
 function clearUnifiedSearch(mode){
@@ -1493,6 +1435,34 @@ function deleteTx(id){
   if(!confirm('تأكيد حذف هذه الحركة؟'))return;
   txs=txs.filter(t=>Number(t.id)!==Number(id));saveToStorage();render();refreshCurrentStatement();
 }
+function openStatementPreviewModal(clone){
+  let portal=document.getElementById('print-portal');
+  if(!portal){portal=document.createElement('div');portal.id='print-portal';document.body.appendChild(portal);}
+  portal.style.cssText='position:fixed;inset:0;background:#FFFFFF;z-index:9998;overflow:auto;padding:12px;direction:rtl';
+  portal.innerHTML='';
+
+  const bar=document.createElement('div');
+  bar.className='no-print';
+  bar.style.cssText='display:flex;gap:8px;margin-bottom:12px;position:sticky;top:0;background:#FFFFFF;padding:6px 0;z-index:2';
+  bar.innerHTML=
+    '<button class="btn btn-gold" style="flex:1">🖨️ طباعة</button>'+
+    '<button class="btn btn-outline" style="flex:1">إغلاق ✕</button>';
+
+  bar.children[0].onclick=()=>{
+    document.body.classList.add('printing-statement');
+    window.print();
+    setTimeout(()=>document.body.classList.remove('printing-statement'),1200);
+  };
+  bar.children[1].onclick=()=>{
+    document.body.classList.remove('printing-statement');
+    portal.remove();
+  };
+
+  clone.style.cssText='display:block;width:100%;max-width:794px;margin:0 auto;background:#FFFFFF;color:#0F2040;border:1.5px solid #0F2040;border-radius:14px;overflow:hidden';
+  clone.querySelectorAll('table.stmt-table').forEach(tbl=>{tbl.style.minWidth='0';tbl.style.width='100%';});
+  portal.appendChild(bar);
+  portal.appendChild(clone);
+}
 function printDirect(){
   const stmt=document.getElementById('statement');
   if(!current||!stmt||stmt.style.display==='none'){showToast('افتح كشف الموظف أولاً');return;}
@@ -1500,20 +1470,10 @@ function printDirect(){
     shareStatementPdf();
     return;
   }
-  let portal=document.getElementById('print-portal');
-  if(!portal){portal=document.createElement('div');portal.id='print-portal';document.body.appendChild(portal);}
   const clone=stmt.cloneNode(true);
-  clone.style.display='block';
   clone.querySelectorAll('.no-print, .stmt-close-btn, .att-counters-grid').forEach(el=>el.remove());
-  portal.innerHTML='';
-  portal.appendChild(clone);
+  openStatementPreviewModal(clone);
   document.body.classList.add('printing-statement');
-  const cleanup=()=>{
-    const p=document.getElementById('print-portal');
-    if(p)p.remove();
-    document.body.classList.remove('printing-statement');
-  };
-  window.addEventListener('afterprint',cleanup,{once:true});
   requestAnimationFrame(()=>requestAnimationFrame(()=>window.print()));
 }
 function ensureHtml2Pdf(){
@@ -1544,13 +1504,15 @@ async function shareStatementPdf(){
   showToast('جاري تجهيز الكشف...');
 
   const stage=document.getElementById('pdf-export-stage');
+  const clone=stmt.cloneNode(true);
+  clone.style.display='block';
+  clone.querySelectorAll('.no-print,.stmt-close-btn,.att-counters-grid').forEach(el=>el.remove());
+  clone.querySelectorAll('img').forEach(img=>{if(!img.complete||!img.naturalWidth)img.remove();});
+  clone.querySelectorAll('.stmt-table-card').forEach(card=>{card.style.overflow='visible';});
+  clone.querySelectorAll('table.stmt-table').forEach(tbl=>{tbl.style.minWidth='0';tbl.style.width='100%';});
+
   try{
     const html2pdf=await ensureHtml2Pdf();
-    const clone=stmt.cloneNode(true);
-    clone.style.display='block';
-    clone.querySelectorAll('.no-print,.stmt-close-btn,.att-counters-grid').forEach(el=>el.remove());
-    clone.querySelectorAll('img').forEach(img=>{if(!img.complete||!img.naturalWidth)img.remove();});
-
     stage.innerHTML='';
     stage.appendChild(clone);
     window.scrollTo(0,0);
@@ -1563,10 +1525,10 @@ async function shareStatementPdf(){
     const fileName=`كشف-${safeName}-${current.jobNo||current.id}-${period}.pdf`;
 
     const pdfObj=await html2pdf().set({
-      margin:[7,7,7,7],
+      margin:[5,5,5,5],
       filename:fileName,
       image:{type:'jpeg',quality:0.95},
-      html2canvas:{scale:1.5,useCORS:true,backgroundColor:'#FFFFFF',logging:false,scrollX:0,scrollY:0,windowWidth:794},
+      html2canvas:{scale:1.5,useCORS:true,backgroundColor:'#FFFFFF',logging:false,x:0,y:0,scrollX:0,scrollY:0,windowWidth:794},
       jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
     }).from(clone).toPdf().get('pdf');
 
@@ -1576,35 +1538,14 @@ async function shareStatementPdf(){
     if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
       await navigator.share({files:[file],title:fileName});
     }else{
-      const portal=document.createElement('div');
-      portal.id='print-portal';
-      portal.style.cssText='position:fixed;inset:0;background:#FFFFFF;z-index:9998;overflow:auto;padding:12px';
-
-      const bar=document.createElement('div');
-      bar.className='no-print';
-      bar.style.cssText='display:flex;gap:8px;margin-bottom:12px;position:sticky;top:0;background:#FFFFFF;padding:6px 0';
-      bar.innerHTML=
-        '<button class="btn btn-gold" style="flex:1">🖨️ طباعة</button>'+
-        '<button class="btn btn-outline" style="flex:1">إغلاق ✕</button>';
-
-      bar.children[0].onclick=()=>{
-        document.body.classList.add('printing-statement');
-        window.print();
-        setTimeout(()=>document.body.classList.remove('printing-statement'),1200);
-      };
-      bar.children[1].onclick=()=>{
-        document.body.classList.remove('printing-statement');
-        portal.remove();
-      };
-
-      clone.style.width='100%';
-      portal.appendChild(bar);
-      portal.appendChild(clone);
-      document.body.appendChild(portal);
+      openStatementPreviewModal(clone.cloneNode(true));
       showToast('هذا الكشف، اضغط طباعة فوق');
     }
   }catch(err){
-    if(err&&err.name!=='AbortError')showToast('تعذر إنشاء PDF');
+    if(err&&err.name!=='AbortError'){
+      openStatementPreviewModal(clone.cloneNode(true));
+      showToast('تم فتح معاينة الكشف للطباعة');
+    }
   }finally{
     stage.innerHTML='';
     pdfBusy=false;
@@ -1716,25 +1657,34 @@ function renderMonthlyReport(){
 async function exportAllData(){
   const fileName=`backup-${todayStr()}.json`;
   const text=JSON.stringify({employees:emps,txs,cashTxs},null,2);
-  const isAndroid=/Android/i.test(navigator.userAgent||'');
+  const ua=navigator.userAgent||'';
+  const isAndroid=/Android/i.test(ua);
   const file=new File([text],fileName,{type:isAndroid?'text/plain':'application/json'});
 
   try{
     if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
       await navigator.share({files:[file],title:fileName});
-    }else{
-      const a=document.createElement('a');
-      a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
-      a.download=fileName;
-      document.body.appendChild(a);a.click();a.remove();
-      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      localStorage.setItem(BACKUP_KEY,String(Date.now()));
+      updateBackupAlert();
+      showToast('تم تصدير النسخة الاحتياطية');
+      return;
     }
-    localStorage.setItem(BACKUP_KEY,String(Date.now()));
-    updateBackupAlert();
-    showToast('تم تصدير النسخة الاحتياطية');
   }catch(err){
-    if(err&&err.name!=='AbortError')showToast('تعذر تصدير النسخة');
+    if(err&&err.name==='AbortError')return;
   }
+
+  const blob=new Blob([text],{type:isAndroid?'text/plain;charset=utf-8':'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  localStorage.setItem(BACKUP_KEY,String(Date.now()));
+  updateBackupAlert();
+  showToast('تم طلب حفظ النسخة الاحتياطية');
 }
 function importAllData(e){
   const f=e.target.files[0];if(!f)return;const rd=new FileReader();
