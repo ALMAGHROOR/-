@@ -2402,8 +2402,8 @@ function buildSheet(){
  }else{
   for(let i=0;i<cappedWeeks.length;i+=2){
    const isLastPair=(i+2>=cappedWeeks.length);
-   const topWeek=cappedWeeks[i+1]||'';
-   const bottomWeek=cappedWeeks[i];
+   const topWeek=cappedWeeks[i]||'';
+   const bottomWeek=cappedWeeks[i+1]||'';
    html+=`<div class="pair">${topWeek}${bottomWeek}${isLastPair?grand:''}</div>`;
   }
  }
