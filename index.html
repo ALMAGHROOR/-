@@ -413,6 +413,45 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
 .stmt-note-box { margin-top: 14px; padding: 12px 16px; border-radius: 10px; background: #F8FAFC; color: #1E293B; border-top: 1.5px solid #0F2040; font-size: 0.88rem; font-weight: 700; line-height: 1.85; text-align: right; }
 #stPayoutLine { margin-top: 4px; font-weight: 800; color: #0F2040; }
 
+/* كشف الصندوق الشهري المطابق للورقة */
+.cash-sheet-wrap { display: flex; flex-direction: column; gap: 16px; }
+.cash-sheet-part { border: 1.5px solid var(--gold); border-radius: 12px; overflow: hidden; background: var(--card); }
+.cash-sheet-part-head {
+  background: #0F2040;
+  color: #FFFFFF;
+  padding: 8px 14px;
+  font-weight: 800;
+  font-size: 0.92rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--gold);
+}
+table.cash-sheet-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.84rem; }
+table.cash-sheet-table th {
+  background: #13284F !important;
+  color: #FFFFFF !important;
+  border: 1px solid #3B527A;
+  padding: 9px 6px;
+  text-align: center;
+  font-weight: 800;
+  line-height: 1.3;
+}
+table.cash-sheet-table td {
+  border: 1px solid #2A4166;
+  padding: 7px 6px;
+  text-align: center;
+  background: #0E1B30;
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1.25;
+}
+table.cash-sheet-table tr.cash-total-row td {
+  background: #E7E2DC !important;
+  color: #0F2040 !important;
+  font-weight: 800;
+}
+
 .kpi-box { background: var(--card); border: 1px solid var(--border); border-bottom: 3px solid var(--gold); border-radius: 12px; padding: 14px; text-align: center; }
 .kpi-label { font-size: 0.82rem; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
 .kpi-num { font-size: 1.22rem; font-weight: 800; color: var(--gold-light); }
@@ -469,6 +508,11 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
 #pdf-export-stage .stmt-bar-crimson { background: #6D1220 !important; color: #FFFFFF !important; }
 #pdf-export-stage .stmt-note-box { background: #FFFFFF !important; color: #1E293B !important; border-top: 1.5px solid #0F2040 !important; }
 #pdf-export-stage #stPayoutLine { color: #0F2040 !important; }
+#pdf-export-stage .cash-sheet-part { border: 1.5px solid #0F2040 !important; background: #FFFFFF !important; border-radius: 10px !important; margin-bottom: 12px !important; }
+#pdf-export-stage .cash-sheet-part-head { background: #0F2040 !important; color: #FFFFFF !important; border-bottom: 2px solid #0F2040 !important; }
+#pdf-export-stage table.cash-sheet-table th { background: #0F2040 !important; color: #FFFFFF !important; border: 1px solid #0F2040 !important; }
+#pdf-export-stage table.cash-sheet-table td { background: #FFFFFF !important; color: #0F2040 !important; border: 1px solid #0F2040 !important; }
+#pdf-export-stage table.cash-sheet-table tr.cash-total-row td { background: #E7E2DC !important; color: #0F2040 !important; }
 
 @media (max-width: 960px) {
   .app-layout { grid-template-columns: 1fr; }
@@ -501,6 +545,11 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
   #print-portal .stmt-bar-crimson { background: #6D1220 !important; color: #FFFFFF !important; }
   #print-portal .stmt-note-box { background: #FFFFFF !important; color: #1E293B !important; border-top: 1.5px solid #0F2040 !important; }
   #print-portal #stPayoutLine { color: #0F2040 !important; }
+  #print-portal .cash-sheet-part { border: 1.5px solid #0F2040 !important; background: #FFFFFF !important; border-radius: 10px !important; margin-bottom: 12px !important; }
+  #print-portal .cash-sheet-part-head { background: #0F2040 !important; color: #FFFFFF !important; border-bottom: 2px solid #0F2040 !important; }
+  #print-portal table.cash-sheet-table th { background: #0F2040 !important; color: #FFFFFF !important; border: 1px solid #0F2040 !important; }
+  #print-portal table.cash-sheet-table td { background: #FFFFFF !important; color: #0F2040 !important; border: 1px solid #0F2040 !important; }
+  #print-portal table.cash-sheet-table tr.cash-total-row td { background: #E7E2DC !important; color: #0F2040 !important; }
 }
 </style>
 </head>
@@ -784,13 +833,13 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
     </section>
 
     <section id="pane-cashbox" class="tab-pane">
-      <div class="grid-4" style="margin-bottom:16px">
+      <div class="grid-4 no-print" style="margin-bottom:16px">
         <div class="kpi-box"><div class="kpi-label">التحويل</div><div class="kpi-num text-green" id="cashInTotal">0 ر.س</div></div>
         <div class="kpi-box"><div class="kpi-label">سلفيات مسلمة</div><div class="kpi-num text-red" id="cashOutTotal">0 ر.س</div></div>
         <div class="kpi-box"><div class="kpi-label">سلفيات غير مسلمة</div><div class="kpi-num" id="cashBalanceTotal">0 ر.س</div></div>
         <div class="kpi-box"><div class="kpi-label">مجموع السلفيات + الإضافي</div><div class="kpi-num text-red" id="cashPlusExtraTotal">0 ر.س</div></div>
       </div>
-      <div class="card">
+      <div class="card no-print">
         <div class="grid-3" style="gap:10px">
           <div class="field-group"><label class="field-label" for="cashType">النوع</label><select id="cashType" class="select"><option value="in">التحويل</option><option value="out">سلفيات مسلمة</option></select></div>
           <div class="field-group"><label class="field-label" for="cashAmount">المبلغ</label><input id="cashAmount" class="input" type="text" inputmode="decimal"></div>
@@ -798,8 +847,31 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
         </div>
         <button class="btn btn-gold" onclick="addCashTx()">حفظ في الصندوق</button>
       </div>
-      <div class="card">
-        <div class="stmt-table-card"><table class="stmt-table"><thead><tr><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>سلفيات غير مسلمة</th><th>حذف</th></tr></thead><tbody id="cashTableBody"></tbody></table></div>
+      <div class="card no-print">
+        <div class="card-heading"><h2>سجل حركات الصندوق</h2></div>
+        <div class="stmt-table-card"><table class="stmt-table"><thead><tr><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>سلفيات غير مسلمة</th><th class="no-print">إجراء</th></tr></thead><tbody id="cashTableBody"></tbody></table></div>
+      </div>
+
+      <div class="statement-card" id="cashStatementCard">
+        <div class="statement-header">
+          <div class="stmt-brand-right">
+            <img src="logo-navy.png" alt="التاج الذهبي" onerror="this.style.display='none'">
+            <div>
+              <div class="stmt-co-name">التاج الذهبي للخدمات الأمنية</div>
+              <div class="stmt-co-sub">GOLDEN CROWN SECURITY SERVICES</div>
+            </div>
+          </div>
+          <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <input id="cashSheetMonth" type="month" class="input" style="width:auto;padding:5px 9px;font-size:.82rem" onchange="renderCashbox()">
+            <button type="button" class="btn btn-gold btn-sm" onclick="printCashStatement()">🖨️ طباعة الكشف</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="shareCashStatementPdf()">📤 مشاركة PDF</button>
+          </div>
+        </div>
+        <div class="stmt-body">
+          <div class="stmt-main-title">كشف الصندوق الأسبوعي</div>
+          <div class="stmt-emp-line" id="cashSheetSubTitle">الفترة: </div>
+          <div class="cash-sheet-wrap" id="cashSheetParts"></div>
+        </div>
       </div>
     </section>
 
@@ -877,6 +949,32 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
   </div>
 </div>
 
+<div id="editCashModal" class="no-print" style="display:none;position:fixed;inset:0;background:rgba(5,10,20,0.82);z-index:9997;align-items:center;justify-content:center;padding:16px">
+  <div style="width:100%;max-width:390px;background:var(--card);border:1.5px solid var(--gold);border-radius:16px;padding:20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:10px">
+      <h3 style="color:var(--gold-light);font-size:1.05rem;font-weight:800">✏️ تعديل حركة الصندوق</h3>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeEditCashModal()">✕</button>
+    </div>
+    <input type="hidden" id="editCashId">
+    <div class="field-group">
+      <label class="field-label" for="editCashType">النوع</label>
+      <select id="editCashType" class="select"><option value="in">التحويل</option><option value="out">سلفيات مسلمة</option></select>
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="editCashAmount">المبلغ</label>
+      <input id="editCashAmount" class="input" type="text" inputmode="decimal">
+    </div>
+    <div class="field-group">
+      <label class="field-label" for="editCashDate">التاريخ</label>
+      <input id="editCashDate" class="input" type="date">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button type="button" class="btn btn-gold" onclick="saveEditedCashTx()">💾 حفظ التعديل</button>
+      <button type="button" class="btn btn-outline" onclick="closeEditCashModal()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
 <div id="pdf-export-stage" aria-hidden="true"></div>
 <div id="toast" class="toast no-print"></div>
 <script>
@@ -911,6 +1009,23 @@ function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;',
 function fmtSAR(v){const n=Number(v)||0;return n.toLocaleString('en-US',{maximumFractionDigits:2})+' ر.س';}
 function todayStr(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
 function currentMonthStr(){return todayStr().slice(0,7);}
+function addDaysStr(dateStr, days){
+  const [y, m, d] = String(dateStr || todayStr()).split('-').map(Number);
+  const dt = new Date(Date.UTC(y, (m || 1) - 1, (d || 1) + days));
+  return dt.toISOString().slice(0, 10);
+}
+function monthEndStr(ym){
+  const [y, m] = String(ym || currentMonthStr()).split('-').map(Number);
+  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return `${ym}-${String(lastDay).padStart(2, '0')}`;
+}
+function formatArDayWithDate(dateStr){
+  const [y, m, d] = String(dateStr || '').split('-').map(Number);
+  if (!y || !m || !d) return escapeHtml(dateStr || '');
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const dayName = dt.toLocaleDateString('ar-SA', { weekday: 'short', timeZone: 'UTC' });
+  return `${escapeHtml(dayName)}<br><span dir="ltr">${escapeHtml(dateStr)}</span>`;
+}
 function showToast(m){const el=document.getElementById('toast');if(!el)return;el.textContent=m;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2500);}
 function toggleMobileMenu(){document.getElementById('sidebarNav').classList.toggle('mobile-open');}
 function isMobileOrWebView(){
@@ -1595,15 +1710,12 @@ function ensureHtml2Pdf(){
     tryNext();
   });
 }
-async function shareStatementPdf(){
-  const stmt=document.getElementById('statement');
-  if(!current||!stmt||stmt.style.display==='none'){showToast('افتح كشف الموظف أولاً');return;}
-  if(pdfBusy)return;
+async function shareElementPdf(sourceEl,fileName,fallbackToast){
+  if(!sourceEl||pdfBusy)return;
   pdfBusy=true;
   showToast('جاري تجهيز الكشف...');
-
   const stage=document.getElementById('pdf-export-stage');
-  const clone=stmt.cloneNode(true);
+  const clone=sourceEl.cloneNode(true);
   clone.style.display='block';
   clone.querySelectorAll('.no-print,.stmt-close-btn,.att-counters-grid').forEach(el=>el.remove());
   clone.querySelectorAll('img').forEach(img=>{if(!img.complete||!img.naturalWidth)img.remove();});
@@ -1618,10 +1730,6 @@ async function shareStatementPdf(){
     if(document.fonts&&document.fonts.ready)await document.fonts.ready;
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     await new Promise(r=>setTimeout(r,350));
-
-    const safeName=shortEmpName(current.name).replace(/[^\u0600-\u06FF\w\-]+/g,'_');
-    const period=statementAllMonths?'all':(document.getElementById('stMonth').value||currentMonthStr());
-    const fileName=`كشف-${safeName}-${current.jobNo||current.id}-${period}.pdf`;
 
     const pdfObj=await html2pdf().set({
       margin:[5,5,5,5],
@@ -1638,7 +1746,7 @@ async function shareStatementPdf(){
       await navigator.share({files:[file],title:fileName});
     }else{
       openStatementPreviewModal(clone.cloneNode(true));
-      showToast('هذا الكشف، اضغط طباعة فوق');
+      showToast(fallbackToast||'هذا الكشف، اضغط طباعة فوق');
     }
   }catch(err){
     if(err&&err.name!=='AbortError'){
@@ -1649,6 +1757,32 @@ async function shareStatementPdf(){
     stage.innerHTML='';
     pdfBusy=false;
   }
+}
+async function shareStatementPdf(){
+  const stmt=document.getElementById('statement');
+  if(!current||!stmt||stmt.style.display==='none'){showToast('افتح كشف الموظف أولاً');return;}
+  const safeName=shortEmpName(current.name).replace(/[^\u0600-\u06FF\w\-]+/g,'_');
+  const period=statementAllMonths?'all':(document.getElementById('stMonth').value||currentMonthStr());
+  await shareElementPdf(stmt,`كشف-${safeName}-${current.jobNo||current.id}-${period}.pdf`);
+}
+function printCashStatement(){
+  const card=document.getElementById('cashStatementCard');
+  if(!card)return;
+  if(isMobileOrWebView()){
+    shareCashStatementPdf();
+    return;
+  }
+  const clone=card.cloneNode(true);
+  clone.querySelectorAll('.no-print').forEach(el=>el.remove());
+  openStatementPreviewModal(clone);
+  document.body.classList.add('printing-statement');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>window.print()));
+}
+async function shareCashStatementPdf(){
+  const card=document.getElementById('cashStatementCard');
+  if(!card)return;
+  const ym=document.getElementById('cashSheetMonth')?.value||currentMonthStr();
+  await shareElementPdf(card,`كشف-الصندوق-الأسبوعي-${ym}.pdf`);
 }
 function sendStatementWhatsApp(){
   if(!current)return;
@@ -1672,7 +1806,7 @@ function renderDashboard(){
   document.getElementById('dashTotalEmps').textContent=uniqueWallets;
   document.getElementById('dashTotalEmpsSub').textContent=`محفظة / موظف مستقل (${emps.length} سجل وظيفي)`;
   document.getElementById('dashMonthSalaf').textContent=fmtSAR(txs.filter(t=>String(t.date||'').startsWith(ym)&&resolveTxKind(t)==='سلفة').reduce((s,t)=>s+(Number(t.amount)||0),0));
-  document.getElementById('dashCashBal').textContent=fmtSAR(cashTxs.reduce((s,c)=>s+(c.type==='in'?Number(c.amount)||0:-(Number(c.amount)||0)),0));
+  document.getElementById('dashCashBal').textContent=fmtSAR(cashTxs.filter(c=>String(c.date||'').startsWith(ym)).reduce((s,c)=>s+(c.type==='in'?Number(c.amount)||0:-(Number(c.amount)||0)),0));
 
   const days=[];
   for(let i=6;i>=0;i--){
@@ -1719,24 +1853,121 @@ function addCashTx(){
   document.getElementById('cashAmount').value='';
   saveToStorage();renderCashbox();renderDashboard();
 }
+function openEditCashModal(id){
+  const c=cashTxs.find(x=>Number(x.id)===Number(id));
+  if(!c){showToast('تعذر العثور على الحركة');return;}
+  document.getElementById('editCashId').value=String(c.id);
+  document.getElementById('editCashType').value=c.type==='in'?'in':'out';
+  document.getElementById('editCashAmount').value=String(Math.max(0,Number(c.amount)||0));
+  document.getElementById('editCashDate').value=c.date||todayStr();
+  document.getElementById('editCashModal').style.display='flex';
+}
+function closeEditCashModal(){
+  const modal=document.getElementById('editCashModal');
+  if(modal)modal.style.display='none';
+}
+function saveEditedCashTx(){
+  const id=Number(document.getElementById('editCashId').value);
+  const idx=cashTxs.findIndex(x=>Number(x.id)===id);
+  if(idx===-1){showToast('الحركة غير موجودة');return;}
+  const type=document.getElementById('editCashType').value==='in'?'in':'out';
+  const amount=Number(normalizeDigits(document.getElementById('editCashAmount').value));
+  if(!amount||amount<=0){showToast('أدخل مبلغاً صحيحاً');return;}
+  cashTxs[idx]={
+    ...cashTxs[idx],
+    type,
+    amount,
+    date:document.getElementById('editCashDate').value||todayStr(),
+    note:type==='in'?'التحويل':'سلفيات مسلمة'
+  };
+  closeEditCashModal();
+  saveToStorage();renderCashbox();renderDashboard();renderMonthlyReport();
+  showToast('تم تحديث حركة الصندوق');
+}
 function deleteCashTx(id){
   if(!confirm('تأكيد حذف حركة الصندوق؟'))return;
   cashTxs=cashTxs.filter(c=>Number(c.id)!==Number(id));saveToStorage();renderCashbox();renderDashboard();
 }
 function renderCashbox(){
+  const monthInput=document.getElementById('cashSheetMonth');
+  const ym=(monthInput&&monthInput.value)||currentMonthStr();
+  if(monthInput&&!monthInput.value)monthInput.value=ym;
+
+  const monthStart=`${ym}-01`;
+  const monthEnd=monthEndStr(ym);
+  const monthTx=[...cashTxs]
+    .filter(c=>{const d=String(c.date||'');return d>=monthStart&&d<=monthEnd;})
+    .sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+
   let tIn=0,tOut=0,run=0;
-  const sorted=[...cashTxs].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  document.getElementById('cashTableBody').innerHTML=sorted.map(c=>{
+  document.getElementById('cashTableBody').innerHTML=monthTx.map(c=>{
     const a=Number(c.amount)||0;
     if(c.type==='in'){tIn+=a;run+=a;}else{tOut+=a;run-=a;}
     const kindLabel=c.type==='in'?'التحويل':'سلفيات مسلمة';
-    return `<tr><td>${escapeHtml(c.date)}</td><td>${kindLabel}</td><td>${c.type==='in'?'+':'-'}${fmtSAR(a)}</td><td>${fmtSAR(run)}</td><td><button class="btn btn-crimson btn-sm" onclick="deleteCashTx(${c.id})">حذف</button></td></tr>`;
+    return `<tr><td>${escapeHtml(c.date)}</td><td>${kindLabel}</td><td>${c.type==='in'?'+':'-'}${fmtSAR(a)}</td><td>${fmtSAR(run)}</td><td class="no-print tx-actions-cell"><div class="tx-actions-wrap"><button type="button" class="tx-btn-edit" onclick="openEditCashModal(${c.id})">تعديل</button><button type="button" class="tx-btn-del" onclick="deleteCashTx(${c.id})">حذف</button></div></td></tr>`;
   }).join('');
-  const plusExtra=tOut*1.25;
   document.getElementById('cashInTotal').textContent=fmtSAR(tIn);
   document.getElementById('cashOutTotal').textContent=fmtSAR(tOut);
   document.getElementById('cashBalanceTotal').textContent=fmtSAR(tIn-tOut);
-  document.getElementById('cashPlusExtraTotal').textContent=fmtSAR(plusExtra);
+  document.getElementById('cashPlusExtraTotal').textContent=fmtSAR(tOut*1.25);
+
+  const firstTxDate=monthTx.length?String(monthTx[0].date||monthStart):monthStart;
+
+  const byDate=new Map();
+  monthTx.forEach(c=>{
+    const d=String(c.date||'');
+    if(!byDate.has(d))byDate.set(d,{transfer:0,delivered:0});
+    const rec=byDate.get(d);
+    const a=Number(c.amount)||0;
+    if(c.type==='in')rec.transfer+=a;
+    else rec.delivered+=a;
+  });
+
+  const rows=[];
+  let runningUnpaid=0;
+  let sumTransfer=0,sumDelivered=0,sumPlusExtra=0;
+  let cur=firstTxDate;
+  let idx=1;
+  while(cur<=monthEnd){
+    const rec=byDate.get(cur)||{transfer:0,delivered:0};
+    runningUnpaid+=(rec.transfer-rec.delivered);
+    const plusExtra=rec.delivered*1.25;
+    sumTransfer+=rec.transfer;
+    sumDelivered+=rec.delivered;
+    sumPlusExtra+=plusExtra;
+    rows.push(`<tr><td>${idx++}</td><td>${formatArDayWithDate(cur)}</td><td>${fmtSAR(rec.transfer)}</td><td>${fmtSAR(rec.delivered)}</td><td>${fmtSAR(runningUnpaid)}</td><td>${fmtSAR(plusExtra)}</td></tr>`);
+    cur=addDaysStr(cur,1);
+  }
+
+  document.getElementById('cashSheetSubTitle').textContent=`من ${firstTxDate} إلى ${monthEnd}`;
+  document.getElementById('cashSheetParts').innerHTML=`
+    <div class="cash-sheet-part">
+      <div class="cash-sheet-part-head"><span>كشف الفترة (${ym})</span><span>${rows.length} يوم</span></div>
+      <div class="stmt-table-card" style="margin-bottom:0;border:none;border-radius:0">
+        <table class="cash-sheet-table">
+          <thead>
+            <tr>
+              <th style="width:44px">م</th>
+              <th style="width:126px">اليوم / التاريخ</th>
+              <th>التحويل</th>
+              <th>مجموع السلفيات المسلمة</th>
+              <th>مجموع السلفيات الغير المسلمة</th>
+              <th>مجموع السلفيات + الإضافي</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.join('')}
+            <tr class="cash-total-row">
+              <td colspan="2">المجموع</td>
+              <td>${fmtSAR(sumTransfer)}</td>
+              <td>${fmtSAR(sumDelivered)}</td>
+              <td>${fmtSAR(runningUnpaid)}</td>
+              <td>${fmtSAR(sumPlusExtra)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>`;
 }
 function renderMonthlyReport(){
   const ym=document.getElementById('monthPicker').value||currentMonthStr();
@@ -1838,7 +2069,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     else card.prepend(btn);
   });
 
-  ['empSalary','empJobNo','empPhone','amount','editTxAmount','cashAmount','empSearch','stmtSearch','txSearch','monthAttSearch','bulkSearch'].forEach(id=>{
+  ['empSalary','empJobNo','empPhone','amount','editTxAmount','cashAmount','editCashAmount','empSearch','stmtSearch','txSearch','monthAttSearch','bulkSearch'].forEach(id=>{
     const el=document.getElementById(id);
     if(!el)return;
     el.addEventListener('beforeinput',e=>{
@@ -1864,7 +2095,8 @@ window.addEventListener('DOMContentLoaded',()=>{
   });
   document.getElementById('date').value=todayStr();document.getElementById('bulkDate').value=todayStr();
   document.getElementById('monthAttPicker').value=currentMonthStr();
-  document.getElementById('cashDate').value=todayStr();document.getElementById('monthPicker').value=currentMonthStr();
+  document.getElementById('cashDate').value=todayStr();document.getElementById('cashSheetMonth').value=currentMonthStr();
+  document.getElementById('monthPicker').value=currentMonthStr();
   loadFromStorage();render();renderDashboard();renderCashbox();renderMonthlyReport();handleTypeChange();
 });
 </script>
