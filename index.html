@@ -2287,15 +2287,15 @@ firebase.auth().onAuthStateChanged(user => {
 const css=document.createElement('style');
 css.textContent=`
 .img-sheet{background:#fff;color:#000;padding:10px;direction:rtl}
-.img-sheet .pair{display:flex;flex-wrap:wrap;gap:18px;page-break-after:always;break-after:page}
+.img-sheet .pair{display:flex;flex-direction:column;gap:14px;page-break-after:always;break-after:page}
 .img-sheet .pair:last-child{page-break-after:auto;break-after:auto}
-.img-sheet .tbl{flex:1}
-.img-sheet .grand{flex-basis:100%}
+.img-sheet .tbl{width:100%;min-width:0}
+.img-sheet .grand{width:100%;margin-top:8px}
 .img-sheet .num{width:30px;height:30px;border:1.5px solid #000;color:#000;border-radius:50%;text-align:center;line-height:28px;font-weight:bold;font-size:17px;margin:0 auto 10px}
 .img-sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
-.img-sheet th,.img-sheet td{border:1px solid #000;height:64px;text-align:center;font-size:15px;padding:4px;overflow:hidden}
+.img-sheet th,.img-sheet td{border:1px solid #000;height:42px;text-align:center;font-size:14px;padding:3px;overflow:hidden;word-break:break-word}
 .img-sheet th{font-weight:bold}
-.img-sheet .tot td{font-weight:bold}
+.img-sheet .tot td{font-weight:bold;background:#f3f4f6}
 .cash-grand-total-card table{width:100%!important;table-layout:fixed}
 .cash-grand-total-card th,.cash-grand-total-card td{white-space:normal!important;word-break:break-word;font-size:12px!important;padding:8px 4px!important;text-align:center}
 .cash-grand-total-card th:nth-child(1){width:44px}
@@ -2305,46 +2305,67 @@ css.textContent=`
 `;
 document.head.appendChild(css);
 
-const num=v=>v?Number(v).toLocaleString('en-US',{maximumFractionDigits:2}):'';
+const num=v=>Number(v)?Number(v).toLocaleString('en-US',{maximumFractionDigits:2}):'0';
 const head=`<tr><th style="width:34px">م</th><th style="width:118px">اليوم / التاريخ</th><th>التحويل</th><th>مجموع السلفيات المسلمة</th><th>مجموع السلفيات الغير المسلمة</th><th>مجموع السلفيات + الإضافي</th></tr>`;
 
-/* ===== 2) بناء كشف البرنت: كل أسبوعين جنب بعض بورقة ===== */
+/* ===== 2) بناء كشف البرنت: جدول ② فوق وجدول ① تحت بعرض الصفحة ===== */
 function buildSheet(){
  const ym=(document.getElementById('cashSheetMonth')||{}).value||currentMonthStr();
  const start=ym+'-01', end=monthEndStr(ym);
  const byDate={};
- cashTxs.filter(c=>String(c.date)>=start&&String(c.date)<=end).forEach(c=>{
- const d=String(c.date); byDate[d]=byDate[d]||{t:0,o:0};
- if(c.type==='in')byDate[d].t+=Number(c.amount)||0; else byDate[d].o+=Number(c.amount)||0;
- });
- const days=[]; let run=0, cur=start;
+ (Array.isArray(cashTxs)?cashTxs:[])
+  .filter(c=>String(c.date)>=start&&String(c.date)<=end)
+  .forEach(c=>{
+   const d=String(c.date);
+   byDate[d]=byDate[d]||{t:0,o:0};
+   if(c.type==='in')byDate[d].t+=Number(c.amount)||0;
+   else byDate[d].o+=Number(c.amount)||0;
+  });
+
+ const days=[];
+ let run=0, cur=start;
  while(cur<=end){
- const r=byDate[cur]||{t:0,o:0}; run+=r.t-r.o;
- days.push({date:cur,t:r.t,o:r.o,unpaid:run,plus:r.o*1.25});
- cur=addDaysStr(cur,1);
+  const r=byDate[cur]||{t:0,o:0};
+  run+=r.t-r.o;
+  days.push({date:cur,t:r.t,o:r.o,unpaid:run,plus:r.o*1.25});
+  cur=addDaysStr(cur,1);
  }
- const weeks=[]; let gT=0,gO=0,gP=0;
+
+ const weeks=[];
+ let gT=0,gO=0,gP=0;
  for(let i=0;i<days.length;i+=7){
- const rows=days.slice(i,i+7);
- let T=0,O=0,P=0;
- const body=rows.map((r,j)=>{T+=r.t;O+=r.o;P+=r.plus;
- return `<tr><td>${j+1}</td><td>${formatArDayWithDate(r.date)}</td><td>${num(r.t)}</td><td>${num(r.o)}</td><td>${num(r.unpaid)}</td><td>${num(r.plus)}</td></tr>`;}).join('');
- gT+=T;gO+=O;gP+=P;
- weeks.push(`<div class="tbl"><div class="num">${i/7+1}</div><table>${head}${body}
- <tr class="tot"><td colspan="2">المجموع</td><td>${num(T)}</td><td>${num(O)}</td><td>${num(rows[rows.length-1].unpaid)}</td><td>${num(P)}</td></tr>
- </table></div>`);
+  const rows=days.slice(i,i+7);
+  let T=0,O=0,P=0;
+  const body=rows.map((r,j)=>{
+   T+=r.t;O+=r.o;P+=r.plus;
+   return `<tr><td>${j+1}</td><td>${formatArDayWithDate(r.date)}</td><td>${num(r.t)}</td><td>${num(r.o)}</td><td>${num(r.unpaid)}</td><td>${num(r.plus)}</td></tr>`;
+  }).join('');
+  gT+=T;gO+=O;gP+=P;
+  const lastUnpaid=rows.length?rows[rows.length-1].unpaid:0;
+  weeks.push(`<div class="tbl"><div class="num">${Math.floor(i/7)+1}</div><table>${head}${body}
+   <tr class="tot"><td colspan="2">المجموع</td><td>${num(T)}</td><td>${num(O)}</td><td>${num(lastUnpaid)}</td><td>${num(P)}</td></tr>
+  </table></div>`);
  }
+
  /* ===== 3) المجموع الكلي + مبلغ التسليم، تحت آخر أسبوعين بنفس الورقة ===== */
  const finalUnpaid=days.length?days[days.length-1].unpaid:0;
  const grand=`<div class="grand"><table>${head}
- <tr class="tot"><td colspan="2">المجموع الكلي</td><td>${num(gT)}</td><td>${num(gO)}</td><td>${num(finalUnpaid)}</td><td>${num(gP)}</td></tr>
- <tr class="tot"><td colspan="5">المبلغ المتواجد معي ويجب تسليمه للإدارة في آخر يوم من الشهر</td><td>${num(finalUnpaid)}</td></tr>
+  <tr class="tot"><td colspan="2">المجموع الكلي</td><td>${num(gT)}</td><td>${num(gO)}</td><td>${num(finalUnpaid)}</td><td>${num(gP)}</td></tr>
+  <tr class="tot"><td colspan="5">المبلغ المتواجد معي ويجب تسليمه للإدارة في آخر يوم من الشهر</td><td>${num(finalUnpaid)}</td></tr>
  </table></div>`;
+
  let html='';
- for(let i=0;i<weeks.length;i+=2){
- const isLast=i+2>=weeks.length;
- html+=`<div class="pair">${weeks[i]}${weeks[i+1]||'<div class="tbl"></div>'}${isLast?grand:''}</div>`;
+ if(!weeks.length){
+  html=`<div class="pair">${grand}</div>`;
+ }else{
+  for(let i=0;i<weeks.length;i+=2){
+   const isLast=i+2>=weeks.length;
+   const topWeek=weeks[i+1]||'';
+   const bottomWeek=weeks[i];
+   html+=`<div class="pair">${topWeek}${bottomWeek}${isLast?grand:''}</div>`;
+  }
  }
+
  const el=document.createElement('div');
  el.className='img-sheet';
  el.innerHTML=html;
@@ -2360,25 +2381,78 @@ window.printCashStatement=function(){
 };
 window.shareCashStatementPdf=async function(){
  const ym=(document.getElementById('cashSheetMonth')||{}).value||currentMonthStr();
- await shareElementPdf(buildSheet(),`كشف-الصندوق-${ym}.pdf`);
+ const stage=document.getElementById('pdf-export-stage');
+ const prevStageWidth=stage?stage.style.width:'';
+ const prevStageOverflow=stage?stage.style.overflow:'';
+ try{
+  showToast('جاري تجهيز الكشف...');
+  const el=buildSheet();
+  el.style.width='1123px';
+  if(stage){
+   stage.style.width='1123px';
+   stage.style.overflow='visible';
+   stage.innerHTML='';
+   stage.appendChild(el);
+  }
+  const html2pdf=await ensureHtml2Pdf();
+  window.scrollTo(0,0);
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+  await new Promise(r=>setTimeout(r,350));
+  const pdfObj=await html2pdf().set({
+   margin:[5,5,5,5],
+   filename:'cash-'+ym+'.pdf',
+   image:{type:'jpeg',quality:0.95},
+   html2canvas:{scale:1.5,useCORS:true,backgroundColor:'#FFFFFF',logging:false,x:0,y:0,scrollX:0,scrollY:0,windowWidth:1123},
+   jsPDF:{unit:'mm',format:'a4',orientation:'landscape'},
+   pagebreak:{mode:['css','legacy']}
+  }).from(el).toPdf().get('pdf');
+  const blob=pdfObj.output('blob');
+  const file=new File([blob],'cash-'+ym+'.pdf',{type:'application/pdf'});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:file.name});
+  }else{
+   openStatementPreviewModal(el.cloneNode(true));
+   showToast('هذا الكشف، اضغط طباعة فوق');
+  }
+ }catch(e){
+  if(!e||e.name!=='AbortError'){
+   openStatementPreviewModal(buildSheet());
+   showToast('تم فتح معاينة الكشف للطباعة');
+  }
+ }finally{
+  if(stage){
+   stage.innerHTML='';
+   stage.style.width=prevStageWidth;
+   stage.style.overflow=prevStageOverflow;
+  }
+ }
 };
 
 /* ===== 5) إصلاح المجموع الكلي داخل التطبيق + سطر مبلغ التسليم ===== */
 const origRender=window.renderCashbox;
-window.renderCashbox=function(){
- origRender();
- const card=document.querySelector('.cash-grand-total-card');
- if(!card)return;
- const ym=(document.getElementById('cashSheetMonth')||{}).value||currentMonthStr();
- let unpaid=0;
- cashTxs.filter(c=>String(c.date).startsWith(ym)).forEach(c=>{
- unpaid+=c.type==='in'?(Number(c.amount)||0):-(Number(c.amount)||0);
- });
- let line=card.querySelector('.handover-line');
- if(!line){line=document.createElement('div');line.className='handover-line';card.appendChild(line);}
- line.innerHTML=`المبلغ المتواجد معي ويجب تسليمه للإدارة في آخر يوم من الشهر<br>${fmtSAR(unpaid)}`;
-};
-renderCashbox();
+if(typeof origRender==='function'){
+ window.renderCashbox=function(){
+  origRender();
+  const card=document.querySelector('.cash-grand-total-card');
+  if(!card)return;
+  const ym=(document.getElementById('cashSheetMonth')||{}).value||currentMonthStr();
+  let unpaid=0;
+  (Array.isArray(cashTxs)?cashTxs:[])
+   .filter(c=>String(c.date).startsWith(ym))
+   .forEach(c=>{
+    unpaid+=c.type==='in'?(Number(c.amount)||0):-(Number(c.amount)||0);
+   });
+  let line=card.querySelector('.handover-line');
+  if(!line){
+   line=document.createElement('div');
+   line.className='handover-line';
+   card.appendChild(line);
+  }
+  line.innerHTML=`المبلغ المتواجد معي ويجب تسليمه للإدارة في آخر يوم من الشهر<br>${fmtSAR(unpaid)}`;
+ };
+ window.renderCashbox();
+}
 })();
 </script>
 </body>
