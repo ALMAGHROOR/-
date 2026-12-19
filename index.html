@@ -2360,11 +2360,16 @@ function buildSheet(){
   });
 
  const days=[];
- let run=0, cur=start;
+ let run=0, prevUnpaid=0, cur=start;
  while(cur<=end){
   const r=byDate[cur]||{t:0,o:0};
-  run+=r.t-r.o;
-  days.push({date:cur,t:r.t,o:r.o,unpaid:run,plus:r.o*1.25});
+  const unpaid=run+(r.t-r.o);
+  const transferDisplay=r.t>0
+   ? `${num(prevUnpaid)} + ${num(r.t)}`
+   : `${num(prevUnpaid)} +`;
+  days.push({date:cur,t:r.t,transferDisplay,o:r.o,unpaid,plus:r.o*1.25});
+  prevUnpaid=unpaid;
+  run=unpaid;
   cur=addDaysStr(cur,1);
  }
 
@@ -2375,7 +2380,7 @@ function buildSheet(){
   let T=0,O=0,P=0;
   const body=rows.map((r,j)=>{
    T+=r.t;O+=r.o;P+=r.plus;
-   return `<tr><td>${j+1}</td><td>${formatArDayWithDate(r.date)}</td><td>${num(r.t)}</td><td>${num(r.o)}</td><td>${num(r.unpaid)}</td><td>${num(r.plus)}</td></tr>`;
+   return `<tr><td>${j+1}</td><td>${formatArDayWithDate(r.date)}</td><td>${r.transferDisplay}</td><td>${num(r.o)}</td><td>${num(r.unpaid)}</td><td>${num(r.plus)}</td></tr>`;
   }).join('');
   gT+=T;gO+=O;gP+=P;
   const lastUnpaid=rows.length?rows[rows.length-1].unpaid:0;
