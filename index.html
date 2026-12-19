@@ -257,6 +257,7 @@ body {
 .card-heading h2 { font-size: 1.06rem; font-weight: 800; color: var(--gold-light); }
 .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .field-group { margin-bottom: 12px; }
 .field-label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; }
 .btn { width: 100%; padding: 11px 16px; border: none; border-radius: 10px; background: var(--navy); color: #fff; font-family: inherit; font-size: 0.92rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: .18s ease; }
@@ -478,7 +479,7 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
   .hero-sub-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
-  .status-pills-grid, .grid-2, .grid-3, .hero-mini-kpis { grid-template-columns: 1fr; }
+  .status-pills-grid, .grid-2, .grid-3, .grid-4, .hero-mini-kpis { grid-template-columns: 1fr; }
   .att-counters-grid { grid-template-columns: repeat(2, 1fr); }
   .month-att-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
@@ -573,7 +574,7 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
 
         <div class="hero-mini-kpis">
           <div class="hero-mini-kpi"><span>سلف الشهر الحالي</span><b id="dashMonthSalaf">0 ر.س</b></div>
-          <div class="hero-mini-kpi"><span>رصيد الصندوق</span><b id="dashCashBal">0 ر.س</b></div>
+          <div class="hero-mini-kpi"><span>سلفيات غير مسلمة</span><b id="dashCashBal">0 ر.س</b></div>
         </div>
 
         <div class="hero-sub-grid">
@@ -783,24 +784,22 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
     </section>
 
     <section id="pane-cashbox" class="tab-pane">
-      <div class="grid-3" style="margin-bottom:16px">
-        <div class="kpi-box"><div class="kpi-label">الوارد (+)</div><div class="kpi-num text-green" id="cashInTotal">0 ر.س</div></div>
-        <div class="kpi-box"><div class="kpi-label">الصادر (-)</div><div class="kpi-num text-red" id="cashOutTotal">0 ر.س</div></div>
-        <div class="kpi-box"><div class="kpi-label">الرصيد</div><div class="kpi-num" id="cashBalanceTotal">0 ر.س</div></div>
+      <div class="grid-4" style="margin-bottom:16px">
+        <div class="kpi-box"><div class="kpi-label">التحويل</div><div class="kpi-num text-green" id="cashInTotal">0 ر.س</div></div>
+        <div class="kpi-box"><div class="kpi-label">سلفيات مسلمة</div><div class="kpi-num text-red" id="cashOutTotal">0 ر.س</div></div>
+        <div class="kpi-box"><div class="kpi-label">سلفيات غير مسلمة</div><div class="kpi-num" id="cashBalanceTotal">0 ر.س</div></div>
+        <div class="kpi-box"><div class="kpi-label">مجموع السلفيات + الإضافي</div><div class="kpi-num text-red" id="cashPlusExtraTotal">0 ر.س</div></div>
       </div>
       <div class="card">
-        <div class="grid-2" style="gap:10px">
-          <div class="field-group"><label class="field-label" for="cashType">النوع</label><select id="cashType" class="select"><option value="in">وارد (+)</option><option value="out">صادر (-)</option></select></div>
+        <div class="grid-3" style="gap:10px">
+          <div class="field-group"><label class="field-label" for="cashType">النوع</label><select id="cashType" class="select"><option value="in">التحويل</option><option value="out">سلفيات مسلمة</option></select></div>
           <div class="field-group"><label class="field-label" for="cashAmount">المبلغ</label><input id="cashAmount" class="input" type="text" inputmode="decimal"></div>
-        </div>
-        <div class="grid-2" style="gap:10px">
           <div class="field-group"><label class="field-label" for="cashDate">التاريخ</label><input id="cashDate" class="input" type="date"></div>
-          <div class="field-group"><label class="field-label" for="cashNote">البيان</label><input id="cashNote" class="input"></div>
         </div>
         <button class="btn btn-gold" onclick="addCashTx()">حفظ في الصندوق</button>
       </div>
       <div class="card">
-        <div class="stmt-table-card"><table class="stmt-table"><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>الرصيد</th><th>حذف</th></tr></thead><tbody id="cashTableBody"></tbody></table></div>
+        <div class="stmt-table-card"><table class="stmt-table"><thead><tr><th>التاريخ</th><th>النوع</th><th>المبلغ</th><th>سلفيات غير مسلمة</th><th>حذف</th></tr></thead><tbody id="cashTableBody"></tbody></table></div>
       </div>
     </section>
 
@@ -810,8 +809,8 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
         <div class="grid-2" style="margin-bottom:14px">
           <div class="kpi-box"><div class="kpi-label">الخصومات</div><div class="kpi-num text-red" id="mSalaf">0 ر.س</div></div>
           <div class="kpi-box"><div class="kpi-label">المستحقات</div><div class="kpi-num text-green" id="mRateb">0 ر.س</div></div>
-          <div class="kpi-box"><div class="kpi-label">وارد الصندوق</div><div class="kpi-num text-green" id="mCashIn">0 ر.س</div></div>
-          <div class="kpi-box"><div class="kpi-label">صادر الصندوق</div><div class="kpi-num text-red" id="mCashOut">0 ر.س</div></div>
+          <div class="kpi-box"><div class="kpi-label">التحويل</div><div class="kpi-num text-green" id="mCashIn">0 ر.س</div></div>
+          <div class="kpi-box"><div class="kpi-label">سلفيات مسلمة</div><div class="kpi-num text-red" id="mCashOut">0 ر.س</div></div>
         </div>
         <div class="stmt-table-card"><table class="stmt-table"><thead><tr><th>التاريخ</th><th>القسم</th><th>النوع</th><th>البيان</th><th>المبلغ</th></tr></thead><tbody id="monthlyTableBody"></tbody></table></div>
       </div>
@@ -1716,8 +1715,8 @@ function renderDashboard(){
 function addCashTx(){
   const type=document.getElementById('cashType').value,amount=Number(normalizeDigits(document.getElementById('cashAmount').value));
   if(!amount||amount<=0){showToast('أدخل مبلغاً صحيحاً');return;}
-  cashTxs.push({id:Date.now(),type,amount,date:document.getElementById('cashDate').value||todayStr(),note:document.getElementById('cashNote').value.trim()||(type==='in'?'وارد':'صادر')});
-  document.getElementById('cashAmount').value='';document.getElementById('cashNote').value='';
+  cashTxs.push({id:Date.now(),type,amount,date:document.getElementById('cashDate').value||todayStr(),note:type==='in'?'التحويل':'سلفيات مسلمة'});
+  document.getElementById('cashAmount').value='';
   saveToStorage();renderCashbox();renderDashboard();
 }
 function deleteCashTx(id){
@@ -1727,8 +1726,17 @@ function deleteCashTx(id){
 function renderCashbox(){
   let tIn=0,tOut=0,run=0;
   const sorted=[...cashTxs].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  document.getElementById('cashTableBody').innerHTML=sorted.map(c=>{const a=Number(c.amount)||0;if(c.type==='in'){tIn+=a;run+=a;}else{tOut+=a;run-=a;}return `<tr><td>${escapeHtml(c.date)}</td><td>${escapeHtml(c.note)}</td><td>${c.type==='in'?'+':'-'}${fmtSAR(a)}</td><td>${fmtSAR(run)}</td><td><button class="btn btn-crimson btn-sm" onclick="deleteCashTx(${c.id})">حذف</button></td></tr>`;}).join('');
-  document.getElementById('cashInTotal').textContent=fmtSAR(tIn);document.getElementById('cashOutTotal').textContent=fmtSAR(tOut);document.getElementById('cashBalanceTotal').textContent=fmtSAR(tIn-tOut);
+  document.getElementById('cashTableBody').innerHTML=sorted.map(c=>{
+    const a=Number(c.amount)||0;
+    if(c.type==='in'){tIn+=a;run+=a;}else{tOut+=a;run-=a;}
+    const kindLabel=c.type==='in'?'التحويل':'سلفيات مسلمة';
+    return `<tr><td>${escapeHtml(c.date)}</td><td>${kindLabel}</td><td>${c.type==='in'?'+':'-'}${fmtSAR(a)}</td><td>${fmtSAR(run)}</td><td><button class="btn btn-crimson btn-sm" onclick="deleteCashTx(${c.id})">حذف</button></td></tr>`;
+  }).join('');
+  const plusExtra=tOut*1.25;
+  document.getElementById('cashInTotal').textContent=fmtSAR(tIn);
+  document.getElementById('cashOutTotal').textContent=fmtSAR(tOut);
+  document.getElementById('cashBalanceTotal').textContent=fmtSAR(tIn-tOut);
+  document.getElementById('cashPlusExtraTotal').textContent=fmtSAR(plusExtra);
 }
 function renderMonthlyReport(){
   const ym=document.getElementById('monthPicker').value||currentMonthStr();
@@ -1750,7 +1758,12 @@ function renderMonthlyReport(){
     const note=String(t.note||'').trim();
     rows.push(`<tr><td>${escapeHtml(t.date)}</td><td>الموظفين</td><td>${escapeHtml(k)}</td><td>${escapeHtml(note||String(t.empId))}</td><td>${amtText}</td></tr>`);
   });
-  cashTxs.filter(c=>String(c.date||'').startsWith(ym)).forEach(c=>{const a=Number(c.amount)||0;if(c.type==='in')cIn+=a;else cOut+=a;rows.push(`<tr><td>${escapeHtml(c.date)}</td><td>الصندوق</td><td>${c.type==='in'?'وارد':'صادر'}</td><td>${escapeHtml(c.note)}</td><td>${fmtSAR(a)}</td></tr>`);});
+  cashTxs.filter(c=>String(c.date||'').startsWith(ym)).forEach(c=>{
+    const a=Number(c.amount)||0;
+    const label=c.type==='in'?'التحويل':'سلفيات مسلمة';
+    if(c.type==='in')cIn+=a;else cOut+=a;
+    rows.push(`<tr><td>${escapeHtml(c.date)}</td><td>الصندوق</td><td>${label}</td><td>${escapeHtml(label)}</td><td>${fmtSAR(a)}</td></tr>`);
+  });
   document.getElementById('mSalaf').textContent=fmtSAR(s);document.getElementById('mRateb').textContent=fmtSAR(r);document.getElementById('mCashIn').textContent=fmtSAR(cIn);document.getElementById('mCashOut').textContent=fmtSAR(cOut);
   document.getElementById('monthlyTableBody').innerHTML=rows.join('');
 }
