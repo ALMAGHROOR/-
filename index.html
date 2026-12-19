@@ -2283,47 +2283,57 @@ firebase.auth().onAuthStateChanged(user => {
 
 <script>
 (function(){
-/* ===== 1) التنسيق: صفحتان (كل صفحة جدولين) بدون تجاوز ===== */
+/* ===== 1) التنسيق: صفحتان (كل صفحة جدولين) بتباين واضح وتناسق عرض/طول ===== */
 const css=document.createElement('style');
 css.textContent=`
-.img-sheet{background:#fff;color:#000;padding:4px 6px;direction:rtl;width:100%;box-sizing:border-box}
+.img-sheet{background:#fff;color:#000;padding:4px 10px;direction:rtl;width:98%;max-width:1080px;margin:0 auto;box-sizing:border-box}
 .img-sheet .pair{
-  display:flex;flex-direction:column;justify-content:flex-start;gap:8px;
-  width:100%;height:186mm;max-height:186mm;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+  width:100%;height:190mm;max-height:190mm;overflow:hidden;
   page-break-after:always;break-after:page;box-sizing:border-box
 }
 .img-sheet .pair:last-child{page-break-after:auto;break-after:auto}
 .img-sheet .tbl{width:100%;min-width:0;flex:0 0 auto}
-.img-sheet .grand{width:100%;margin-top:4px;flex:0 0 auto}
+.img-sheet .grand{width:100%;margin-top:6px;flex:0 0 auto}
 .img-sheet .num{
-  width:22px;height:22px;border:1.5px solid #000;color:#000;border-radius:50%;
-  text-align:center;line-height:20px;font-weight:bold;font-size:12px;margin:0 auto 3px
+  width:24px;height:24px;border:2px solid #000;color:#000;border-radius:50%;
+  text-align:center;line-height:20px;font-weight:800;font-size:12.5px;margin:0 auto 4px;background:#fff
 }
-.img-sheet table{width:100%;border-collapse:collapse;table-layout:fixed}
+.img-sheet table{width:100%;border-collapse:collapse;table-layout:fixed;border:1.5px solid #000}
 .img-sheet th,.img-sheet td{
-  border:1px solid #000;height:21px;line-height:1.15;text-align:center;
-  font-size:10.5px;padding:1px 3px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis
+  border:1px solid #000;height:23px;line-height:1.25;text-align:center;
+  font-size:11px;padding:2px 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#000
 }
-.img-sheet th{font-weight:bold;background:#f8fafc;height:23px}
-.img-sheet .tot td{font-weight:bold;background:#f3f4f6;height:22px}
+.img-sheet th{font-weight:800;background:#e5e7eb;height:25px}
+.img-sheet .tot td{font-weight:800;background:#d1d5db;height:24px;border-top:2px solid #000}
+.img-sheet.has-grand .pair:last-child{gap:6px}
 .img-sheet.has-grand .pair:last-child .tbl{height:auto}
 .img-sheet.has-grand .pair:last-child th,
-.img-sheet.has-grand .pair:last-child td{height:18px;font-size:9.5px;padding:1px 2px}
-.img-sheet.has-grand .pair:last-child .num{width:19px;height:19px;line-height:17px;font-size:11px;margin-bottom:2px}
+.img-sheet.has-grand .pair:last-child td{height:20px;font-size:10px;padding:1.5px 3px}
+.img-sheet.has-grand .pair:last-child .num{width:21px;height:21px;line-height:17px;font-size:11.5px;margin-bottom:2px}
+.img-sheet.has-grand .pair:last-child .grand table{border:2px solid #000}
 .cash-grand-total-card table{width:100%!important;table-layout:fixed}
 .cash-grand-total-card th,.cash-grand-total-card td{white-space:normal!important;word-break:break-word;font-size:12px!important;padding:8px 4px!important;text-align:center}
 .cash-grand-total-card th:nth-child(1){width:44px}
 .cash-grand-total-card th:nth-child(2){width:118px}
 @media print{
-  @page{size:A4 landscape;margin:6mm}
-  body.printing-statement .img-sheet{padding:0}
-  body.printing-statement .img-sheet .pair{height:192mm;max-height:192mm}
+  @page{size:A4 landscape;margin:5mm 7mm}
+  body.printing-statement .img-sheet{padding:0;width:98%;max-width:none}
+  body.printing-statement .img-sheet .pair{height:194mm;max-height:194mm;gap:9px}
+  body.printing-statement .img-sheet th,
+  body.printing-statement .img-sheet td{
+    border-color:#000!important;color:#000!important;
+    white-space:normal!important;text-overflow:clip!important;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact
+  }
+  body.printing-statement .img-sheet th{background:#e5e7eb!important}
+  body.printing-statement .img-sheet .tot td{background:#d1d5db!important}
 }
 `;
 document.head.appendChild(css);
 
 const num=v=>Number(v)?Number(v).toLocaleString('en-US',{maximumFractionDigits:2}):'0';
-const head=`<tr><th style="width:34px">م</th><th style="width:118px">اليوم / التاريخ</th><th>التحويل</th><th>مجموع السلفيات المسلمة</th><th>مجموع السلفيات الغير المسلمة</th><th>مجموع السلفيات + الإضافي</th></tr>`;
+const head=`<tr><th style="width:36px">م</th><th style="width:134px">اليوم / التاريخ</th><th>التحويل</th><th>مجموع السلفيات المسلمة</th><th>مجموع السلفيات الغير المسلمة</th><th>مجموع السلفيات + الإضافي</th></tr>`;
 
 /* ===== 2) بناء كشف البرنت: يبدأ من أول عملية تحويل بالشهر ===== */
 function buildSheet(){
@@ -2415,7 +2425,8 @@ window.shareCashStatementPdf=async function(){
  try{
   showToast('جاري تجهيز الكشف...');
   const el=buildSheet();
-  el.style.width='1123px';
+  el.style.width='1060px';
+  el.style.maxWidth='1060px';
   if(stage){
    stage.style.width='1123px';
    stage.style.overflow='visible';
@@ -2428,10 +2439,10 @@ window.shareCashStatementPdf=async function(){
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   await new Promise(r=>setTimeout(r,350));
   const pdfObj=await html2pdf().set({
-   margin:[4,4,4,4],
+   margin:[5,6,5,6],
    filename:'cash-'+ym+'.pdf',
-   image:{type:'jpeg',quality:0.95},
-   html2canvas:{scale:1.5,useCORS:true,backgroundColor:'#FFFFFF',logging:false,x:0,y:0,scrollX:0,scrollY:0,windowWidth:1123},
+   image:{type:'jpeg',quality:0.98},
+   html2canvas:{scale:2,useCORS:true,backgroundColor:'#FFFFFF',logging:false,x:0,y:0,scrollX:0,scrollY:0,windowWidth:1123},
    jsPDF:{unit:'mm',format:'a4',orientation:'landscape'},
    pagebreak:{mode:['css','legacy']}
   }).from(el).toPdf().get('pdf');
