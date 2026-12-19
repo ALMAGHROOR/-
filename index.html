@@ -644,10 +644,8 @@ table.cash-sheet-table tr.cash-grand-row td { background: #F8FAFC !important; co
           </div>
 
           <div class="stmt-section-title">ملخص الحساب</div>
-          <div class="stmt-bar-beige" id="stSalaf"><span>إجمالي السلف والخصومات</span><span>0 ر.س</span></div>
-          <div class="stmt-bar-beige" id="stEarned"><span>الجزء الأول — المستحقات (حتى آخر يوم دوام)</span><span>0 ر.س</span></div>
-          <div class="stmt-bar-beige" id="stBaseSalary"><span>الجزء الثاني — الراتب الأساسي (مرجع)</span><span>0 ر.س</span></div>
-          <div class="stmt-bar-crimson" id="stNet"><span>الصافي المستحق للموظف</span><span>0 ر.س</span></div>
+          <div class="stmt-bar-beige" id="stEarned"><span>المستحقات</span><span>0 ر.س</span></div>
+          <div class="stmt-bar-crimson" id="stNet"><span>المبلغ</span><span>0 ر.س</span></div>
 
           <div id="stDetailNote" class="stmt-note-box">
             <div id="stNoteLine"></div>
@@ -710,10 +708,9 @@ table.cash-sheet-table tr.cash-grand-row td { background: #F8FAFC !important; co
     <section id="pane-monthly" class="tab-pane">
       <div class="card">
         <div class="card-heading"><h2>التقرير الشهري (الأساسي + المواقع الخارجية)</h2><input id="monthPicker" type="month" class="input" style="width:auto" onchange="renderMonthlyReport()"></div>
-        <div class="grid-3" style="margin-bottom:14px">
-          <div class="kpi-box"><div class="kpi-label">الخصومات والسلف (أساسي + خارجي)</div><div class="kpi-num text-red" id="mSalaf">0 ر.س</div></div>
-          <div class="kpi-box"><div class="kpi-label">الجزء الأول — المستحقات (حتى تاريخ الدوام)</div><div class="kpi-num text-green" id="mRateb">0 ر.س</div></div>
-          <div class="kpi-box"><div class="kpi-label">الجزء الثاني — الراتب الأساسي (مرجع)</div><div class="kpi-num" id="mBaseRef">0 ر.س</div></div>
+        <div class="grid-2" style="margin-bottom:14px">
+          <div class="kpi-box"><div class="kpi-label">الخصومات والسلف</div><div class="kpi-num text-red" id="mSalaf">0 ر.س</div></div>
+          <div class="kpi-box"><div class="kpi-label">المستحقات</div><div class="kpi-num text-green" id="mRateb">0 ر.س</div></div>
         </div>
         <div class="grid-2" style="margin-bottom:14px">
           <div class="kpi-box"><div class="kpi-label">التحويل</div><div class="kpi-num text-green" id="mCashIn">0 ر.س</div></div>
@@ -832,6 +829,13 @@ function formatArDayWithDate(dateStr){
   const dayName = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('ar-SA', { weekday: 'short', timeZone: 'UTC' });
   return `${escapeHtml(dayName)} <span dir="ltr">${escapeHtml(dateStr)}</span>`;
 }
+function shiftLabel(s){
+  const v = String(s || '').trim();
+  if (v === 'اول الليل' || v === 'أول الليل') return 'أول الليل';
+  if (v === 'اخر الليل' || v === 'آخر الليل') return 'آخر الليل';
+  if (v === 'صباح') return 'صباح';
+  return v;
+}
 function showToast(m){const el=document.getElementById('toast');if(!el)return;el.textContent=m;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2500);}
 function toggleMobileMenu(){document.getElementById('sidebarNav').classList.toggle('mobile-open');}
 function isMobileOrWebView(){
@@ -896,26 +900,6 @@ function walletBaseSalary(emp){
 }
 function shortEmpName(full){let s=String(full||'').trim();const p=s.split(/\s+/);return p.length<=2?s:`${p[0]} ${p[p.length-1]}`;}
 
-function matchEmployees(query){
-  const q=normalizeDigits(query||'').trim().toLowerCase();
-  if(!q)return [];
-  return allPeople().filter(e=>
-    String(e.name||'').toLowerCase().includes(q) ||
-    String(e.site||'').toLowerCase().includes(q) ||
-    String(e.jobNo||e.id||'').toLowerCase().includes(q) ||
-    String(walletOf(e)||'').toLowerCase().includes(q)
-  );
-}
-function matchWallets(query){
-  const q=normalizeDigits(query||'').trim().toLowerCase();
-  if(!q)return [];
-  return getUniqueWallets(emps).filter(g=>{
-    const names=g.members.map(m=>String(m.name||'').toLowerCase()).join(' ');
-    const jobs=g.members.map(m=>String(m.jobNo||m.id||'').toLowerCase()).join(' ');
-    const w=String(g.wallet||'').toLowerCase();
-    return names.includes(q)||jobs.includes(q)||w.includes(q);
-  });
-}
 function renderSearchDropdown(mode,query){
   const box=document.getElementById(mode+'SearchResults');
   if(!box)return;
@@ -923,7 +907,12 @@ function renderSearchDropdown(mode,query){
   if(!q){box.classList.remove('open');box.innerHTML='';return;}
 
   if(mode==='monthAtt'){
-    const groups=matchWallets(q);
+    const groups=getUniqueWallets(emps).filter(g=>{
+      const names=g.members.map(m=>String(m.name||'').toLowerCase()).join(' ');
+      const jobs=g.members.map(m=>String(m.jobNo||m.id||'').toLowerCase()).join(' ');
+      const w=String(g.wallet||'').toLowerCase();
+      return names.includes(q.toLowerCase())||jobs.includes(q.toLowerCase())||w.includes(q.toLowerCase());
+    });
     if(!groups.length){box.innerHTML='<div class="search-result-empty">لا توجد نتائج</div>';box.classList.add('open');return;}
     box.innerHTML=groups.map(g=>{
       const names=Array.from(new Set(g.members.map(m=>shortEmpName(m.name)))).join(' / ');
@@ -1047,7 +1036,8 @@ function updateBackupAlert(){
 function calcMonthNet(emp, monthStr = ''){
   const f = arr => monthStr ? arr.filter(t => String(t.date || '').startsWith(monthStr)) : arr;
   const isExt = Boolean(emp && emp.isExternal);
-  const wIds = isExt ? [Number(emp.id)] : walletIds(walletOf(emp));
+  const members = isExt ? [emp] : emps.filter(e => walletOf(e) === walletOf(emp));
+  const wIds = members.map(e => Number(e.id));
   const walletList = f(txs.filter(t => wIds.includes(Number(t.empId))));
 
   const map = new Map();
@@ -1055,13 +1045,13 @@ function calcMonthNet(emp, monthStr = ''){
   walletList.forEach(t => {
     const k = resolveTxKind(t);
     if(!isExt && ATT_KINDS.includes(k)){
-      attByDate.set(String(t.date || ''), t);
+      attByDate.set(`${t.empId}|${String(t.date || '')}`, t);
     }else{
       const key = t.id ?? `${t.empId}|${t.date}|${k}|${Number(t.amount) || 0}`;
       map.set(key, t);
     }
   });
-  attByDate.forEach((t, d) => map.set(`att|${d}`, t));
+  attByDate.forEach((t, key) => map.set(`att|${key}`, t));
   const list = Array.from(map.values()).sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
 
   let haderDays = 0, mostazenDays = 0, ghayebDays = 0, otherCount = 0;
@@ -1069,22 +1059,46 @@ function calcMonthNet(emp, monthStr = ''){
   let lastWorkDate = '';
   const monthsSet = new Set();
 
+  const perRecord = new Map();
+  members.forEach(m => perRecord.set(Number(m.id), {
+    emp: m, hader: 0, mostazen: 0, ghayeb: 0, kharaj: 0, earned: 0, deduct: 0
+  }));
+
+  const walletSalary = walletBaseSalary(emp);
+  const membersCount = Math.max(1, members.length);
+  let dedMostazen = 0, dedGhayeb = 0;
+  const monthsCount = monthStr ? 1 : Math.max(1, new Set(list.map(t => String(t.date || '').slice(0, 7)).filter(Boolean)).size);
+
+  const getRecDaily = (rec) => {
+    const base = Number(rec?.emp?.salary);
+    const sal = Number.isFinite(base) && base > 0 ? base : (walletSalary / membersCount);
+    return sal / 30;
+  };
+
   list.forEach(t => {
     const k = resolveTxKind(t);
     const a = Math.max(0, Number(t.amount) || 0);
     const ym = String(t.date || '').slice(0, 7);
     if(ym) monthsSet.add(ym);
+    const rec = perRecord.get(Number(t.empId));
+    const daily = rec ? getRecDaily(rec) : ((walletSalary / membersCount) / 30);
+
     if(isExt){
       if(k === 'سلفة'){ salafTotal += a; otherCount++; }
       return;
     }
     if(k === 'حاضر'){
       haderDays++;
+      if(rec) rec.hader++;
       if(!lastWorkDate || String(t.date || '') > lastWorkDate) lastWorkDate = String(t.date || '');
     }else if(k === 'مستأذن'){
       mostazenDays++;
+      dedMostazen += daily;
+      if(rec){ rec.mostazen++; rec.deduct += daily; }
     }else if(k === 'غايب'){
       ghayebDays++;
+      dedGhayeb += daily * 2;
+      if(rec){ rec.ghayeb++; rec.deduct += daily * 2; }
     }else if(k === 'سلفة'){
       salafTotal += a; otherCount++;
     }else if(k === 'راتب'){
@@ -1093,7 +1107,10 @@ function calcMonthNet(emp, monthStr = ''){
       extraCredit += a; otherCount++;
     }else if(k === 'مخالفة'){
       mukhalafaTotal += a; otherCount++;
-    }else if(k === 'خرج لظروف خاصة' || k === 'سحب التغطية'){
+    }else if(k === 'خرج لظروف خاصة'){
+      otherDeduct += a; otherCount++;
+      if(rec){ rec.kharaj += a; rec.deduct += a; }
+    }else if(k === 'سحب التغطية'){
       otherDeduct += a; otherCount++;
     }else{
       otherCount++;
@@ -1106,26 +1123,30 @@ function calcMonthNet(emp, monthStr = ''){
       haderDays: 0, mostazenDays: 0, ghayebDays: 0, otherCount,
       salafTotal, mukhalafaTotal: 0, otherDeduct: 0, totalDeduct: salafTotal,
       baseSalary: 0, earnedByDays: 0, extraCredit: 0, totalCredit: 0,
-      net: -salafTotal, dedMostazen: 0, dedGhayeb: 0, monthsCount: 1, lastWorkDate: ''
+      net: -salafTotal, dedMostazen: 0, dedGhayeb: 0, monthsCount: 1, lastWorkDate: '', recordsSummary: []
     };
   }
 
-  const monthsCount = monthStr ? 1 : Math.max(1, monthsSet.size);
-  const walletSalary = walletBaseSalary(emp);
   const baseSalary = walletSalary * monthsCount;
-  const membersCount = Math.max(1, emps.filter(e => walletOf(e) === walletOf(emp)).length);
-  const daily = (walletSalary / membersCount) / 30;
-  const earnedByDays = Math.min(baseSalary, haderDays * daily);
+  const recordsSummary = Array.from(perRecord.values()).map(r => {
+    const recBase = Number(r.emp.salary);
+    const recSalary = (Number.isFinite(recBase) && recBase > 0 ? recBase : (walletSalary / membersCount)) * monthsCount;
+    const earned = Math.min(recSalary, r.hader * getRecDaily(r));
+    return { ...r, earned };
+  });
+
+  const earnedByDays = membersCount > 1
+    ? recordsSummary.reduce((s, r) => s + r.earned, 0)
+    : Math.min(baseSalary, haderDays * (walletSalary / 30));
+
   const totalCredit = Math.max(earnedByDays, manualSalaryTotal) + extraCredit;
-  const dedMostazen = mostazenDays * daily;
-  const dedGhayeb = ghayebDays * daily * 2;
   const totalDeduct = dedMostazen + dedGhayeb + salafTotal + mukhalafaTotal + otherDeduct;
 
   return {
     list, haderDays, mostazenDays, ghayebDays, otherCount,
     salafTotal, mukhalafaTotal, otherDeduct, totalDeduct,
     baseSalary, earnedByDays, extraCredit, totalCredit,
-    net: totalCredit - totalDeduct, dedMostazen, dedGhayeb, monthsCount, lastWorkDate
+    net: totalCredit - totalDeduct, dedMostazen, dedGhayeb, monthsCount, lastWorkDate, recordsSummary
   };
 }
 
@@ -1478,32 +1499,53 @@ function sendSingleTxWhatsApp(txId){
 function refreshCurrentStatement(){
   if(!current)return;
   const m=statementAllMonths?'':(document.getElementById('stMonth').value||''),res=calcMonthNet(current,m);
-  document.getElementById('stTitle').textContent=`الموظف: ${shortEmpName(current.name)}${current.isExternal?' (موقع خارجي: '+(current.site||'')+')':''}`;
-  document.getElementById('stCountBadge').textContent=`عدد الحركات: ${res.list.length}${!current.isExternal&&statementAllMonths?' • '+res.monthsCount+' شهر':''}`;
-  document.getElementById('cntHader').textContent=res.haderDays;document.getElementById('cntMostazen').textContent=res.mostazenDays;document.getElementById('cntGhayeb').textContent=res.ghayebDays;document.getElementById('cntOther').textContent=res.otherCount;
+  document.getElementById('stTitle').textContent=`الموظف: ${shortEmpName(current.name)}${current.isExternal?' ('+(current.site||'')+')':''}`;
+  document.getElementById('stCountBadge').textContent=`عدد الحركات: ${res.list.length}`;
+  document.getElementById('cntHader').textContent=res.haderDays;
+  document.getElementById('cntMostazen').textContent=res.mostazenDays;
+  document.getElementById('cntGhayeb').textContent=res.ghayebDays;
+  document.getElementById('cntOther').textContent=res.otherCount;
+
+  const empById = new Map(allPeople().map(e => [Number(e.id), e]));
   document.getElementById('stBody').innerHTML=res.list.map(t=>{
-    const k=resolveTxKind(t),amt=Math.max(0,Number(t.amount)||0),isCredit=!current.isExternal&&(k==='راتب'||k==='زيادة راتب'||k==='تغطية'||t.type==='rateb'),isAttendanceAuto=!current.isExternal&&ATT_KINDS.includes(k),isDebit=!isCredit&&!isAttendanceAuto&&amt>0,note=String(t.note||'').trim(),bayan=note?`${escapeHtml(k)} - ${escapeHtml(note)}`:escapeHtml(k);
+    const k=resolveTxKind(t);
+    const amt=Math.max(0,Number(t.amount)||0);
+    const isCredit=!current.isExternal&&(k==='راتب'||k==='زيادة راتب'||k==='تغطية'||t.type==='rateb');
+    const isAttendanceAuto=!current.isExternal&&ATT_KINDS.includes(k);
+    const isDebit=!isCredit&&!isAttendanceAuto&&amt>0;
+    const isShiftDeductRow = !current.isExternal && (k==='غايب' || k==='مستأذن' || k==='خرج لظروف خاصة' || k==='مخالفة' || k==='سحب التغطية');
+    const txEmp=empById.get(Number(t.empId));
+    const shiftText = isShiftDeductRow && txEmp ? shiftLabel(txEmp.shift) : '';
+    const rawNote=String(t.note||'').trim();
+    const cleanedNote = isShiftDeductRow ? rawNote.replace(/\s*(صباح|اول الليل|أول الليل|اخر الليل|آخر الليل)\s*/g,' ').trim() : rawNote;
+
+    const parts = [escapeHtml(k)];
+    if (shiftText) parts.push(escapeHtml(shiftText));
+    if (cleanedNote && cleanedNote !== 'تحضير تلقائي/يدوي') parts.push(escapeHtml(cleanedNote));
+    const bayan = parts.join(' - ');
+
     return `<tr><td>${isCredit?fmtSAR(amt):''}</td><td>${isDebit?fmtSAR(amt):''}</td><td>${bayan}</td><td>${escapeHtml(t.date)}</td><td class="no-print tx-actions-cell"><div class="tx-actions-wrap">${!current.isExternal?`<button type="button" class="tx-btn-edit" onclick="openEditTxModal(${t.id})">تعديل</button>`:''}<button type="button" class="tx-btn-send" onclick="sendSingleTxWhatsApp(${t.id})">إرسال</button><button type="button" class="tx-btn-del" onclick="deleteTx(${t.id})">حذف</button></div></td></tr>`;
   }).join('');
 
   if(current.isExternal){
-    document.getElementById('stSalaf').innerHTML=`<span>إجمالي السلف</span><span>${fmtSAR(res.salafTotal)}</span>`;
-    document.getElementById('stEarned').innerHTML=`<span>الجزء الأول — المستحقات</span><span>0 ر.س</span>`;
-    document.getElementById('stBaseSalary').innerHTML=`<span>الجزء الثاني — الراتب الأساسي (مرجع)</span><span>0 ر.س</span>`;
-    document.getElementById('stNet').innerHTML=`<span>المطلوب من الموظف (سلف)</span><span>${fmtSAR(res.salafTotal)}</span>`;
-    document.getElementById('stNoteLine').textContent=`ملاحظة: موظف موقع خارجي (${current.site || 'موقع خارجي'}) — السلف تُحسب ضمن الحسابات الشهرية.`;
-    document.getElementById('stPayoutLine').textContent=`إجمالي السلف المسجلة = ${fmtSAR(res.salafTotal)}`;
+    document.getElementById('stEarned').innerHTML=`<span>المستحقات</span><span>0 ر.س</span>`;
+    document.getElementById('stNet').innerHTML=`<span>المبلغ</span><span>${fmtSAR(res.salafTotal)}</span>`;
+    document.getElementById('stNoteLine').textContent=`السلف: ${fmtSAR(res.salafTotal)}`;
+    document.getElementById('stPayoutLine').textContent='';
     return;
   }
 
-  const earnedLabelDate = res.lastWorkDate ? `حتى ${res.lastWorkDate}` : 'حسب أيام الدوام';
-  document.getElementById('stSalaf').innerHTML=`<span>إجمالي السلف والخصومات</span><span>${fmtSAR(res.totalDeduct)}</span>`;
-  document.getElementById('stEarned').innerHTML=`<span>الجزء الأول — المستحقات (${earnedLabelDate} • ${res.haderDays} يوم)</span><span>${fmtSAR(res.totalCredit)}</span>`;
-  document.getElementById('stBaseSalary').innerHTML=`<span>الجزء الثاني — الراتب الأساسي (مرجع)</span><span>${fmtSAR(res.baseSalary)}</span>`;
-  document.getElementById('stNet').innerHTML=`<span>الصافي المستحق للموظف - لصالح ${escapeHtml(shortEmpName(current.name))}</span><span>${fmtSAR(res.net)}</span>`;
-  const payout=res.net>0?res.net:0;
-  document.getElementById('stNoteLine').textContent=`ملاحظة: الراتب الأساسي (مرجع) ${fmtSAR(res.baseSalary)} | المستحقات (${earnedLabelDate}) ${fmtSAR(res.totalCredit)} - السلف ${fmtSAR(res.salafTotal)} - الغياب ${fmtSAR(res.dedGhayeb)} - الاستئذان ${fmtSAR(res.dedMostazen)} - المخالفات ${fmtSAR(res.mukhalafaTotal)} = ${fmtSAR(res.net)}`;
-  document.getElementById('stPayoutLine').textContent=`المبلغ الذي يصرف للموظف = ${fmtSAR(payout)}`;
+  const recText = (res.recordsSummary && res.recordsSummary.length > 1)
+    ? ' | ' + res.recordsSummary.map(r => {
+        const lbl = shiftLabel(r.emp.shift) || `#${r.emp.jobNo||r.emp.id}`;
+        return `${lbl}: ${r.hader} يوم (مستحقات ${fmtSAR(r.earned)} • خصم ${fmtSAR(r.deduct)})`;
+      }).join(' • ')
+    : '';
+  const dateText = res.lastWorkDate ? `حتى ${res.lastWorkDate}` : '';
+  document.getElementById('stEarned').innerHTML=`<span>المستحقات ${dateText}</span><span>${fmtSAR(res.totalCredit)}</span>`;
+  document.getElementById('stNet').innerHTML=`<span>المبلغ</span><span>${fmtSAR(res.net)}</span>`;
+  document.getElementById('stNoteLine').textContent=`المستحقات ${fmtSAR(res.totalCredit)} - الخصومات والسلف ${fmtSAR(res.totalDeduct)}${recText}`;
+  document.getElementById('stPayoutLine').textContent=`المبلغ = ${fmtSAR(res.net > 0 ? res.net : 0)}`;
 }
 function deleteTx(id){if(!confirm('تأكيد حذف هذه الحركة؟'))return;txs=txs.filter(t=>Number(t.id)!==Number(id));saveToStorage();render();renderMonthlyReport();refreshCurrentStatement();}
 
@@ -1525,7 +1567,7 @@ async function shareElementPdf(sourceEl,fileName,fallbackToast){
   try{const html2pdf=await ensureHtml2Pdf();stage.innerHTML='';stage.appendChild(clone);window.scrollTo(0,0);if(document.fonts&&document.fonts.ready)await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await new Promise(r=>setTimeout(r,350));const pdfObj=await html2pdf().set({margin:[5,5,5,5],filename:fileName,image:{type:'jpeg',quality:0.95},html2canvas:{scale:1.5,useCORS:true,backgroundColor:'#FFFFFF',logging:false,x:0,y:0,scrollX:0,scrollY:0,windowWidth:794},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(clone).toPdf().get('pdf');const file=new File([pdfObj.output('blob')],fileName,{type:'application/pdf'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:fileName});else{openStatementPreviewModal(clone.cloneNode(true));showToast(fallbackToast||'هذا الكشف، اضغط طباعة فوق');}}catch(err){if(err&&err.name!=='AbortError'){openStatementPreviewModal(clone.cloneNode(true));showToast('تم فتح معاينة الكشف للطباعة');}}finally{stage.innerHTML='';pdfBusy=false;}
 }
 async function shareStatementPdf(){const stmt=document.getElementById('statement');if(!current||!stmt||stmt.style.display==='none'){showToast('افتح كشف الموظف أولاً');return;}const safeName=shortEmpName(current.name).replace(/[^\u0600-\u06FF\w\-]+/g,'_'),period=statementAllMonths?'all':(document.getElementById('stMonth').value||currentMonthStr());await shareElementPdf(stmt,`كشف-${safeName}-${current.jobNo||current.id}-${period}.pdf`);}
-function sendStatementWhatsApp(){if(!current)return;const r=calcMonthNet(current,statementAllMonths?'':document.getElementById('stMonth').value);const msg=`${shortEmpName(current.name)} | المستحقات: ${fmtSAR(r.totalCredit)} | الأساسي (مرجع): ${fmtSAR(r.baseSalary)} | الخصومات/السلف: ${fmtSAR(r.totalDeduct)} | الصافي: ${fmtSAR(r.net)}`;const digits=String(current.phone||'').replace(/\D/g,''),phone=digits.startsWith('05')?'966'+digits.slice(1):digits;window.open(phone?`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');}
+function sendStatementWhatsApp(){if(!current)return;const r=calcMonthNet(current,statementAllMonths?'':document.getElementById('stMonth').value);const msg=`${shortEmpName(current.name)} | المستحقات: ${fmtSAR(r.totalCredit)} | الخصومات/السلف: ${fmtSAR(r.totalDeduct)} | المبلغ: ${fmtSAR(r.net)}`;const digits=String(current.phone||'').replace(/\D/g,''),phone=digits.startsWith('05')?'966'+digits.slice(1):digits;window.open(phone?`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`,'_blank');}
 
 function renderDashboard(){
   updateBackupAlert();
@@ -1584,8 +1626,8 @@ function renderCashbox(){
 
 function renderMonthlyReport(){
   const ym=document.getElementById('monthPicker').value||currentMonthStr();
-  let s=0,r=0,baseRef=0,cIn=0,cOut=0;const rows=[],walletsSeen=new Set();
-  emps.forEach(e=>{const w=walletOf(e);if(walletsSeen.has(w))return;walletsSeen.add(w);const calc=calcMonthNet(e,ym);s+=calc.totalDeduct;r+=calc.totalCredit;baseRef+=calc.baseSalary;});
+  let s=0,r=0,cIn=0,cOut=0;const rows=[],walletsSeen=new Set();
+  emps.forEach(e=>{const w=walletOf(e);if(walletsSeen.has(w))return;walletsSeen.add(w);const calc=calcMonthNet(e,ym);s+=calc.totalDeduct;r+=calc.totalCredit;});
   extEmps.forEach(e=>{const calc=calcMonthNet(e,ym);s+=calc.salafTotal;});
   txs.filter(t=>String(t.date||'').startsWith(ym)).forEach(t=>{
     const k=resolveTxKind(t),isExt=isExternalEmpId(t.empId)||t.isExternalTx;
@@ -1596,7 +1638,6 @@ function renderMonthlyReport(){
   cashTxs.filter(c=>String(c.date||'').startsWith(ym)).forEach(c=>{const a=Number(c.amount)||0,label=c.type==='in'?'التحويل':'سلفيات مسلمة';if(c.type==='in')cIn+=a;else cOut+=a;rows.push(`<tr><td>${escapeHtml(c.date)}</td><td>الصندوق</td><td>${label}</td><td>${escapeHtml(label)}</td><td>${fmtSAR(a)}</td></tr>`);});
   document.getElementById('mSalaf').textContent=fmtSAR(s);
   document.getElementById('mRateb').textContent=fmtSAR(r);
-  document.getElementById('mBaseRef').textContent=fmtSAR(baseRef);
   document.getElementById('mCashIn').textContent=fmtSAR(cIn);
   document.getElementById('mCashOut').textContent=fmtSAR(cOut);
   document.getElementById('monthlyTableBody').innerHTML=rows.join('');
