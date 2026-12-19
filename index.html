@@ -468,14 +468,15 @@ table.cash-sheet-table tr.cash-grand-row td { background: #F8FAFC !important; co
               <div id="txSearchResults" class="search-results-list"></div>
             </div>
             <label class="field-label" for="selEmp">اختر الموظف</label>
-            <select id="selEmp" class="select"></select>
+            <select id="selEmp" class="select" onchange="onTxEmpChange()"></select>
           </div>
           <div class="field-group"><label class="field-label" for="type">نوع الحركة</label><select id="type" class="select" onchange="handleTypeChange()"><option value="hader">حاضر</option><option value="ghayeb">غايب</option><option value="mostazen">مستأذن</option><option value="salfa">سلفة</option><option value="mukhalafa">مخالفة</option><option value="rateb">راتب</option><option value="ziyada">زيادة راتب</option><option value="taghtiya">تغطية</option><option value="sahb_taghtiya">سحب التغطية</option><option value="istiqala">استقالة</option><option value="mawqoof">موقوف عن العمل</option><option value="unmawqoof">فك الإيقاف</option><option value="kharaj">خرج لظروف خاصة</option></select></div>
           <div class="field-group" id="shiftScopeGroup" style="display:none">
             <label class="field-label" for="txShiftScope">الوردية (للغياب والاستئذان)</label>
-            <select id="txShiftScope" class="select">
-              <option value="first">الوردية الأولى</option>
-              <option value="second">الوردية الثانية</option>
+            <select id="txShiftScope" class="select" onchange="this.dataset.touched='1'">
+              <option value="morning">صباح</option>
+              <option value="first_night">أول الليل</option>
+              <option value="last_night">آخر الليل</option>
               <option value="both">الورديتين</option>
             </select>
           </div>
@@ -762,9 +763,10 @@ table.cash-sheet-table tr.cash-grand-row td { background: #F8FAFC !important; co
     </div>
     <div class="field-group" id="editShiftScopeGroup" style="display:none">
       <label class="field-label" for="editTxShiftScope">الوردية (للغياب والاستئذان)</label>
-      <select id="editTxShiftScope" class="select">
-        <option value="first">الوردية الأولى</option>
-        <option value="second">الوردية الثانية</option>
+      <select id="editTxShiftScope" class="select" onchange="this.dataset.touched='1'">
+        <option value="morning">صباح</option>
+        <option value="first_night">أول الليل</option>
+        <option value="last_night">آخر الليل</option>
         <option value="both">الورديتين</option>
       </select>
     </div>
@@ -853,10 +855,20 @@ function shiftLabel(s){
   if (v === 'صباح') return 'صباح';
   return v;
 }
-function shiftScopeLabel(scope){
+function defaultScopeForShift(empShift){
+  const s = shiftLabel(empShift);
+  if(s === 'أول الليل') return 'first_night';
+  if(s === 'آخر الليل') return 'last_night';
+  if(s === 'صباح') return 'morning';
+  return 'morning';
+}
+function shiftScopeLabel(scope, empShift = ''){
   if(scope === 'both') return 'الورديتين';
-  if(scope === 'second') return 'الوردية الثانية';
-  return 'الوردية الأولى';
+  if(scope === 'morning') return 'صباح';
+  if(scope === 'first_night') return 'أول الليل';
+  if(scope === 'last_night') return 'آخر الليل';
+  const s = shiftLabel(empShift);
+  return s || 'صباح';
 }
 function showToast(m){const el=document.getElementById('toast');if(!el)return;el.textContent=m;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2500);}
 function toggleMobileMenu(){document.getElementById('sidebarNav').classList.toggle('mobile-open');}
@@ -898,7 +910,6 @@ function walletOf(e){
   if(explicit)return explicit;
   return String(e.jobNo||e.id);
 }
-function walletIds(w){const ids=emps.filter(e=>walletOf(e)===String(w)).map(e=>Number(e.id));return ids.length?ids:[Number(w)];}
 function getUniqueWallets(listSource){
   const src=Array.isArray(listSource)?listSource:activeEmps();
   const map=new Map();
@@ -981,6 +992,7 @@ function selectSearchResult(mode,value){
     const emp=emps.find(e=>Number(e.id)===Number(value));
     if(!emp)return;
     document.getElementById('selEmp').value=String(emp.id);
+    onTxEmpChange();
     document.getElementById('txSearch').value=`${shortEmpName(emp.name)} (#${emp.jobNo||emp.id})`;
     document.getElementById('txSearchResults')?.classList.remove('open');
     return;
@@ -1062,7 +1074,6 @@ function calcMonthNet(emp, monthStr = ''){
   const wIds = members.map(e => Number(e.id));
   const walletList = f(txs.filter(t => wIds.includes(Number(t.empId))));
 
-  // إبقاء كل حركة بسطرها حتى يظهر الغياب/الاستئذان بوردية أو ورديتين بشكل مستقل
   const map = new Map();
   walletList.forEach(t => {
     const k = resolveTxKind(t);
@@ -1092,7 +1103,7 @@ function calcMonthNet(emp, monthStr = ''){
       return;
     }
 
-    const scope = t.shiftScope || (members.length > 1 ? 'first' : 'both');
+    const scope = t.shiftScope || defaultScopeForShift(emp.shift);
     const mult = scope === 'both' ? 2 : 1;
 
     if(k === 'حاضر'){
@@ -1296,12 +1307,24 @@ function deleteEmp(id){
   if(current&&Number(current.id)===Number(id))closeStatement();
   saveToStorage();render();renderDashboard();showToast('تم حذف الموظف');
 }
+function onTxEmpChange(){
+  const sc=document.getElementById('txShiftScope');
+  if(sc)delete sc.dataset.touched;
+  handleTypeChange();
+}
 function handleTypeChange(){
   const key=document.getElementById('type').value;
   const r=TX_RULES[key];
   if(r)document.getElementById('amount').value=r.autoAmount??'';
   const grp=document.getElementById('shiftScopeGroup');
-  if(grp)grp.style.display=(key==='ghayeb'||key==='mostazen')?'block':'none';
+  const isAtt=(key==='ghayeb'||key==='mostazen');
+  if(grp)grp.style.display=isAtt?'block':'none';
+  if(isAtt){
+    const empId=Number(document.getElementById('selEmp')?.value);
+    const emp=emps.find(e=>Number(e.id)===empId);
+    const sc=document.getElementById('txShiftScope');
+    if(sc&&emp&&!sc.dataset.touched)sc.value=defaultScopeForShift(emp.shift);
+  }
 }
 function toggleEditShiftScope(){
   const key=document.getElementById('editTxType').value;
@@ -1321,7 +1344,7 @@ function addTx(){
   if(key==='mawqoof')emp.suspended=true;
   if(key==='unmawqoof')emp.suspended=false;
   const isAttScope=(key==='ghayeb'||key==='mostazen');
-  const scope=isAttScope?(document.getElementById('txShiftScope')?.value||'first'):'';
+  const scope=isAttScope?(document.getElementById('txShiftScope')?.value||defaultScopeForShift(emp.shift)):'';
   txs.push({
     id:Date.now()+Math.floor(Math.random()*999),
     empId,
@@ -1332,15 +1355,21 @@ function addTx(){
     shiftScope:scope,
     note:document.getElementById('note').value.trim()
   });
-  document.getElementById('note').value='';saveToStorage();render();renderDashboard();if(current)refreshCurrentStatement();showToast('تمت الإضافة');
+  document.getElementById('note').value='';
+  const sc=document.getElementById('txShiftScope');
+  if(sc)delete sc.dataset.touched;
+  saveToStorage();render();renderDashboard();if(current)refreshCurrentStatement();showToast('تمت الإضافة');
 }
 function findTxRuleKeyByLabel(label){const entry=Object.entries(TX_RULES).find(([,r])=>r.label===label);return entry?entry[0]:'salfa';}
 function openEditTxModal(txId){
   const tx=txs.find(t=>Number(t.id)===Number(txId));if(!tx){showToast('تعذر العثور على العملية');return;}
   const key=findTxRuleKeyByLabel(resolveTxKind(tx));
+  const emp=allPeople().find(e=>Number(e.id)===Number(tx.empId));
   document.getElementById('editTxId').value=String(tx.id);
   document.getElementById('editTxType').value=key;
-  document.getElementById('editTxShiftScope').value=tx.shiftScope||'first';
+  const scEl=document.getElementById('editTxShiftScope');
+  scEl.value=tx.shiftScope||defaultScopeForShift(emp&&emp.shift);
+  scEl.dataset.touched='1';
   toggleEditShiftScope();
   document.getElementById('editTxAmount').value=String(Math.max(0,Number(tx.amount)||0));
   document.getElementById('editTxDate').value=tx.date||todayStr();
@@ -1360,7 +1389,7 @@ function saveEditedTx(){
   if(key==='rateb'&&!amount&&emp)amount=walletBaseSalary(emp);
   if(rule.type==='info')amount=0;
   const isAttScope=(key==='ghayeb'||key==='mostazen');
-  const scope=isAttScope?(document.getElementById('editTxShiftScope')?.value||'first'):'';
+  const scope=isAttScope?(document.getElementById('editTxShiftScope')?.value||defaultScopeForShift(emp&&emp.shift)):'';
   txs[idx]={...txs[idx],kind:rule.label,type:rule.type,amount,shiftScope:scope,date:document.getElementById('editTxDate').value||todayStr(),note:document.getElementById('editTxNote').value.trim()};
   closeEditTxModal();saveToStorage();render();renderDashboard();renderCashbox();renderMonthlyReport();
   if(current)refreshCurrentStatement();showToast('تم تحديث العملية');
@@ -1526,6 +1555,7 @@ function refreshCurrentStatement(){
   document.getElementById('cntGhayeb').textContent=res.ghayebDays;
   document.getElementById('cntOther').textContent=res.otherCount;
 
+  const empById=new Map(allPeople().map(e=>[Number(e.id),e]));
   const membersCount=Math.max(1,emps.filter(e=>walletOf(e)===walletOf(current)).length);
   const walletDaily=walletBaseSalary(current)/30;
   const recDaily=walletDaily/membersCount;
@@ -1537,9 +1567,10 @@ function refreshCurrentStatement(){
     const isAttendanceAuto=!current.isExternal&&ATT_KINDS.includes(k);
     const isDebit=!isCredit&&!isAttendanceAuto&&amt>0;
 
-    const scope=t.shiftScope||(membersCount>1?'first':'both');
+    const txEmp=empById.get(Number(t.empId))||current;
+    const scope=t.shiftScope||defaultScopeForShift(txEmp.shift);
     const mult=scope==='both'?2:1;
-    const scopeText=shiftScopeLabel(scope);
+    const scopeText=shiftScopeLabel(scope,txEmp.shift);
 
     let debitCell=isDebit?fmtSAR(amt):'';
     let bayan=escapeHtml(k);
@@ -1549,7 +1580,7 @@ function refreshCurrentStatement(){
       debitCell=fmtSAR(dedAmt);
       bayan=`${k==='غايب'?'غياب يوم':'استئذان يوم'} - ${escapeHtml(scopeText)}`;
     }else if(!current.isExternal&&(k==='خرج لظروف خاصة'||k==='مخالفة'||k==='سحب التغطية')){
-      const shiftTxt=shiftLabel(current.shift);
+      const shiftTxt=shiftLabel(txEmp.shift);
       bayan=shiftTxt?`${escapeHtml(k)} - ${escapeHtml(shiftTxt)}`:escapeHtml(k);
     }
 
