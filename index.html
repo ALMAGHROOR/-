@@ -413,7 +413,6 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
 .stmt-note-box { margin-top: 14px; padding: 12px 16px; border-radius: 10px; background: #F8FAFC; color: #1E293B; border-top: 1.5px solid #0F2040; font-size: 0.88rem; font-weight: 700; line-height: 1.85; text-align: right; }
 #stPayoutLine { margin-top: 4px; font-weight: 800; color: #0F2040; }
 
-/* كشف الصندوق الشهري المطابق للورقة */
 .cash-sheet-wrap { display: flex; flex-direction: column; gap: 16px; }
 .cash-sheet-part { border: 1.5px solid var(--gold); border-radius: 12px; overflow: hidden; background: var(--card); }
 .cash-sheet-part-head {
@@ -422,6 +421,23 @@ table.stmt-table tr:nth-child(even) td { background: #0E1B30; }
   padding: 8px 14px;
   font-weight: 800;
   font-size: 0.92rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--gold);
+}
+.cash-grand-total-card {
+  border: 2px solid var(--gold);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--card);
+}
+.cash-grand-total-head {
+  background: #6D1220;
+  color: #FFFFFF;
+  padding: 9px 14px;
+  font-weight: 800;
+  font-size: 0.95rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -448,6 +464,11 @@ table.cash-sheet-table td {
 }
 table.cash-sheet-table tr.cash-total-row td {
   background: #E7E2DC !important;
+  color: #0F2040 !important;
+  font-weight: 800;
+}
+table.cash-sheet-table tr.cash-grand-row td {
+  background: #F8FAFC !important;
   color: #0F2040 !important;
   font-weight: 800;
 }
@@ -513,7 +534,8 @@ table.cash-sheet-table tr.cash-total-row td {
 .paper-sheet-mode .stmt-bar-crimson { background: #E2E8F0 !important; color: #000000 !important; border: 1.5px solid #000000 !important; border-radius: 0 !important; }
 .paper-sheet-mode .stmt-note-box { background: #FFFFFF !important; color: #000000 !important; border: 1px solid #000000 !important; border-radius: 0 !important; }
 .paper-sheet-mode #stPayoutLine { color: #000000 !important; }
-.paper-sheet-mode .cash-sheet-part {
+.paper-sheet-mode .cash-sheet-part,
+.paper-sheet-mode .cash-grand-total-card {
   border: 1.5px solid #000000 !important;
   background: #FFFFFF !important;
   border-radius: 0 !important;
@@ -521,7 +543,8 @@ table.cash-sheet-table tr.cash-total-row td {
   page-break-inside: avoid;
   break-inside: avoid;
 }
-.paper-sheet-mode .cash-sheet-part-head {
+.paper-sheet-mode .cash-sheet-part-head,
+.paper-sheet-mode .cash-grand-total-head {
   background: #FFFFFF !important;
   color: #000000 !important;
   border-bottom: 1.5px solid #000000 !important;
@@ -545,7 +568,8 @@ table.cash-sheet-table tr.cash-total-row td {
   padding: 4px 4px !important;
   line-height: 1.15 !important;
 }
-.paper-sheet-mode table.cash-sheet-table tr.cash-total-row td {
+.paper-sheet-mode table.cash-sheet-table tr.cash-total-row td,
+.paper-sheet-mode table.cash-sheet-table tr.cash-grand-row td {
   background: #F3F4F6 !important;
   color: #000000 !important;
   border-top: 2px solid #000000 !important;
@@ -1948,13 +1972,11 @@ function renderCashbox(){
   const allDays=[];
   let runningUnpaid=0;
   let cur=firstTxDate;
-  let idx=1;
   while(cur<=monthEnd){
     const rec=byDate.get(cur)||{transfer:0,delivered:0};
     runningUnpaid+=(rec.transfer-rec.delivered);
     const plusExtra=rec.delivered*1.25;
     allDays.push({
-      idx:idx++,
       date:cur,
       transfer:rec.transfer,
       delivered:rec.delivered,
@@ -1964,22 +1986,32 @@ function renderCashbox(){
     cur=addDaysStr(cur,1);
   }
 
-  const chunkSize=15;
+  const chunkSize=7;
   const parts=[];
+  let grandTransfer=0,grandDelivered=0,grandUnpaidSum=0,grandPlusExtra=0;
+  const weekSummaryRows=[];
+
   for(let i=0;i<allDays.length;i+=chunkSize){
     const slice=allDays.slice(i,i+chunkSize);
-    const partNo=Math.floor(i/chunkSize)+1;
+    const weekNo=Math.floor(i/chunkSize)+1;
     let pTransfer=0,pDelivered=0,pPlusExtra=0;
-    const pRows=slice.map(r=>{
+    const pRows=slice.map((r,idx)=>{
       pTransfer+=r.transfer;
       pDelivered+=r.delivered;
       pPlusExtra+=r.plusExtra;
-      return `<tr><td>${r.idx}</td><td>${formatArDayWithDate(r.date)}</td><td>${fmtSAR(r.transfer)}</td><td>${fmtSAR(r.delivered)}</td><td>${fmtSAR(r.unpaid)}</td><td>${fmtSAR(r.plusExtra)}</td></tr>`;
+      return `<tr><td>${idx+1}</td><td>${formatArDayWithDate(r.date)}</td><td>${fmtSAR(r.transfer)}</td><td>${fmtSAR(r.delivered)}</td><td>${fmtSAR(r.unpaid)}</td><td>${fmtSAR(r.plusExtra)}</td></tr>`;
     }).join('');
     const pUnpaid=slice[slice.length-1]?.unpaid||0;
+    grandTransfer+=pTransfer;
+    grandDelivered+=pDelivered;
+    grandUnpaidSum+=pUnpaid;
+    grandPlusExtra+=pPlusExtra;
+
+    weekSummaryRows.push(`<tr><td>${weekNo}</td><td>${slice[0].date} إلى ${slice[slice.length-1].date}</td><td>${fmtSAR(pTransfer)}</td><td>${fmtSAR(pDelivered)}</td><td>${fmtSAR(pUnpaid)}</td><td>${fmtSAR(pPlusExtra)}</td></tr>`);
+
     parts.push(`
       <div class="cash-sheet-part">
-        <div class="cash-sheet-part-head"><span>الجزء (${partNo}) — ${ym}</span><span>${slice[0].date} إلى ${slice[slice.length-1].date}</span></div>
+        <div class="cash-sheet-part-head"><span>الأسبوع (${weekNo}) — ${slice.length} أيام</span><span>${slice[0].date} إلى ${slice[slice.length-1].date}</span></div>
         <div class="stmt-table-card" style="margin-bottom:0;border:none;border-radius:0">
           <table class="cash-sheet-table">
             <thead>
@@ -2000,6 +2032,37 @@ function renderCashbox(){
                 <td>${fmtSAR(pDelivered)}</td>
                 <td>${fmtSAR(pUnpaid)}</td>
                 <td>${fmtSAR(pPlusExtra)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>`);
+  }
+
+  if(allDays.length){
+    parts.push(`
+      <div class="cash-grand-total-card">
+        <div class="cash-grand-total-head"><span>المجموع الكلي</span><span>${firstTxDate} إلى ${monthEnd}</span></div>
+        <div class="stmt-table-card" style="margin-bottom:0;border:none;border-radius:0">
+          <table class="cash-sheet-table">
+            <thead>
+              <tr>
+                <th style="width:68px">الأسبوع</th>
+                <th style="width:155px">الفترة</th>
+                <th>مجموع التحويل</th>
+                <th>مجموع السلفيات المسلمة</th>
+                <th>مجموع السلفيات الغير المسلمة</th>
+                <th>مجموع السلفيات + الإضافي</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${weekSummaryRows.join('')}
+              <tr class="cash-grand-row">
+                <td colspan="2">المجموع الكلي</td>
+                <td>${fmtSAR(grandTransfer)}</td>
+                <td>${fmtSAR(grandDelivered)}</td>
+                <td>${fmtSAR(grandUnpaidSum)}</td>
+                <td>${fmtSAR(grandPlusExtra)}</td>
               </tr>
             </tbody>
           </table>
