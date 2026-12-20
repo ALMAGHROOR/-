@@ -654,7 +654,7 @@ table.cash-sheet-table tr.cash-grand-row td { background: #F8FAFC !important; co
 
           <div class="stmt-section-title">ملخص الحساب</div>
           <div class="stmt-bar-beige" id="stEarned"><span>المستحقات</span><span>0 ر.س</span></div>
-          <div class="stmt-bar-crimson" id="stNet"><span>المبلغ</span><span>0 ر.س</span></div>
+          <div class="stmt-bar-crimson" id="stNet"><span>الصافي النهائي</span><span>0 ر.س</span></div>
 
           <div id="stDetailNote" class="stmt-note-box">
             <div id="stNoteLine"></div>
@@ -830,7 +830,11 @@ function normalizeDigits(s){
     .replace(/٫/g, '.').replace(/٬/g, '');
 }
 function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
-function fmtSAR(v){const n=Number(v)||0;return n.toLocaleString('en-US',{maximumFractionDigits:2})+' ر.س';}
+function fmtSAR(v){
+  const n = Number(v) || 0;
+  const sign = n < 0 ? '-' : '';
+  return sign + Math.abs(n).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' ر.س';
+}
 function todayStr(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}
 function currentMonthStr(){return todayStr().slice(0,7);}
 function addDaysStr(dateStr, days){
@@ -854,6 +858,17 @@ function shiftLabel(s){
   if (v === 'اخر الليل' || v === 'آخر الليل') return 'آخر الليل';
   if (v === 'صباح') return 'صباح';
   return v;
+}
+function shiftCode(scopeOrShift, empShift = ''){
+  const raw = String(scopeOrShift || '').trim();
+  if (raw === 'first_night' || raw === 'اول الليل' || raw === 'أول الليل') return 'م';
+  if (raw === 'morning' || raw === 'صباح') return 'ص';
+  if (raw === 'last_night' || raw === 'اخر الليل' || raw === 'آخر الليل') return 'ف';
+  const fallback = shiftLabel(empShift);
+  if (fallback === 'أول الليل') return 'م';
+  if (fallback === 'آخر الليل') return 'ف';
+  if (fallback === 'صباح') return 'ص';
+  return '';
 }
 function defaultScopeForShift(empShift){
   const s = shiftLabel(empShift);
@@ -1096,15 +1111,15 @@ function calcMonthNet(emp, monthStr = ''){
     const salafTotal = list.filter(t => resolveTxKind(t) === 'سلفة').reduce((s,t)=>s+Math.max(0,Number(t.amount)||0),0);
     return {
       list: list.filter(t => resolveTxKind(t) === 'سلفة'),
-      agreedSalary: 0, entitlements: 0, totalCredit: 0,
+      agreedSalary: 0, attendanceEarned: 0, entitlements: 0, totalCredit: 0,
       absentFine: 0, absenceLoss: 0, excusableLoss: 0, specialLoss: 0,
       shiftFines: 0, salafTotal, totalDeduct: salafTotal,
       net: -salafTotal, haderDays: 0, mostazenDays: 0, ghayebDays: 0, otherCount: list.length,
+      absentCodes: [], excusableCodes: [],
       lastWorkDate: '', detailNote: `السلف: ${fmtSAR(salafTotal)}`
     };
   }
 
-  const isDouble = members.length > 1;
   const agreedSalary = walletBaseSalary(emp);
   const unitVal = 100;
 
@@ -1118,6 +1133,18 @@ function calcMonthNet(emp, monthStr = ''){
   let haderDays = 0, mostazenDays = 0, ghayebDays = 0, otherCount = 0;
   let lastWorkDate = '';
   const notes = [];
+  const absentCodes = new Set();
+  const excusableCodes = new Set();
+
+  const addScopeCodes = (set, scope, empShift) => {
+    if (scope === 'both') {
+      set.add('م');
+      set.add('ص');
+    } else {
+      const code = shiftCode(scope, empShift);
+      if (code) set.add(code);
+    }
+  };
 
   // استثناء 30 و31 في شهر 31 يوم للغياب: أقصى أثر 400 (200 نقص + 200 مخالفة)
   const absent30_31Keys = new Set();
@@ -1143,19 +1170,21 @@ function calcMonthNet(emp, monthStr = ''){
     const dim = (y && m) ? new Date(Date.UTC(y, m, 0)).getUTCDate() : 30;
 
     if(k === 'حاضر'){
-      const addUnits = isDouble ? 1 : mult;
+      const addUnits = (t.shiftScope === 'both') ? 2 : 1;
       shiftUnits += addUnits;
       haderDays += addUnits;
       if(!lastWorkDate || d > lastWorkDate) lastWorkDate = d;
     }else if(k === 'مستأذن'){
       mostazenDays += mult;
       excusableDays += mult;
+      addScopeCodes(excusableCodes, t.shiftScope, emp.shift);
       notes.push(`استئذان ${d} (${scope}): -${unitVal * mult}`);
     }else if(k === 'خرج لظروف خاصة'){
       otherCount++;
       specialLeaveUnits += mult;
       notes.push(`خروج لظروف ${d} (${scope}): -${50 * mult}`);
     }else if(k === 'غايب'){
+      addScopeCodes(absentCodes, t.shiftScope, emp.shift);
       if(dim === 31 && (day === 30 || day === 31) && cap30_31){
         if(!used30_31){
           used30_31 = true;
@@ -1187,16 +1216,19 @@ function calcMonthNet(emp, monthStr = ''){
   const absenceLoss = absentDays * (unitVal * 2);
   const excusableLoss = excusableDays * unitVal;
   const specialLoss = specialLeaveUnits * 50;
-  const rawEarned = Math.min(agreedSalary, shiftUnits * unitVal) + extraCredit;
-  const entitlements = Math.max(0, rawEarned - absenceLoss - excusableLoss - specialLoss);
-  const net = entitlements - shiftFines - salafTotal;
+  const attendanceEarned = Math.min(agreedSalary, shiftUnits * unitVal) + extraCredit;
+  const totalDeduct = absenceLoss + excusableLoss + specialLoss + shiftFines + salafTotal;
+  const net = attendanceEarned - totalDeduct;
+  const entitlements = Math.max(0, net);
 
   return {
-    list, agreedSalary, shiftUnits, entitlements, totalCredit: entitlements,
+    list, agreedSalary, shiftUnits, attendanceEarned,
+    entitlements, totalCredit: entitlements,
     absentFine: absentDays * unitVal, absenceLoss, excusableLoss, specialLoss,
-    shiftFines, salafTotal,
-    totalDeduct: absenceLoss + excusableLoss + specialLoss + shiftFines + salafTotal,
+    shiftFines, salafTotal, totalDeduct,
     net, haderDays, mostazenDays, ghayebDays, otherCount,
+    absentCodes: Array.from(absentCodes),
+    excusableCodes: Array.from(excusableCodes),
     lastWorkDate, detailNote: notes.join(' • ')
   };
 }
@@ -1205,7 +1237,7 @@ function buildStatementNoteText(emp, r){
   if(emp && emp.isExternal){
     return `ملاحظة: السلف ${fmtSAR(r.salafTotal)} يصرف/يطالب به`;
   }
-  const baseLine = `ملاحظة: الراتب ${fmtSAR(r.agreedSalary)} - السلف ${fmtSAR(r.salafTotal)} = ${fmtSAR(r.net)} يصرف للموظف`;
+  const baseLine = `ملاحظة: الحضور ${fmtSAR(r.attendanceEarned)} - السلف ${fmtSAR(r.salafTotal)} = ${fmtSAR(r.net)} يصرف للموظف`;
   const extraDeducts = [];
   if(r.absenceLoss > 0) extraDeducts.push(`غ ${fmtSAR(r.absenceLoss)}`);
   if(r.excusableLoss > 0) extraDeducts.push(`م ${fmtSAR(r.excusableLoss)}`);
@@ -1260,7 +1292,7 @@ function deleteExtEmp(id){
 }
 function addExtTx(){
   const empId = Number(document.getElementById('selExtEmp').value);
-  const emp = extEmps.find(e => Number(e.id) === Number(empId));
+  const emp = extEmps.find(e => Number(e.id) === empId);
   if(!emp){ showToast('اختر موظفاً أولاً'); return; }
   const amount = Number(normalizeDigits(document.getElementById('extTxAmount').value)) || 0;
   if(amount <= 0){ showToast('أدخل مبلغ السلفة'); return; }
@@ -1460,7 +1492,6 @@ function setWalletAttendanceForDate(walletKey,dateStr,statusLabel){
   const wIds=members.map(e=>Number(e.id));
   txs=txs.filter(t=>!(wIds.includes(Number(t.empId))&&t.date===dateStr&&ATT_KINDS.includes(resolveTxKind(t))));
   if(!statusLabel)return;
-  const isDouble=members.length>1;
   members.forEach(m=>{
     txs.push({
       id:Date.now()+Math.floor(Math.random()*99999),
@@ -1469,7 +1500,7 @@ function setWalletAttendanceForDate(walletKey,dateStr,statusLabel){
       kind:statusLabel,
       type:'info',
       amount:0,
-      shiftScope:isDouble?defaultScopeForShift(m.shift):'both',
+      shiftScope:defaultScopeForShift(m.shift),
       note:'تحضير تلقائي/يدوي'
     });
   });
@@ -1637,9 +1668,13 @@ function refreshCurrentStatement(){
   const m=statementAllMonths?'':(document.getElementById('stMonth').value||''),res=calcMonthNet(current,m);
   document.getElementById('stTitle').textContent=`الموظف: ${shortEmpName(current.name)}${current.isExternal?' ('+(current.site||'')+')':''}`;
   document.getElementById('stCountBadge').textContent=`عدد الحركات: ${res.list.length}`;
+
+  const exCodeTxt = (res.excusableCodes && res.excusableCodes.length) ? ` (${res.excusableCodes.join('، ')})` : '';
+  const abCodeTxt = (res.absentCodes && res.absentCodes.length) ? ` (${res.absentCodes.join('، ')})` : '';
+
   document.getElementById('cntHader').textContent=res.haderDays;
-  document.getElementById('cntMostazen').textContent=res.mostazenDays;
-  document.getElementById('cntGhayeb').textContent=res.ghayebDays;
+  document.getElementById('cntMostazen').textContent=`${res.mostazenDays}${exCodeTxt}`;
+  document.getElementById('cntGhayeb').textContent=`${res.ghayebDays}${abCodeTxt}`;
   document.getElementById('cntOther').textContent=res.otherCount;
 
   const empById=new Map(allPeople().map(e=>[Number(e.id),e]));
