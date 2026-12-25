@@ -1216,10 +1216,11 @@ function calcMonthNet(emp, monthStr = ''){
   const absenceLoss = absentDays * (unitVal * 2);
   const excusableLoss = excusableDays * unitVal;
   const specialLoss = specialLeaveUnits * 50;
+  // القاعدة المعتمدة: المستحقات تحسب أيام الحضور، وينقص منها فقط خصم السلفة
   const attendanceEarned = Math.min(agreedSalary, shiftUnits * unitVal) + extraCredit;
-  const totalDeduct = absenceLoss + excusableLoss + specialLoss + shiftFines + salafTotal;
-  const net = attendanceEarned - totalDeduct;
-  const entitlements = Math.max(0, net);
+  const entitlements = attendanceEarned;
+  const totalDeduct = salafTotal;
+  const net = entitlements - salafTotal;
 
   return {
     list, agreedSalary, shiftUnits, attendanceEarned,
@@ -1237,14 +1238,14 @@ function buildStatementNoteText(emp, r){
   if(emp && emp.isExternal){
     return `ملاحظة: السلف ${fmtSAR(r.salafTotal)} يصرف/يطالب به`;
   }
-  const baseLine = `ملاحظة: الحضور ${fmtSAR(r.attendanceEarned)} - السلف ${fmtSAR(r.salafTotal)} = ${fmtSAR(r.net)} يصرف للموظف`;
+  const baseLine = `ملاحظة: الحضور ${fmtSAR(r.entitlements)} - السلف ${fmtSAR(r.salafTotal)} = ${fmtSAR(r.net)} يصرف للموظف`;
   const extraDeducts = [];
   if(r.absenceLoss > 0) extraDeducts.push(`غ ${fmtSAR(r.absenceLoss)}`);
   if(r.excusableLoss > 0) extraDeducts.push(`م ${fmtSAR(r.excusableLoss)}`);
   if(r.specialLoss > 0) extraDeducts.push(`خ ${fmtSAR(r.specialLoss)}`);
   if(r.shiftFines > 0) extraDeducts.push(`مخالفة ${fmtSAR(r.shiftFines)}`);
   return extraDeducts.length
-    ? `${baseLine} | خصومات: ${extraDeducts.join(' - ')}`
+    ? `${baseLine} | خصومات مسجلة (للعرض): ${extraDeducts.join(' - ')}`
     : baseLine;
 }
 
