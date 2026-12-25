@@ -805,7 +805,7 @@ table.cash-sheet-table tr.cash-grand-row td { background: #F8FAFC !important; co
 const EMP_KEY = 'golden_emps_v4', EXT_EMP_KEY = 'golden_ext_emps_v4', TX_KEY = 'golden_txs_v4', CASH_KEY = 'golden_cash_txs_v4', BACKUP_KEY = 'golden_last_backup_v4';
 const WALLET_MAP = { 1021:'MAHDI', 1198:'MAHDI', 1235:'FAIZ', 1337:'FAIZ' };
 const ATT_KINDS = ['حاضر','مستأذن','غايب'];
-const MANUAL_DEDUCT_KINDS = ['سلفة','مخالفة','خرج لظروف خاصة','سحب التغطية'];
+const MANUAL_DEDUCT_KINDS = ['سلفة','مخالفة','سحب التغطية'];
 const TX_RULES = {
   hader:{label:'حاضر',type:'info',autoAmount:0},
   ghayeb:{label:'غايب',type:'info',autoAmount:0},
@@ -819,7 +819,7 @@ const TX_RULES = {
   istiqala:{label:'استقالة',type:'info',autoAmount:0},
   mawqoof:{label:'موقوف عن العمل',type:'info',autoAmount:0},
   unmawqoof:{label:'فك الإيقاف',type:'info',autoAmount:0},
-  kharaj:{label:'خرج لظروف خاصة',type:'salaf',autoAmount:0}
+  kharaj:{label:'خرج لظروف خاصة',type:'rateb',autoAmount:0}
 };
 let emps = [], extEmps = [], txs = [], cashTxs = [], current = null, editingEmpId = null, editingExtId = null, statementAllMonths = false, pdfBusy = false, suspendedCollapsed = false;
 
@@ -1111,7 +1111,7 @@ function calcMonthNet(emp, monthStr = ''){
     const salafTotal = list.filter(t => resolveTxKind(t) === 'سلفة').reduce((s,t)=>s+Math.max(0,Number(t.amount)||0),0);
     return {
       list: list.filter(t => resolveTxKind(t) === 'سلفة'),
-      agreedSalary: 0, attendanceEarned: 0, entitlements: 0, totalCredit: 0,
+      agreedSalary: 0, attendanceEarned: 0, specialLeaveEarned: 0, entitlements: 0, totalCredit: 0,
       absentFine: 0, absenceLoss: 0, excusableLoss: 0, specialLoss: 0,
       shiftFines: 0, salafTotal, totalDeduct: salafTotal,
       net: -salafTotal, haderDays: 0, mostazenDays: 0, ghayebDays: 0, otherCount: list.length,
@@ -1127,6 +1127,7 @@ function calcMonthNet(emp, monthStr = ''){
   let absentDays = 0;
   let excusableDays = 0;
   let specialLeaveUnits = 0;
+  let specialLeaveEarned = 0;
   let shiftFines = 0;
   let salafTotal = 0;
   let extraCredit = 0;
@@ -1182,7 +1183,8 @@ function calcMonthNet(emp, monthStr = ''){
     }else if(k === 'خرج لظروف خاصة'){
       otherCount++;
       specialLeaveUnits += mult;
-      notes.push(`خروج لظروف ${d} (${scope}): -${50 * mult}`);
+      specialLeaveEarned += amt;
+      notes.push(`خروج لظروف ${d} (${scope}): +${amt}`);
     }else if(k === 'غايب'){
       addScopeCodes(absentCodes, t.shiftScope, emp.shift);
       if(dim === 31 && (day === 30 || day === 31) && cap30_31){
@@ -1216,14 +1218,14 @@ function calcMonthNet(emp, monthStr = ''){
   const absenceLoss = absentDays * (unitVal * 2);
   const excusableLoss = excusableDays * unitVal;
   const specialLoss = specialLeaveUnits * 50;
-  // القاعدة المعتمدة: المستحقات تحسب أيام الحضور، وينقص منها فقط خصم السلفة
-  const attendanceEarned = Math.min(agreedSalary, shiftUnits * unitVal) + extraCredit;
+  // القاعدة المعتمدة: المستحقات تحسب أيام الحضور + إضافات/خرج لظروف خاصة، وينقص منها فقط خصم السلفة
+  const attendanceEarned = Math.min(agreedSalary, shiftUnits * unitVal) + extraCredit + specialLeaveEarned;
   const entitlements = attendanceEarned;
   const totalDeduct = salafTotal;
   const net = entitlements - salafTotal;
 
   return {
-    list, agreedSalary, shiftUnits, attendanceEarned,
+    list, agreedSalary, shiftUnits, attendanceEarned, specialLeaveEarned,
     entitlements, totalCredit: entitlements,
     absentFine: absentDays * unitVal, absenceLoss, excusableLoss, specialLoss,
     shiftFines, salafTotal, totalDeduct,
@@ -1239,13 +1241,13 @@ function buildStatementNoteText(emp, r){
     return `ملاحظة: السلف ${fmtSAR(r.salafTotal)} يصرف/يطالب به`;
   }
   const baseLine = `ملاحظة: الحضور ${fmtSAR(r.entitlements)} - السلف ${fmtSAR(r.salafTotal)} = ${fmtSAR(r.net)} يصرف للموظف`;
-  const extraDeducts = [];
-  if(r.absenceLoss > 0) extraDeducts.push(`غ ${fmtSAR(r.absenceLoss)}`);
-  if(r.excusableLoss > 0) extraDeducts.push(`م ${fmtSAR(r.excusableLoss)}`);
-  if(r.specialLoss > 0) extraDeducts.push(`خ ${fmtSAR(r.specialLoss)}`);
-  if(r.shiftFines > 0) extraDeducts.push(`مخالفة ${fmtSAR(r.shiftFines)}`);
-  return extraDeducts.length
-    ? `${baseLine} | خصومات مسجلة (للعرض): ${extraDeducts.join(' - ')}`
+  const extraParts = [];
+  if(r.specialLeaveEarned > 0) extraParts.push(`خروج لظروف ${fmtSAR(r.specialLeaveEarned)}`);
+  if(r.absenceLoss > 0) extraParts.push(`غ ${fmtSAR(r.absenceLoss)}`);
+  if(r.excusableLoss > 0) extraParts.push(`م ${fmtSAR(r.excusableLoss)}`);
+  if(r.shiftFines > 0) extraParts.push(`مخالفة ${fmtSAR(r.shiftFines)}`);
+  return extraParts.length
+    ? `${baseLine} | بنود مسجلة (للعرض): ${extraParts.join(' - ')}`
     : baseLine;
 }
 
@@ -1659,7 +1661,7 @@ function sendSingleTxWhatsApp(txId){
   if(!current)return;const tx=txs.find(t=>Number(t.id)===Number(txId));if(!tx)return;
   const k=resolveTxKind(tx),amt=Math.max(0,Number(tx.amount)||0),note=String(tx.note||'').trim();
   const lines=['👑 التاج الذهبي للخدمات الأمنية','--------------------------','🧾 إشعار عملية منفردة',`الموظف: ${shortEmpName(current.name)}`,`التاريخ: ${tx.date||''}`,`النوع: ${k}`];
-  if(['سلفة','مخالفة','راتب','تغطية','زيادة راتب','سحب التغطية'].includes(k))lines.push(`المبلغ: ${fmtSAR(amt)}`);
+  if(['سلفة','مخالفة','راتب','تغطية','زيادة راتب','سحب التغطية','خرج لظروف خاصة'].includes(k))lines.push(`المبلغ: ${fmtSAR(amt)}`);
   if(note)lines.push(`البيان: ${note}`);
   const digits=String(current.phone||'').replace(/\D/g,''),phone=digits.startsWith('05')?'966'+digits.slice(1):digits;
   window.open(phone?`https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`:`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`,'_blank');
@@ -1683,7 +1685,7 @@ function refreshCurrentStatement(){
   document.getElementById('stBody').innerHTML=res.list.map(t=>{
     const k=resolveTxKind(t);
     const amt=Math.max(0,Number(t.amount)||0);
-    const isCredit=!current.isExternal&&(k==='راتب'||k==='زيادة راتب'||k==='تغطية'||t.type==='rateb');
+    const isCredit=!current.isExternal&&(k==='راتب'||k==='زيادة راتب'||k==='تغطية'||k==='خرج لظروف خاصة'||t.type==='rateb');
     const isAttendanceAuto=!current.isExternal&&ATT_KINDS.includes(k);
     const isDebit=!isCredit&&!isAttendanceAuto&&amt>0;
 
