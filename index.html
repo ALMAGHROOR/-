@@ -554,7 +554,7 @@ table.cash-sheet-table tr.cash-grand-row td { background: #F8FAFC !important; co
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
           <button type="button" class="btn btn-gold btn-sm" onclick="autoMarkTodayAttendance(true)">⚡ تحضير اليوم تلقائياً الآن</button>
-          <span style="font-size:0.8rem;color:var(--text-muted)">يتم التحضير التلقائي في نهاية كل وردية (آخر الليل 8 ص، الصباح 4 م، أول الليل 12 ص).</span>
+          <span style="font-size:0.8rem;color:var(--text-muted)">يتم التحضير التلقائي في نهاية كل وردية (آخر الليل 7 ص، الصباح 3 م، أول الليل 11 م) وفور الدخول إذا لم يتم تحضير اليوم.</span>
         </div>
         <div id="dailyAttList"></div>
       </div>
@@ -952,10 +952,10 @@ function shiftEndReachedForDate(shiftVal, targetDateStr){
   if (targetDateStr > today) return false;
   const now = new Date();
   const mins = now.getHours() * 60 + now.getMinutes();
-  if (s === 'آخر الليل') return mins >= 8 * 60;
-  if (s === 'صباح') return mins >= 16 * 60;
-  if (s === 'أول الليل') return false;
-  return mins >= 16 * 60;
+  if (s === 'آخر الليل') return mins >= 7 * 60;
+  if (s === 'صباح') return mins >= 15 * 60;
+  if (s === 'أول الليل') return mins >= 23 * 60;
+  return mins >= 15 * 60;
 }
 
 function renderSearchDropdown(mode,query){
@@ -1147,7 +1147,6 @@ function calcMonthNet(emp, monthStr = ''){
     }
   };
 
-  // استثناء 30 و31 في شهر 31 يوم للغياب: أقصى أثر 400 (200 نقص + 200 مخالفة)
   const absent30_31Keys = new Set();
   list.forEach(t => {
     const k = resolveTxKind(t);
@@ -1218,7 +1217,6 @@ function calcMonthNet(emp, monthStr = ''){
   const absenceLoss = absentDays * (unitVal * 2);
   const excusableLoss = excusableDays * unitVal;
   const specialLoss = specialLeaveUnits * 50;
-  // القاعدة المعتمدة: المستحقات تحسب أيام الحضور + إضافات/خرج لظروف خاصة، وينقص منها فقط خصم السلفة
   const attendanceEarned = Math.min(agreedSalary, shiftUnits * unitVal) + extraCredit + specialLeaveEarned;
   const entitlements = attendanceEarned;
   const totalDeduct = salafTotal;
@@ -1508,17 +1506,17 @@ function setWalletAttendanceForDate(walletKey,dateStr,statusLabel){
     });
   });
 }
-function ensureDailyAutoAttendance(dateStr){
+function ensureDailyAutoAttendance(dateStr, syncCloud = false){
   const targetDate=dateStr||(document.getElementById('dailyAttDate')?.value)||todayStr();
-  if(targetDate>todayStr())return;
+  if(targetDate>todayStr())return 0;
   const activeWallets=getUniqueWallets(activeEmps());let added=0;
   activeWallets.forEach(g=>{
-    g.members.forEach(m=>{
+    g.members.forEach((m,idx)=>{
       if(!shiftEndReachedForDate(m.shift,targetDate))return;
       const exists=txs.some(t=>Number(t.empId)===Number(m.id)&&t.date===targetDate&&(ATT_KINDS.includes(resolveTxKind(t))||MANUAL_DEDUCT_KINDS.includes(resolveTxKind(t))));
       if(!exists){
         txs.push({
-          id:Date.now()+Math.floor(Math.random()*99999),
+          id:Date.now()+Math.floor(Math.random()*99999)+idx,
           empId:Number(m.id),
           date:targetDate,
           kind:'حاضر',
@@ -1531,13 +1529,18 @@ function ensureDailyAutoAttendance(dateStr){
       }
     });
   });
-  if(added>0)saveToStorage();
+  if(added>0){
+    if(syncCloud)saveToStorage();
+    else if(typeof _saveLocal==='function')_saveLocal();
+    else saveToStorage();
+  }
+  return added;
 }
 function autoMarkTodayAttendance(notify){
   const targetDate=document.getElementById('dailyAttDate')?.value||todayStr();
-  ensureDailyAutoAttendance(targetDate);
+  const added=ensureDailyAutoAttendance(targetDate,true);
   renderDailyAttendanceList();renderMonthlyAttendanceGrid();renderDashboard();
-  if(notify)showToast(`تم التحضير التلقائي لتاريخ ${targetDate}`);
+  if(notify)showToast(added>0?`تم التحضير التلقائي لـ ${added} سجل لتاريخ ${targetDate}`:`التحضير مكتمل بالفعل لتاريخ ${targetDate}`);
 }
 function setDailyWalletStatus(walletKey,statusLabel){
   const targetDate=document.getElementById('dailyAttDate')?.value||todayStr();
@@ -1707,7 +1710,7 @@ function refreshCurrentStatement(){
     }
 
     const note=String(t.note||'').trim();
-    if(note&&note!=='تحضير تلقائي/يدوي'&&note!=='تحضير تلقائي نهاية الوردية')bayan+=` - ${escapeHtml(note)}`;
+    if(note&&note!=='تحضير تلقائي/يدوي'&&note!=='تحضير تلقائي نهاية الوردية'&&note!=='تحضير تلقائي سحابي نهاية الوردية')bayan+=` - ${escapeHtml(note)}`;
 
     return `<tr><td>${isCredit?fmtSAR(amt):''}</td><td>${debitCell}</td><td>${bayan}</td><td>${escapeHtml(t.date)}</td><td class="no-print tx-actions-cell"><div class="tx-actions-wrap">${!current.isExternal?`<button type="button" class="tx-btn-edit" onclick="openEditTxModal(${t.id})">تعديل</button>`:''}<button type="button" class="tx-btn-send" onclick="sendSingleTxWhatsApp(${t.id})">إرسال</button><button type="button" class="tx-btn-del" onclick="deleteTx(${t.id})">حذف</button></div></td></tr>`;
   }).join('');
@@ -1897,12 +1900,15 @@ window.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('cashSheetMonth').value=currentMonthStr();
   document.getElementById('monthPicker').value=currentMonthStr();
   loadFromStorage();
-  ensureDailyAutoAttendance(todayStr());
+  ensureDailyAutoAttendance(todayStr(),false);
   render();renderDashboard();renderCashbox();renderMonthlyReport();handleTypeChange();
   setInterval(()=>{
-    ensureDailyAutoAttendance(todayStr());
-    renderDailyAttendanceList();
-    renderDashboard();
+    const added=ensureDailyAutoAttendance(todayStr(),true);
+    if(added>0){
+      renderDailyAttendanceList();
+      renderDashboard();
+      if(current)refreshCurrentStatement();
+    }
   },60000);
 });
 </script>
@@ -1945,6 +1951,16 @@ function pushToCloud(){
 const _saveLocal=saveToStorage;
 saveToStorage=function(){_saveLocal();pushToCloud();};
 
+function dedupCloudTxs(list){
+ const map=new Map();
+ (Array.isArray(list)?list:[]).forEach(t=>{
+  const k=t.kind||(t.type==='rateb'?'راتب':'سلفة');
+  const key=ATT_KINDS.includes(k)?`ATT|${Number(t.empId)}|${t.date}|${t.shiftScope||''}`:`ID|${t.id??Math.random()}`;
+  if(!map.has(key))map.set(key,t);
+ });
+ return Array.from(map.values());
+}
+
 firebase.auth().onAuthStateChanged(user=>{
  fbUser=user;
  document.getElementById('loginBox').style.display=user?'none':'flex';
@@ -1952,15 +1968,33 @@ firebase.auth().onAuthStateChanged(user=>{
  db.collection('appData').doc('main').onSnapshot(snap=>{
   if(snap.exists){
    const d=snap.data()||{};
-   const cloudEmps=Array.isArray(d.employees)?d.employees:[],cloudExt=Array.isArray(d.extEmployees)?d.extEmployees.map(x=>({...x,isExternal:true,salary:0})):[],cloudTxs=Array.isArray(d.txs)?d.txs:[],cloudCash=Array.isArray(d.cashTxs)?d.cashTxs:[];
+   const cloudEmps=Array.isArray(d.employees)?d.employees:[],cloudExt=Array.isArray(d.extEmployees)?d.extEmployees.map(x=>({...x,isExternal:true,salary:0})):[],cloudTxs=dedupCloudTxs(d.txs),cloudCash=Array.isArray(d.cashTxs)?d.cashTxs:[];
    if(!(cloudEmps.length||cloudExt.length||cloudTxs.length||cloudCash.length)&&(emps.length||extEmps.length)){pushToCloud();return;}
    applyingRemote=true;emps=cloudEmps;extEmps=cloudExt;txs=cloudTxs;cashTxs=cloudCash;_saveLocal();
-   ensureDailyAutoAttendance(todayStr());
+   applyingRemote=false;
+
+   const autoAdded=ensureDailyAutoAttendance(todayStr(),true);
    render();renderDashboard();renderCashbox();renderMonthlyReport();
    if(current)refreshCurrentStatement();
-   applyingRemote=false;
+   if(autoAdded>0)showToast(`تم التحضير التلقائي لـ ${autoAdded} سجل اليوم`);
   }else{pushToCloud();}
- },()=>showToast('تعذر الاتصال بالمزامنة'));
+ },()=>{
+  ensureDailyAutoAttendance(todayStr(),false);
+  renderDailyAttendanceList();
+  renderDashboard();
+  showToast('تعذر الاتصال بالمزامنة - تم التفعيل المحلي');
+ });
+});
+
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'&&fbUser){
+  const added=ensureDailyAutoAttendance(todayStr(),true);
+  if(added>0){
+   render();renderDashboard();
+   if(current)refreshCurrentStatement();
+   showToast(`تم التحضير التلقائي لـ ${added} سجل`);
+  }
+ }
 });
 </script>
 
