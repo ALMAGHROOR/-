@@ -337,6 +337,10 @@ table.stmt-table {
   min-width: 0;
   font-size: 0.84rem;
 }
+table.stmt-table tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
 table.stmt-table th {
   background: #0D2348 !important;
   color: #FFFFFF !important;
@@ -441,6 +445,7 @@ table.cash-sheet-table tr.cash-grand-row td { background: #F8FAFC !important; co
 .paper-sheet-mode .stmt-body { padding: 10px 12px !important; }
 .paper-sheet-mode .stmt-main-title, .paper-sheet-mode .stmt-emp-line, .paper-sheet-mode .stmt-section-title { color: #000000 !important; }
 .paper-sheet-mode table.stmt-table { min-width: 0 !important; width: 100% !important; table-layout: fixed !important; }
+.paper-sheet-mode table.stmt-table tr { break-inside: avoid; page-break-inside: avoid; }
 .paper-sheet-mode table.stmt-table th { background: #F1F5F9 !important; color: #000000 !important; border: 1px solid #000000 !important; }
 .paper-sheet-mode table.stmt-table td { background: #FFFFFF !important; color: #000000 !important; border: 1px solid #000000 !important; word-break: break-word; }
 .paper-sheet-mode .stmt-bar-beige { background: #F1F5F9 !important; color: #000000 !important; border: 1px solid #000000 !important; border-radius: 0 !important; }
@@ -609,7 +614,7 @@ table.cash-sheet-table tr.cash-grand-row td { background: #F8FAFC !important; co
             <div class="field-group"><label class="field-label" for="amount">المبلغ</label><input id="amount" class="input" type="text" inputmode="decimal"></div>
             <div class="field-group"><label class="field-label" for="date">التاريخ</label><input id="date" class="input" type="date"></div>
           </div>
-          <div class="field-group"><label class="field-label" for="note">الملاحظة / البيان</label><input id="note" class="input"></div>
+          <div class="field-group" id="noteGroup" style="display:none"><label class="field-label" for="note">الملاحظة / البيان</label><input id="note" class="input"></div>
           <button class="btn btn-gold" onclick="addTx()">إضافة الحركة للكشف الموحد</button>
         </div>
       </div>
@@ -764,20 +769,13 @@ table.cash-sheet-table tr.cash-grand-row td { background: #F8FAFC !important; co
 
           <div class="stmt-table-card">
             <table class="stmt-table">
-              <thead>
-                <tr>
-                  <th>راتب / إضافة - لك</th>
-                  <th>سلف / إذن - عليك</th>
-                  <th>البيان</th>
-                  <th>التاريخ</th>
-                  <th class="no-print tx-actions-cell">الإجراءات</th>
-                </tr>
-              </thead>
+              <thead id="stHead"></thead>
               <tbody id="stBody"></tbody>
             </table>
           </div>
 
           <div class="stmt-section-title">ملخص الحساب</div>
+          <div class="stmt-bar-beige" id="stSalaf"><span>إجمالي السلف</span><span>0 ر.س</span></div>
           <div class="stmt-bar-beige" id="stEarned"><span>المستحقات</span><span>0 ر.س</span></div>
           <div class="stmt-bar-crimson" id="stNet"><span>الصافي النهائي</span><span>0 ر.س</span></div>
 
@@ -899,7 +897,7 @@ table.cash-sheet-table tr.cash-grand-row td { background: #F8FAFC !important; co
       <div class="field-group"><label class="field-label" for="editTxAmount">المبلغ</label><input id="editTxAmount" class="input" type="text" inputmode="decimal"></div>
       <div class="field-group"><label class="field-label" for="editTxDate">التاريخ</label><input id="editTxDate" class="input" type="date"></div>
     </div>
-    <div class="field-group"><label class="field-label" for="editTxNote">الملاحظة / البيان</label><input id="editTxNote" class="input" type="text"></div>
+    <div class="field-group" id="editNoteGroup" style="display:none"><label class="field-label" for="editTxNote">الملاحظة / البيان</label><input id="editTxNote" class="input" type="text"></div>
     <div style="display:flex;gap:8px;margin-top:12px">
       <button type="button" class="btn btn-gold" onclick="saveEditedTx()">💾 حفظ التعديل</button>
       <button type="button" class="btn btn-outline" onclick="closeEditTxModal()">إلغاء</button>
@@ -1362,15 +1360,17 @@ function buildStatementNoteText(emp, r){
   if(emp && emp.isExternal){
     return `ملاحظة: السلف ${fmtSAR(r.salafTotal)} يصرف/يطالب به`;
   }
-  const baseLine = `ملاحظة: الحضور ${fmtSAR(r.entitlements)} - الخصومات (سلف + خروج خاص) ${fmtSAR(r.totalDeduct)} = ${fmtSAR(r.net)} يصرف للموظف`;
-  const extraParts = [];
-  if(r.specialLeaveDeduct > 0) extraParts.push(`خروج لظروف ${fmtSAR(r.specialLeaveDeduct)}`);
-  if(r.absenceLoss > 0) extraParts.push(`غ ${fmtSAR(r.absenceLoss)}`);
-  if(r.excusableLoss > 0) extraParts.push(`م ${fmtSAR(r.excusableLoss)}`);
-  if(r.shiftFines > 0) extraParts.push(`مخالفة ${fmtSAR(r.shiftFines)}`);
-  return extraParts.length
-    ? `${baseLine} | بنود مسجلة (للعرض): ${extraParts.join(' - ')}`
-    : baseLine;
+  let line = `ملاحظة: المستحقات ${fmtSAR(r.entitlements)}، حضور ${r.haderDays} يوم`;
+  const deducts = [];
+  if(r.salafTotal > 0) deducts.push(`سلف ${fmtSAR(r.salafTotal)}`);
+  if(r.specialLeaveDeduct > 0) deducts.push(`خروج خاص ${fmtSAR(r.specialLeaveDeduct)}`);
+  if(r.shiftFines > 0) deducts.push(`مخالفات ${fmtSAR(r.shiftFines)}`);
+  if(deducts.length){
+    line += `، يخصم منها: ${deducts.join(' + ')}، والصافي ${fmtSAR(r.net)} يصرف للموظف`;
+  } else {
+    line += `، بدون خصومات، يصرف للموظف`;
+  }
+  return line;
 }
 
 function saveExtForm(){
@@ -1542,11 +1542,18 @@ function handleTypeChange(){
     const sc=document.getElementById('txShiftScope');
     if(sc&&emp&&!sc.dataset.touched)sc.value=defaultScopeForShift(emp.shift);
   }
+  const noteGrp=document.getElementById('noteGroup');
+  if(noteGrp){
+    noteGrp.style.display = key==='salfa' ? 'block' : 'none';
+    if(key!=='salfa') document.getElementById('note').value='';
+  }
 }
 function toggleEditShiftScope(){
   const key=document.getElementById('editTxType').value;
   const grp=document.getElementById('editShiftScopeGroup');
   if(grp)grp.style.display=(key==='ghayeb'||key==='mostazen')?'block':'none';
+  const eNote=document.getElementById('editNoteGroup');
+  if(eNote) eNote.style.display = key==='salfa' ? 'block' : 'none';
 }
 function addTx(){
   const empId=Number(document.getElementById('selEmp').value),key=document.getElementById('type').value,r=TX_RULES[key];
@@ -1562,6 +1569,7 @@ function addTx(){
   if(key==='unmawqoof')emp.suspended=false;
   const isAttScope=(key==='ghayeb'||key==='mostazen');
   const scope=isAttScope?(document.getElementById('txShiftScope')?.value||defaultScopeForShift(emp.shift)):'';
+  const noteVal=key==='salfa'?document.getElementById('note').value.trim():'';
   txs.push({
     id:Date.now()+Math.floor(Math.random()*999),
     empId,
@@ -1570,7 +1578,7 @@ function addTx(){
     type:r.type,
     amount,
     shiftScope:scope,
-    note:document.getElementById('note').value.trim()
+    note:noteVal
   });
   document.getElementById('note').value='';
   const sc=document.getElementById('txShiftScope');
@@ -1607,7 +1615,8 @@ function saveEditedTx(){
   if(rule.type==='info')amount=0;
   const isAttScope=(key==='ghayeb'||key==='mostazen');
   const scope=isAttScope?(document.getElementById('editTxShiftScope')?.value||defaultScopeForShift(emp&&emp.shift)):'';
-  txs[idx]={...txs[idx],kind:rule.label,type:rule.type,amount,shiftScope:scope,date:document.getElementById('editTxDate').value||todayStr(),note:document.getElementById('editTxNote').value.trim()};
+  const noteVal=key==='salfa'?document.getElementById('editTxNote').value.trim():'';
+  txs[idx]={...txs[idx],kind:rule.label,type:rule.type,amount,shiftScope:scope,date:document.getElementById('editTxDate').value||todayStr(),note:noteVal};
   closeEditTxModal();saveToStorage();render();renderDashboard();renderCashbox();renderMonthlyReport();
   if(current)refreshCurrentStatement();showToast('تم تحديث العملية');
 }
@@ -1811,6 +1820,13 @@ function refreshCurrentStatement(){
 
   const empById=new Map(allPeople().map(e=>[Number(e.id),e]));
 
+  const hasNote = res.list.some(t => {
+    const n = String(t.note||'').trim();
+    return n && !n.startsWith('تحضير تلقائي');
+  });
+  document.getElementById('stHead').innerHTML =
+    `<tr><th>نوع العملية</th>${hasNote?'<th>البيان</th>':''}<th>المبلغ</th><th>التاريخ</th><th class="no-print tx-actions-cell">الإجراءات</th></tr>`;
+
   document.getElementById('stBody').innerHTML=res.list.map(t=>{
     const k=resolveTxKind(t);
     const amt=Math.max(0,Number(t.amount)||0);
@@ -1836,12 +1852,15 @@ function refreshCurrentStatement(){
     }
 
     const note=String(t.note||'').trim();
-    if(note&&note!=='تحضير تلقائي/يدوي'&&note!=='تحضير تلقائي نهاية الوردية'&&note!=='تحضير تلقائي سحابي نهاية الوردية')bayan+=` - ${escapeHtml(note)}`;
-
-    return `<tr><td>${isCredit?fmtSAR(amt):''}</td><td>${debitCell}</td><td>${bayan}</td><td>${escapeHtml(t.date)}</td><td class="no-print tx-actions-cell"><div class="tx-actions-wrap">${!current.isExternal?`<button type="button" class="tx-btn-edit" onclick="openEditTxModal(${t.id})">تعديل</button>`:''}<button type="button" class="tx-btn-send" onclick="sendSingleTxWhatsApp(${t.id})">إرسال</button><button type="button" class="tx-btn-del" onclick="deleteTx(${t.id})">حذف</button></div></td></tr>`;
+    const amountCell = isCredit ? fmtSAR(amt) : debitCell;
+    const noteCell = hasNote
+      ? `<td>${(note && !note.startsWith('تحضير تلقائي')) ? escapeHtml(note) : ''}</td>`
+      : '';
+    return `<tr><td>${bayan}</td>${noteCell}<td>${amountCell}</td><td>${escapeHtml(t.date)}</td><td class="no-print tx-actions-cell"><div class="tx-actions-wrap">${!current.isExternal?`<button type="button" class="tx-btn-edit" onclick="openEditTxModal(${t.id})">تعديل</button>`:''}<button type="button" class="tx-btn-send" onclick="sendSingleTxWhatsApp(${t.id})">إرسال</button><button type="button" class="tx-btn-del" onclick="deleteTx(${t.id})">حذف</button></div></td></tr>`;
   }).join('');
 
   if(current.isExternal){
+    document.getElementById('stSalaf').innerHTML=`<span>إجمالي السلف</span><span>0 ر.س</span>`;
     document.getElementById('stEarned').innerHTML=`<span>المستحقات</span><span>0 ر.س</span>`;
     document.getElementById('stNet').innerHTML=`<span>المبلغ</span><span>${fmtSAR(res.salafTotal)}</span>`;
     document.getElementById('stNoteLine').textContent=buildStatementNoteText(current,res);
@@ -1849,6 +1868,7 @@ function refreshCurrentStatement(){
     return;
   }
 
+  document.getElementById('stSalaf').innerHTML=`<span>إجمالي السلف</span><span>${fmtSAR(res.salafTotal)}</span>`;
   document.getElementById('stEarned').innerHTML=`<span>المستحقات</span><span>${fmtSAR(res.entitlements)}</span>`;
   document.getElementById('stNet').innerHTML=`<span>الصافي النهائي</span><span>${fmtSAR(res.net)}</span>`;
   document.getElementById('stNoteLine').textContent=buildStatementNoteText(current,res);
@@ -1871,7 +1891,7 @@ function printDirect(){const stmt=document.getElementById('statement');if(!curre
 function ensureHtml2Pdf(){if(window.html2pdf)return Promise.resolve(window.html2pdf);const sources=['https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js','https://unpkg.com/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js'];return new Promise((resolve,reject)=>{let i=0;const tryNext=()=>{if(window.html2pdf)return resolve(window.html2pdf);if(i>=sources.length)return reject(new Error('تعذر تحميل مولد PDF'));const s=document.createElement('script');s.src=sources[i++];s.onload=()=>window.html2pdf?resolve(window.html2pdf):tryNext();s.onerror=tryNext;document.head.appendChild(s);};tryNext();});}
 async function shareElementPdf(sourceEl,fileName,fallbackToast){
   if(!sourceEl||pdfBusy)return;pdfBusy=true;showToast('جاري تجهيز الكشف...');const stage=document.getElementById('pdf-export-stage'),clone=sourceEl.cloneNode(true);clone.style.display='block';clone.querySelectorAll('.no-print,.stmt-close-btn,.att-counters-grid').forEach(el=>el.remove());clone.querySelectorAll('img').forEach(img=>{if(!img.complete||!img.naturalWidth)img.remove();});clone.querySelectorAll('.stmt-table-card').forEach(card=>{card.style.overflow='visible';});clone.querySelectorAll('table.stmt-table').forEach(tbl=>{tbl.style.minWidth='0';tbl.style.width='100%';});
-  try{const html2pdf=await ensureHtml2Pdf();stage.innerHTML='';stage.appendChild(clone);window.scrollTo(0,0);if(document.fonts&&document.fonts.ready)await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await new Promise(r=>setTimeout(r,350));const pdfObj=await html2pdf().set({margin:[5,5,5,5],filename:fileName,image:{type:'jpeg',quality:0.95},html2canvas:{scale:1.5,useCORS:true,backgroundColor:'#FFFFFF',logging:false,x:0,y:0,scrollX:0,scrollY:0,windowWidth:794},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(clone).toPdf().get('pdf');const file=new File([pdfObj.output('blob')],fileName,{type:'application/pdf'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:fileName});else{openStatementPreviewModal(clone.cloneNode(true));showToast(fallbackToast||'هذا الكشف، اضغط طباعة فوق');}}catch(err){if(err&&err.name!=='AbortError'){openStatementPreviewModal(clone.cloneNode(true));showToast('تم فتح معاينة الكشف للطباعة');}}finally{stage.innerHTML='';pdfBusy=false;}
+  try{const html2pdf=await ensureHtml2Pdf();stage.innerHTML='';stage.appendChild(clone);window.scrollTo(0,0);if(document.fonts&&document.fonts.ready)await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await new Promise(r=>setTimeout(r,350));const pdfObj=await html2pdf().set({margin:[5,5,5,5],filename:fileName,image:{type:'jpeg',quality:0.95},html2canvas:{scale:1.5,useCORS:true,backgroundColor:'#FFFFFF',logging:false,x:0,y:0,scrollX:0,scrollY:0,windowWidth:794},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(clone).toPdf().get('pdf');const file=new File([pdfObj.output('blob')],fileName,{type:'application/pdf'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:fileName});else{openStatementPreviewModal(clone.cloneNode(true));showToast(fallbackToast||'هذا الكشف، اضغط طباعة فوق');}}catch(err){if(err&&err.name!=='AbortError'){openStatementPreviewModal(clone.cloneNode(true));showToast('تم فتح معاينة الكشف للطباعة');}}finally{stage.innerHTML='';pdfBusy=false;}
 }
 async function shareStatementPdf(){const stmt=document.getElementById('statement');if(!current||!stmt||stmt.style.display==='none'){showToast('افتح كشف الموظف أولاً');return;}const safeName=shortEmpName(current.name).replace(/[^\u0600-\u06FF\w\-]+/g,'_'),period=statementAllMonths?'all':(document.getElementById('stMonth').value||currentMonthStr());await shareElementPdf(stmt,`كشف-${safeName}-${current.jobNo||current.id}-${period}.pdf`);}
 function sendStatementWhatsApp(){
@@ -1881,6 +1901,7 @@ function sendStatementWhatsApp(){
   const msg=[
     '👑 التاج الذهبي للخدمات الأمنية',
     `الموظف: ${shortEmpName(current.name)}`,
+    `إجمالي السلف: ${fmtSAR(r.salafTotal)}`,
     `المستحقات: ${fmtSAR(r.entitlements)}`,
     `الصافي النهائي: ${fmtSAR(r.net)}`,
     noteLine
@@ -1992,6 +2013,7 @@ function exportExcel(){
     'التاريخ,النوع,البيان,المبلغ',
     ...r.list.map(t=>`"${t.date}","${resolveTxKind(t)}","${String(t.note||'').trim().replace(/"/g,'""')}",${t.amount}`),
     '',
+    `"إجمالي السلف","","","${r.salafTotal}"`,
     `"المستحقات","","","${r.entitlements}"`,
     `"الصافي النهائي","","","${r.net}"`,
     `"${noteLine.replace(/"/g,'""')}","","",""`
