@@ -1615,8 +1615,15 @@ function saveEditedTx(){
   if(rule.type==='info')amount=0;
   const isAttScope=(key==='ghayeb'||key==='mostazen');
   const scope=isAttScope?(document.getElementById('editTxShiftScope')?.value||defaultScopeForShift(emp&&emp.shift)):'';
-  const noteVal=key==='salfa'?document.getElementById('editTxNote').value.trim():'';
-  txs[idx]={...txs[idx],kind:rule.label,type:rule.type,amount,shiftScope:scope,date:document.getElementById('editTxDate').value||todayStr(),note:noteVal};
+  txs[idx]={
+    ...txs[idx],
+    kind:rule.label,
+    type:rule.type,
+    amount,
+    shiftScope:scope,
+    date:document.getElementById('editTxDate').value||todayStr(),
+    note: key==='salfa' ? document.getElementById('editTxNote').value.trim() : ''
+  };
   closeEditTxModal();saveToStorage();render();renderDashboard();renderCashbox();renderMonthlyReport();
   if(current)refreshCurrentStatement();showToast('تم تحديث العملية');
 }
