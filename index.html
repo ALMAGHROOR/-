@@ -2253,8 +2253,19 @@ async function handleCreateEmployeeAccount(){
 
 firebase.auth().onAuthStateChanged(async user=>{
  fbUser = user;
+ let _ov = document.getElementById('permOverlay');
+ if(user && user.email !== 'almaghroorzuhair@gmail.com'){
+ if(!_ov){
+ _ov = document.createElement('div');
+ _ov.id = 'permOverlay';
+ _ov.style.cssText = 'position:fixed;inset:0;background:#0B1220;z-index:99999;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px';
+ _ov.textContent = 'جار التحقق من صلاحيتك...';
+ document.body.appendChild(_ov);
+ }
+ _ov.style.display = 'flex';
+ }
  document.getElementById('loginBox').style.display = user ? 'none': 'flex';
- if(!user) return;
+ if(!user){ if(_ov) _ov.style.display = 'none'; return; }
  let profile = null;
  try{
  const snap = await db.collection('users').doc(user.uid).get();
@@ -2265,23 +2276,32 @@ firebase.auth().onAuthStateChanged(async user=>{
  : (user.email === 'almaghroorzuhair@gmail.com' ? 'admin': 'employee');
  if(profile && profile.mustChangePassword){
  document.getElementById('changePassBox').style.display = 'flex';
+ if(_ov) _ov.style.display = 'none';
  return;
  }
  if(fbRole === 'employee'){
  renderEmployeePage(profile || {name:'', empId:null, isExternal:false});
+ const o = document.getElementById('permOverlay');
+ if(o) o.style.display = 'none';
  return;
  }
  if(fbRole === 'supervisor'){
+ injectAdminPanel();
  setTimeout(() => {
- injectSupervisorTools(); fillSupSelects(); renderSupAttendance();
+ injectSupervisorTools(); fillSupSelects(); renderSupAttendance(); renderPendingRequests();
  switchTab('external'); enforceSupervisorView();
  setInterval(enforceSupervisorView, 700);
+ const o = document.getElementById('permOverlay');
+ if(o) o.style.display = 'none';
  }, 900);
  return;
  }
+ injectAdminPanel();
+ renderPendingRequests();
  const accCard = document.getElementById('adminAccountsCard');
  if(accCard) accCard.style.display = fbRole === 'admin' ? 'block' : 'none';
  if(fbRole === 'admin') populateAccountEmpSelect();
+ if(_ov) _ov.style.display = 'none';
  db.collection('appData').doc('main').onSnapshot(snap=>{
  if(snap.exists){
  const d = snap.data() || {};
