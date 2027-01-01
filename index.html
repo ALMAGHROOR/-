@@ -2135,6 +2135,16 @@ function firstLast(full){
  const p = String(full||'').trim().split(/\s+/);
  return p.length > 1 ? p[0] + ' ' + p[p.length-1]: (p[0]||'');
 }
+function usernameEmail(name){
+ const s = normalizeName(name);
+ let h1 = 5381, h2 = 52711;
+ for(let i=0;i<s.length;i++){
+ const c = s.charCodeAt(i);
+ h1 = ((h1*33) ^ c) >>> 0;
+ h2 = ((h2*31) ^ c) >>> 0;
+ }
+ return 'u' + h1.toString(16) + h2.toString(16) + '@goldencrown.app';
+}
 
 async function doLogin(){
  const id = document.getElementById('loginEmail').value.trim();
@@ -2147,16 +2157,7 @@ async function doLogin(){
  if(id === 'العمليات'){
  email = 'almaghroorzuhair@gmail.com';
  }else if(!id.includes('@')){
- const snap = await Promise.race([
- db.collection('usernames').doc(normalizeName(id)).get(),
- new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),8000))
- ]);
- if(!snap.exists){
- err.style.color = '#F87171';
- err.textContent = 'الاسم غير مسجل، تأكد من الاسم الأول والأخير';
- return;
- }
- email = snap.data().email;
+ email = usernameEmail(id);
  }
  await firebase.auth().signInWithEmailAndPassword(email, pass);
  }catch(e){
@@ -2201,7 +2202,7 @@ function dedupCloudTxs(list){
 
 async function createEmployeeAccount(emp, isExternal, initialPass, role){
  const username = firstLast(emp.name);
- const email = (isExternal ? 'ext': 'emp') + emp.id + '@goldencrown.app';
+ const email = usernameEmail(username);
  const secondary = firebase.initializeApp(firebase.app().options, 'secondary' + Date.now());
  try{
  const cred = await secondary.auth().createUserWithEmailAndPassword(email, initialPass);
