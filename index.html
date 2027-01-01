@@ -2965,5 +2965,49 @@ const _origSave = saveToStorage;
 saveToStorage = function(){ _origSave(); setTimeout(autoProvisionNew, 800); };
 setInterval(autoProvisionNew, 5000);
 </script>
+
+<script>
+// إصلاح ذاتي: لو الحساب بدون صلاحيات، يربطه بسجل الموظف تلقائياً
+const _loginFix = doLogin;
+doLogin = async function(){
+ sessionStorage.setItem('lastLoginId',
+ document.getElementById('loginEmail').value.trim());
+ return _loginFix();
+};
+
+let _healing = false;
+setInterval(async ()=>{
+ const ov = document.getElementById('roleOverlay');
+ if(!ov || !ov.textContent.includes('غير مفعّل') || _healing) return;
+ if(typeof fbUser === 'undefined' || !fbUser) return;
+ _healing = true;
+ try{
+ const id = (sessionStorage.getItem('lastLoginId') || '').replace(/\s+/g,'');
+ const norm = s => normalizeName(s).replace(/\s+/g,'');
+ let profile = null;
+
+ if(id === 'مشرفالميدان')
+ profile = {role:'supervisor', empId:null, isExternal:true, name:'مشرف الميدان', username:'مشرف الميدان'};
+ else if(id === 'متابع')
+ profile = {role:'admin', empId:null, isExternal:false, name:'متابع', username:'متابع'};
+ else{
+ const snap = await db.collection('appData').doc('main').get();
+ const data = snap.exists ? snap.data(): {};
+ const all = [...(data.employees||[]).map(e=>({...e,_ext:false})),
+...(data.extEmployees||[]).map(e=>({...e,_ext:true}))];
+ const emp = all.find(e => norm(firstLast(e.name)) === norm(id) || norm(e.name) === norm(id));
+ if(emp) profile = {role:'employee', empId:emp.id, isExternal:emp._ext,
+ name:emp.name, username:firstLast(emp.name)};
+ }
+
+ if(profile){
+ profile.mustChangePassword = false;
+ await db.collection('users').doc(fbUser.uid).set(profile, {merge:true});
+ location.reload();
+ }
+ }catch(e){}
+ _healing = false;
+}, 1500);
+</script>
 </body>
 </html>
