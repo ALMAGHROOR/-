@@ -2261,18 +2261,27 @@ firebase.auth().onAuthStateChanged(async user=>{
  if(snap.exists) profile = snap.data();
  }catch(e){}
  fbProfile = profile;
- fbRole = profile ? profile.role: 'admin';
+ fbRole = profile ? profile.role
+ : (user.email === 'almaghroorzuhair@gmail.com' ? 'admin': 'employee');
  if(profile && profile.mustChangePassword){
  document.getElementById('changePassBox').style.display = 'flex';
+ return;
+ }
+ if(fbRole === 'employee'){
+ renderEmployeePage(profile || {name:'', empId:null, isExternal:false});
+ return;
+ }
+ if(fbRole === 'supervisor'){
+ setTimeout(() => {
+ injectSupervisorTools(); fillSupSelects(); renderSupAttendance();
+ switchTab('external'); enforceSupervisorView();
+ setInterval(enforceSupervisorView, 700);
+ }, 900);
  return;
  }
  const accCard = document.getElementById('adminAccountsCard');
  if(accCard) accCard.style.display = fbRole === 'admin' ? 'block' : 'none';
  if(fbRole === 'admin') populateAccountEmpSelect();
- if(fbRole === 'employee'){
- renderEmployeePage(profile || {});
- return;
- }
  db.collection('appData').doc('main').onSnapshot(snap=>{
  if(snap.exists){
  const d = snap.data() || {};
