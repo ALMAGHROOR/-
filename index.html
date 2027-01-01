@@ -2414,66 +2414,73 @@ window.shareCashStatementPdf=async function(){
 
 <script>
 /* ===== إضافة الحسابات والطلبات ومشرف الميدان ===== */
-let myRequestsUnsub = null;
 
-function reqStatusTxt(s){ return s==='approved'?'مقبول':s==='rejected'?'مرفوض':'قيد الانتظار'; }
-function reqStatusColor(s){ return s==='approved'?'#4ADE80':s==='rejected'?'#F87171':'#FACC15'; }
-
+/* ===== صفحة الموظف ===== */
+let _empReqUnsub = null;
 function renderEmployeePage(profile){
- document.body.innerHTML = `
- <div style="max-width:520px;margin:0 auto;padding:22px 16px;color:#E2E8F0;font-family:Tajawal,sans-serif" dir="rtl">
- <div style="text-align:center;margin-bottom:18px">
- <img src="logo-navy.png" style="width:74px;height:74px;border-radius:16px" onerror="this.style.display='none'">
- <h2 style="color:#DFC8A8;margin:10px 0 2px">أهلاً ${escapeHtml(profile.username||profile.name||'')}</h2>
- <p style="color:#94A3B8;font-size:.85rem">طلباتك</p>
- </div>
- <div style="background:#12213B;border:1px solid #1E3254;border-radius:14px;padding:16px;margin-bottom:14px">
- <h3 style="color:#DFC8A8;margin-bottom:12px">💸 طلب سلفة</h3>
- <input id="reqAdvAmount" class="input" type="number" inputmode="decimal" placeholder="المبلغ" style="margin-bottom:10px">
- <input id="reqAdvNote" class="input" type="text" placeholder="ملاحظة (اختياري)" style="margin-bottom:12px">
- <button class="btn btn-gold" style="width:100%" onclick="submitRequest('advance')">إرسال طلب السلفة</button>
- </div>
- <div style="background:#12213B;border:1px solid #1E3254;border-radius:14px;padding:16px;margin-bottom:14px">
- <h3 style="color:#DFC8A8;margin-bottom:12px">🕒 طلب استئذان</h3>
- <input id="reqPermDate" class="input" type="date" style="margin-bottom:10px">
- <input id="reqPermNote" class="input" type="text" placeholder="السبب (اختياري)" style="margin-bottom:12px">
- <button class="btn btn-gold" style="width:100%" onclick="submitRequest('permission')">إرسال طلب الاستئذان</button>
- </div>
- <div style="background:#12213B;border:1px solid #1E3254;border-radius:14px;padding:16px;margin-bottom:14px">
- <h3 style="color:#DFC8A8;margin-bottom:12px">طلباتي السابقة</h3>
- <div id="myRequestsList"><p style="color:#94A3B8">جار التحميل...</p></div>
- </div>
- <button onclick="firebase.auth().signOut().then(()=>location.reload())" style="width:100%;padding:12px;border-radius:10px;border:1px solid #C5A880;background:transparent;color:#DFC8A8;font-family:Tajawal,sans-serif">تسجيل خروج</button>
- </div>`;
- document.getElementById('reqPermDate').value = todayStr();
- if(myRequestsUnsub) myRequestsUnsub();
- myRequestsUnsub = db.collection('requests').where('uid','==',fbUser.uid).onSnapshot(snap=>{
- const list = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
- document.getElementById('myRequestsList').innerHTML = list.length ? list.map(r=>`
- <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1E3254">
- <span>${r.type==='advance'?'سلفة '+fmtSAR(r.amount):'استئذان '+escapeHtml(r.date||'')}</span>
- <span style="color:${reqStatusColor(r.status)}">${reqStatusTxt(r.status)}</span>
- </div>`).join(''): '<p style="color:#94A3B8">ما عندك طلبات بعد</p>';
- });
-}
-
-async function submitRequest(type){
- const base = {type, uid:fbUser.uid, empId:fbProfile.empId, isExternal:!!fbProfile.isExternal,
- name:fbProfile.name||fbProfile.username||'', status:'pending', createdAt:Date.now()};
- if(type==='advance'){
- const amount = Number(document.getElementById('reqAdvAmount').value);
- if(!amount || amount<=0){ alert('حط مبلغ السلفة'); return; }
- base.amount = amount; base.date = todayStr();
- base.note = document.getElementById('reqAdvNote').value.trim();
- }else{
- base.date = document.getElementById('reqPermDate').value || todayStr();
- base.note = document.getElementById('reqPermNote').value.trim();
+ const emp = (profile.isExternal ? extEmps: emps).find(e => e.id === profile.empId) || {};
+ const name = profile.name || emp.name || '';
+ let page = document.getElementById('employeePage');
+ if(!page){
+ page = document.createElement('div');
+ page.id = 'employeePage';
+ page.style.cssText = 'position:fixed;inset:0;background:#0B1220;color:#fff;z-index:9990;overflow:auto;padding:20px';
+ document.body.appendChild(page);
  }
+ page.style.display = 'block';
+ page.innerHTML = `
+ <div style="display:flex;justify-content:space-between;align-items:center">
+ <h2 style="margin:0">👋 ${name}</h2>
+ <button onclick="firebase.auth().signOut().then(()=>location.reload())"
+ style="padding:8px 16px;border-radius:10px;border:0;background:#1F2937;color:#fff">خروج</button>
+ </div>
+ <div style="background:#111827;border-radius:14px;padding:16px;margin-top:16px">
+ <div>المسمى: ${emp.job || '-'}</div>
+ <div>الراتب: ${emp.salary || '-'}</div>
+ <div>الرصيد: ${emp.balance ?? '-'}</div>
+ </div>
+ <div style="background:#111827;border-radius:14px;padding:16px;margin-top:16px">
+ <h3 style="margin-top:0">إرسال طلب</h3>
+ <select id="reqType" style="width:100%;padding:10px;border-radius:10px;margin-bottom:8px">
+ <option value="سلفة">سلفة</option><option value="إجازة">إجازة</option>
+ <option value="مصروف">مصروف</option><option value="أخرى">أخرى</option>
+ </select>
+ <input id="reqAmount" type="number" placeholder="المبلغ (إن وجد)"
+ style="width:100%;padding:10px;border-radius:10px;margin-bottom:8px;box-sizing:border-box">
+ <input id="reqNote" placeholder="ملاحظة"
+ style="width:100%;padding:10px;border-radius:10px;margin-bottom:8px;box-sizing:border-box">
+ <button id="reqSend" style="width:100%;padding:12px;border-radius:10px;border:0;background:#FACC15;font-weight:bold">إرسال الطلب</button>
+ </div>
+ <h3>طلباتي</h3>
+ <div id="myRequests">جار التحميل...</div>`;
+ document.getElementById('reqSend').onclick = async () => {
+ const btn = document.getElementById('reqSend');
+ btn.disabled = true; btn.textContent = 'جار الإرسال...';
  try{
- await db.collection('requests').add(base);
- alert('تم إرسال الطلب');
- if(type==='advance'){ document.getElementById('reqAdvAmount').value=''; document.getElementById('reqAdvNote').value=''; }
- }catch(e){ alert('تعذر إرسال الطلب، حاول مرة ثانية'); }
+ await db.collection('requests').add({
+ empId: profile.empId, isExternal: !!profile.isExternal, name: name,
+ uid: fbUser.uid, type: document.getElementById('reqType').value,
+ amount: Number(document.getElementById('reqAmount').value) || 0,
+ note: document.getElementById('reqNote').value.trim(),
+ status: 'pending', createdAt: Date.now()
+ });
+ showToast('تم إرسال الطلب');
+ document.getElementById('reqAmount').value = '';
+ document.getElementById('reqNote').value = '';
+ }catch(e){ showToast('فشل الإرسال: ' + (e.code || e.message)); }
+ btn.disabled = false; btn.textContent = 'إرسال الطلب';
+ };
+ if(_empReqUnsub) _empReqUnsub();
+ _empReqUnsub = db.collection('requests').where('uid', '==', fbUser.uid)
+.onSnapshot(snap => {
+ const list = snap.docs.map(d => d.data()).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+ document.getElementById('myRequests').innerHTML = list.length ? list.map(r => `
+ <div style="background:#111827;border-radius:12px;padding:12px;margin-bottom:8px">
+ <b>${r.type}</b> ${r.amount ? '• ' + r.amount: ''} ${r.note ? '• ' + r.note: ''}
+ <span style="float:left">${r.status === 'pending' ? '⏳ قيد الانتظار'
+: r.status === 'approved' ? '✅ مقبول': '❌ مرفوض'}</span>
+ </div>`).join(''): 'ما عندك طلبات بعد';
+ }, e => { document.getElementById('myRequests').textContent = 'تعذر تحميل الطلبات'; });
 }
 
 function injectAdminPanel(){
@@ -2513,6 +2520,7 @@ function injectAdminPanel(){
  </div>
  <div class="card">
  <div class="card-heading"><h2>📥 طلبات بانتظار الموافقة</h2></div>
+ <div id="pendingRequests" style="margin-bottom:12px"></div>
  <div id="pendingRequestsList"><p style="color:var(--text-muted)">جار التحميل...</p></div>
  </div>`;
  main.appendChild(sec);
@@ -2554,38 +2562,35 @@ function saveSiteSalary(){
  showToast('تم حفظ راتب ' + emp.name + ': ' + val);
 }
 
+/* ===== طلبات الإدارة ===== */
+let _adminReqUnsub = null;
 function renderPendingRequests(){
- const box = document.getElementById('pendingRequestsList');
+ const box = document.getElementById('pendingRequests');
  if(!box) return;
- db.collection('requests').where('status','==','pending').onSnapshot(snap=>{
- let list = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
- if(fbRole==='supervisor') list = list.filter(r=>r.type==='permission' && r.isExternal);
- box.innerHTML = list.length ? list.map(r=>`
- <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border)">
- <span><b>${escapeHtml(r.name)}</b><br>${r.type==='advance'?'💸 سلفة '+fmtSAR(r.amount):'🕒 استئذان '+escapeHtml(r.date||'')}${r.note?' - '+escapeHtml(r.note):''}</span>
- <span style="white-space:nowrap">
- <button class="btn btn-gold btn-sm" onclick="decideRequest('${r.id}',true)">موافقة</button>
- <button class="btn btn-outline btn-sm" onclick="decideRequest('${r.id}',false)">رفض</button>
- </span>
- </div>`).join(''): '<p style="color:var(--text-muted)">ما فيه طلبات معلقة</p>';
+ if(_adminReqUnsub) _adminReqUnsub();
+ _adminReqUnsub = db.collection('requests').where('status', '==', 'pending')
+.onSnapshot(snap => {
+ const list = snap.docs.map(d => ({id:d.id,...d.data()}))
+.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+ box.innerHTML = list.length ? list.map(r => `
+ <div style="background:#111827;border-radius:12px;padding:12px;margin-bottom:8px">
+ <b>${escapeHtml(r.name||'')}</b> • ${escapeHtml(r.type||'')} ${r.amount ? '• ' + r.amount: ''} ${r.note ? '• ' + escapeHtml(r.note): ''}
+ <div style="margin-top:8px;display:flex;gap:8px">
+ <button onclick="decideRequest('${r.id}','approved')"
+ style="flex:1;padding:8px;border-radius:8px;border:0;background:#16A34A;color:#fff">قبول</button>
+ <button onclick="decideRequest('${r.id}','rejected')"
+ style="flex:1;padding:8px;border-radius:8px;border:0;background:#DC2626;color:#fff">رفض</button>
+ </div>
+ </div>`).join(''): 'ما فيه طلبات معلقة';
  });
 }
-
-async function decideRequest(id, approve){
- const ref = db.collection('requests').doc(id);
- const snap = await ref.get();
- if(!snap.exists) return;
- const r = snap.data();
- if(approve){
- const kind = r.type==='advance' ? 'سلفة': 'مستأذن';
- if(r.type==='permission') txs = txs.filter(t=>!(Number(t.empId)===Number(r.empId) && t.date===r.date && ATT_KINDS.includes(resolveTxKind(t))));
- txs.push({id:Date.now(), empId:r.empId, kind, type:r.type==='advance'?'salaf':'info',
- amount:r.type==='advance'?Number(r.amount)||0:0, date:r.date||todayStr(),
- note:(r.type==='advance'?'طلب سلفة معتمد':'طلب استئذان معتمد') + (r.note?' - '+r.note:'')});
- saveToStorage(); render();
+async function decideRequest(id, status){
+ try{
+ await db.collection('requests').doc(id).update({status: status, decidedAt: Date.now()});
+ showToast(status === 'approved' ? 'تم القبول': 'تم الرفض');
+ }catch(e){
+ showToast('فشل تحديث الطلب: ' + (e.code || e.message));
  }
- await ref.update({status: approve?'approved':'rejected', decidedBy: fbProfile?.username || fbUser.email, decidedAt: Date.now()});
- showToast(approve ? 'تمت الموافقة': 'تم الرفض');
 }
 
 function injectSupervisorTools(){
