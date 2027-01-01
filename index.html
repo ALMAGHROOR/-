@@ -2140,16 +2140,31 @@ async function doLogin(){
  const id = document.getElementById('loginEmail').value.trim();
  const pass = document.getElementById('loginPass').value;
  const err = document.getElementById('loginErr');
- err.textContent = '';
+ err.style.color = '#FACC15';
+ err.textContent = 'جار التحقق...';
  try{
  let email = id;
- if(!id.includes('@')){
- const snap = await db.collection('usernames').doc(normalizeName(id)).get();
- if(!snap.exists){ err.textContent = 'الاسم غير مسجل، تأكد من الاسم الأول والأخير'; return; }
+ if(id === 'العمليات'){
+ email = 'almaghroorzuhair@gmail.com';
+ }else if(!id.includes('@')){
+ const snap = await Promise.race([
+ db.collection('usernames').doc(normalizeName(id)).get(),
+ new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),8000))
+ ]);
+ if(!snap.exists){
+ err.style.color = '#F87171';
+ err.textContent = 'الاسم غير مسجل، تأكد من الاسم الأول والأخير';
+ return;
+ }
  email = snap.data().email;
  }
  await firebase.auth().signInWithEmailAndPassword(email, pass);
- }catch(e){ err.textContent = 'بيانات الدخول غير صحيحة'; }
+ }catch(e){
+ err.style.color = '#F87171';
+ err.textContent = e.message === 'timeout'
+ ? 'الاتصال بطيء، حاول مرة ثانية'
+ : 'بيانات الدخول غير صحيحة';
+ }
 }
 
 async function doChangePass(){
