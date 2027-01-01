@@ -861,6 +861,28 @@ table.cash-sheet-table tr.cash-grand-row td { background: #F8FAFC !important; co
           <label class="btn btn-gold" style="flex:1">📥 استيراد JSON<input type="file" accept=".json" onchange="importAllData(event)" hidden></label>
         </div>
       </div>
+
+      <div class="card no-print" id="adminAccountsCard" style="display:none">
+        <div class="card-heading"><h2>🔐 إنشاء حسابات الموظفين ومشرف الميدان</h2></div>
+        <div class="grid-3" style="gap:10px">
+          <div class="field-group">
+            <label class="field-label" for="accEmpSelect">اختر الموظف</label>
+            <select id="accEmpSelect" class="select"></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="accRoleSelect">الدور</label>
+            <select id="accRoleSelect" class="select">
+              <option value="employee">موظف (employee)</option>
+              <option value="supervisor">مشرف ميدان (supervisor)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="accUnifiedPass">كلمة المرور الموحدة</label>
+            <input id="accUnifiedPass" class="input" type="password" dir="ltr" placeholder="6 خانات على الأقل">
+          </div>
+        </div>
+        <button type="button" class="btn btn-gold" id="createAccBtn" onclick="handleCreateEmployeeAccount()">➕ إنشاء الحساب</button>
+      </div>
     </section>
 
     <footer class="app-footer no-print">• التاج الذهبي للخدمات الأمنية جميع الحقوق محفوظة 2026</footer>
@@ -2075,7 +2097,7 @@ window.addEventListener('DOMContentLoaded',()=>{
 <div id="loginBox" style="display:none;position:fixed;inset:0;background:#0A111E;z-index:9999;align-items:center;justify-content:center;padding:20px">
  <div style="width:100%;max-width:340px;background:#12213B;border:1px solid #C5A880;border-radius:16px;padding:22px;text-align:center">
  <h2 style="color:#DFC8A8;margin-bottom:14px">تسجيل الدخول</h2>
- <input id="loginEmail" class="input" type="text" placeholder="الاسم الأول والأخير أو إيميل الأدمن" style="margin-bottom:10px">
+ <input id="loginEmail" class="input" type="text" placeholder="الإيميل / اليوزر" style="margin-bottom:10px">
  <input id="loginPass" class="input" type="password" placeholder="كلمة المرور" dir="ltr" style="margin-bottom:12px">
  <button class="btn btn-gold" onclick="doLogin()">دخول</button>
  <p id="loginErr" style="color:#F87171;font-size:.85rem;margin-top:10px"></p>
@@ -2181,6 +2203,36 @@ async function createEmployeeAccount(emp, isExternal, initialPass, role){
  }finally{ secondary.delete(); }
 }
 
+function populateAccountEmpSelect(){
+ const sel = document.getElementById('accEmpSelect');
+ if(!sel) return;
+ const empOpts = emps.map(e => `<option value="emp:${e.id}">${escapeHtml(e.name)} — أساسي (#${e.jobNo || e.id})</option>`);
+ const extOpts = extEmps.map(e => `<option value="ext:${e.id}">${escapeHtml(e.name)} — خارجي (${escapeHtml(e.site || 'موقع خارجي')})</option>`);
+ sel.innerHTML = '<option value="">-- اختر الموظف --</option>' + empOpts.join('') + extOpts.join('');
+}
+
+async function handleCreateEmployeeAccount(){
+ if(fbRole !== 'admin'){ showToast('هذه الميزة متاحة للأدمن فقط'); return; }
+ const val = document.getElementById('accEmpSelect')?.value || '';
+ const role = document.getElementById('accRoleSelect')?.value || 'employee';
+ const pass = document.getElementById('accUnifiedPass')?.value || '';
+ if(!val){ showToast('اختر الموظف أولاً'); return; }
+ if(pass.length < 6){ showToast('كلمة المرور الموحدة 6 خانات على الأقل'); return; }
+ const [kind, rawId] = val.split(':');
+ const isExternal = kind === 'ext';
+ const person = isExternal
+ ? extEmps.find(e => String(e.id) === String(rawId))
+ : emps.find(e => String(e.id) === String(rawId));
+ if(!person){ showToast('تعذر العثور على الموظف'); return; }
+ const btn = document.getElementById('createAccBtn');
+ if(btn) btn.disabled = true;
+ try{
+ await createEmployeeAccount(person, isExternal, pass, role);
+ }finally{
+ if(btn) btn.disabled = false;
+ }
+}
+
 firebase.auth().onAuthStateChanged(async user=>{
  fbUser = user;
  document.getElementById('loginBox').style.display = user ? 'none': 'flex';
@@ -2196,8 +2248,11 @@ firebase.auth().onAuthStateChanged(async user=>{
  document.getElementById('changePassBox').style.display = 'flex';
  return;
  }
+ const accCard = document.getElementById('adminAccountsCard');
+ if(accCard) accCard.style.display = fbRole === 'admin' ? 'block' : 'none';
+ if(fbRole === 'admin') populateAccountEmpSelect();
  if(fbRole === 'employee'){
- document.body.innerHTML = '<div style="padding:30px;text-align:center;color:#E2E8F0;font-family:Tajawal,sans-serif"><h2 style="color:#DFC8A8">أهلاً ' + (profile.username||'') + '</h2><p>صفحة طلباتك قيد التجهيز</p><button onclick="firebase.auth().signOut().then(()=>location.reload())" style="margin-top:16px;padding:10px 22px;border-radius:10px;border:1px solid #C5A880;background:#12213B;color:#DFC8A8">تسجيل خروج</button></div>';
+ renderEmployeePage(profile || {});
  return;
  }
  db.collection('appData').doc('main').onSnapshot(snap=>{
@@ -2210,8 +2265,12 @@ firebase.auth().onAuthStateChanged(async user=>{
  if(!(cloudEmps.length||cloudExt.length||cloudTxs.length||cloudCash.length) && (emps.length||extEmps.length)){ pushToCloud(); return; }
  applyingRemote = true; emps = cloudEmps; extEmps = cloudExt; txs = cloudTxs; cashTxs = cloudCash; _saveLocal();
  applyingRemote = false;
+ if(fbRole === 'admin') populateAccountEmpSelect();
  const autoAdded = ensureDailyAutoAttendance(todayStr(), true);
  render(); renderDashboard(); renderCashbox(); renderMonthlyReport();
+ if(typeof fillAccountSelects === 'function') fillAccountSelects();
+ if(typeof fillSupSelects === 'function') fillSupSelects();
+ if(typeof renderSupAttendance === 'function') renderSupAttendance();
  if(current) refreshCurrentStatement();
  if(autoAdded > 0) showToast('تم التحضير التلقائي لـ ' + autoAdded + ' سجل اليوم');
  }else{ pushToCloud(); }
@@ -2304,6 +2363,296 @@ window.shareCashStatementPdf=async function(){
  finally{if(stage){stage.innerHTML='';stage.style.width=prevW;stage.style.overflow=prevO;}}
 };
 })();
+</script>
+
+<script>
+/* ===== إضافة الحسابات والطلبات ومشرف الميدان ===== */
+let myRequestsUnsub = null;
+
+function reqStatusTxt(s){ return s==='approved'?'مقبول':s==='rejected'?'مرفوض':'قيد الانتظار'; }
+function reqStatusColor(s){ return s==='approved'?'#4ADE80':s==='rejected'?'#F87171':'#FACC15'; }
+
+/* --- صفحة الموظف --- */
+function renderEmployeePage(profile){
+ document.body.innerHTML = `
+ <div style="max-width:520px;margin:0 auto;padding:22px 16px;color:#E2E8F0;font-family:Tajawal,sans-serif" dir="rtl">
+ <div style="text-align:center;margin-bottom:18px">
+ <img src="logo-navy.png" style="width:74px;height:74px;border-radius:16px" onerror="this.style.display='none'">
+ <h2 style="color:#DFC8A8;margin:10px 0 2px">أهلاً ${escapeHtml(profile.username||profile.name||'')}</h2>
+ <p style="color:#94A3B8;font-size:.85rem">طلباتك</p>
+ </div>
+ <div style="background:#12213B;border:1px solid #1E3254;border-radius:14px;padding:16px;margin-bottom:14px">
+ <h3 style="color:#DFC8A8;margin-bottom:12px">💸 طلب سلفة</h3>
+ <input id="reqAdvAmount" class="input" type="number" inputmode="decimal" placeholder="المبلغ" style="margin-bottom:10px">
+ <input id="reqAdvNote" class="input" type="text" placeholder="ملاحظة (اختياري)" style="margin-bottom:12px">
+ <button class="btn btn-gold" style="width:100%" onclick="submitRequest('advance')">إرسال طلب السلفة</button>
+ </div>
+ <div style="background:#12213B;border:1px solid #1E3254;border-radius:14px;padding:16px;margin-bottom:14px">
+ <h3 style="color:#DFC8A8;margin-bottom:12px">🕒 طلب استئذان</h3>
+ <input id="reqPermDate" class="input" type="date" style="margin-bottom:10px">
+ <input id="reqPermNote" class="input" type="text" placeholder="السبب (اختياري)" style="margin-bottom:12px">
+ <button class="btn btn-gold" style="width:100%" onclick="submitRequest('permission')">إرسال طلب الاستئذان</button>
+ </div>
+ <div style="background:#12213B;border:1px solid #1E3254;border-radius:14px;padding:16px;margin-bottom:14px">
+ <h3 style="color:#DFC8A8;margin-bottom:12px">طلباتي السابقة</h3>
+ <div id="myRequestsList"><p style="color:#94A3B8">جار التحميل...</p></div>
+ </div>
+ <button onclick="firebase.auth().signOut().then(()=>location.reload())" style="width:100%;padding:12px;border-radius:10px;border:1px solid #C5A880;background:transparent;color:#DFC8A8;font-family:Tajawal,sans-serif">تسجيل خروج</button>
+ </div>`;
+ document.getElementById('reqPermDate').value = todayStr();
+ if(myRequestsUnsub) myRequestsUnsub();
+ myRequestsUnsub = db.collection('requests').where('uid','==',fbUser.uid).onSnapshot(snap=>{
+ const list = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+ document.getElementById('myRequestsList').innerHTML = list.length ? list.map(r=>`
+ <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1E3254">
+ <span>${r.type==='advance'?'سلفة '+fmtSAR(r.amount):'استئذان '+escapeHtml(r.date||'')}</span>
+ <span style="color:${reqStatusColor(r.status)}">${reqStatusTxt(r.status)}</span>
+ </div>`).join(''): '<p style="color:#94A3B8">ما عندك طلبات بعد</p>';
+ });
+}
+
+async function submitRequest(type){
+ const base = {type, uid:fbUser.uid, empId:fbProfile.empId, isExternal:!!fbProfile.isExternal,
+ name:fbProfile.name||fbProfile.username||'', status:'pending', createdAt:Date.now()};
+ if(type==='advance'){
+ const amount = Number(document.getElementById('reqAdvAmount').value);
+ if(!amount || amount<=0){ alert('حط مبلغ السلفة'); return; }
+ base.amount = amount; base.date = todayStr();
+ base.note = document.getElementById('reqAdvNote').value.trim();
+ }else{
+ base.date = document.getElementById('reqPermDate').value || todayStr();
+ base.note = document.getElementById('reqPermNote').value.trim();
+ }
+ try{
+ await db.collection('requests').add(base);
+ alert('تم إرسال الطلب');
+ if(type==='advance'){ document.getElementById('reqAdvAmount').value=''; document.getElementById('reqAdvNote').value=''; }
+ }catch(e){ alert('تعذر إرسال الطلب، حاول مرة ثانية'); }
+}
+
+/* --- لوحة الأدمن: الحسابات والطلبات ورواتب الخارجية --- */
+function injectAdminPanel(){
+ if(document.getElementById('pane-accounts')) return;
+ const nav = document.getElementById('sidebarNav');
+ const main = document.querySelector('main') || document.body;
+ if(nav){
+ const btn = document.createElement('button');
+ btn.className = 'nav-tab'; btn.id = 'nav-accounts';
+ btn.textContent = '👥 الحسابات والطلبات';
+ btn.onclick = ()=>{ switchTab('accounts'); fillAccountSelects(); renderPendingRequests(); };
+ nav.appendChild(btn);
+ }
+ const sec = document.createElement('section');
+ sec.id = 'pane-accounts'; sec.className = 'tab-pane';
+ sec.innerHTML = `
+ <div class="card">
+ <div class="card-heading"><h2>👥 إنشاء حساب موظف</h2></div>
+ <div class="field-group"><label class="field-label">الموظف</label><select id="accEmpSel" class="select"></select></div>
+ <div class="field-group"><label class="field-label">كلمة المرور الموحدة</label><input id="accInitPass" class="input" type="text" dir="ltr" placeholder="مثال: 123456"></div>
+ <button class="btn btn-gold" onclick="adminCreateAccount()">إنشاء الحساب باسمه الأول والأخير</button>
+ <p style="font-size:.8rem;color:var(--text-muted);margin-top:8px">بيغيرها إجبارياً أول ما يسجل دخول.</p>
+ </div>
+ <div class="card">
+ <div class="card-heading"><h2>🛡️ حساب مشرف الميدان / أدمن</h2></div>
+ <div class="field-group"><label class="field-label">الاسم الأول والأخير</label><input id="accStaffName" class="input" placeholder="مثال: خالد الشمري"></div>
+ <div class="field-group"><label class="field-label">الدور</label>
+ <select id="accStaffRole" class="select"><option value="supervisor">مشرف ميدان</option><option value="admin">أدمن</option></select></div>
+ <div class="field-group"><label class="field-label">كلمة المرور الموحدة</label><input id="accStaffPass" class="input" type="text" dir="ltr"></div>
+ <button class="btn btn-gold" onclick="adminCreateStaff()">إنشاء الحساب</button>
+ </div>
+ <div class="card">
+ <div class="card-heading"><h2>🏢 رواتب موظفين المواقع الخارجية</h2></div>
+ <div class="field-group"><label class="field-label">الموظف</label><select id="siteSalarySel" class="select"></select></div>
+ <div class="field-group"><label class="field-label">راتب الموقع الشهري</label><input id="siteSalaryVal" class="input" type="number" inputmode="decimal" placeholder="مثال: 4500"></div>
+ <button class="btn btn-gold" onclick="saveSiteSalary()">حفظ الراتب</button>
+ </div>
+ <div class="card">
+ <div class="card-heading"><h2>📥 طلبات بانتظار الموافقة</h2></div>
+ <div id="pendingRequestsList"><p style="color:var(--text-muted)">جار التحميل...</p></div>
+ </div>`;
+ main.appendChild(sec);
+}
+
+function fillAccountSelects(){
+ const sel = document.getElementById('accEmpSel');
+ if(sel) sel.innerHTML =
+ emps.map(e=>`<option value="emp:${e.id}">${escapeHtml(e.name)}</option>`).join('') +
+ extEmps.map(e=>`<option value="ext:${e.id}">${escapeHtml(e.name)} (موقع خارجي)</option>`).join('');
+ const ss = document.getElementById('siteSalarySel');
+ if(ss) ss.innerHTML = extEmps.map(e=>`<option value="${e.id}">${escapeHtml(e.name)}${e.site?' - '+escapeHtml(e.site):''} ${e.siteSalary?'('+e.siteSalary+')':'(بدون راتب)'}</option>`).join('');
+}
+
+async function adminCreateAccount(){
+ const [kind,id] = document.getElementById('accEmpSel').value.split(':');
+ const pass = document.getElementById('accInitPass').value.trim();
+ if(pass.length < 6){ showToast('كلمة المرور 6 خانات على الأقل'); return; }
+ const emp = (kind==='ext'?extEmps:emps).find(e=>Number(e.id)===Number(id));
+ if(emp) await createEmployeeAccount(emp, kind==='ext', pass, 'employee');
+}
+
+async function adminCreateStaff(){
+ const name = document.getElementById('accStaffName').value.trim();
+ const role = document.getElementById('accStaffRole').value;
+ const pass = document.getElementById('accStaffPass').value.trim();
+ if(name.split(/\s+/).length < 2){ showToast('اكتب الاسم الأول والأخير'); return; }
+ if(pass.length < 6){ showToast('كلمة المرور 6 خانات على الأقل'); return; }
+ await createEmployeeAccount({id: role + Date.now(), name}, false, pass, role);
+}
+
+function saveSiteSalary(){
+ const id = Number(document.getElementById('siteSalarySel').value);
+ const val = Number(document.getElementById('siteSalaryVal').value);
+ const emp = extEmps.find(e=>Number(e.id)===id);
+ if(!emp || !val){ showToast('اختر الموظف وحط الراتب'); return; }
+ emp.siteSalary = val;
+ saveToStorage(); fillAccountSelects();
+ showToast('تم حفظ راتب ' + emp.name + ': ' + val);
+}
+
+function renderPendingRequests(){
+ const box = document.getElementById('pendingRequestsList');
+ if(!box) return;
+ db.collection('requests').where('status','==','pending').onSnapshot(snap=>{
+ let list = snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+ if(fbRole==='supervisor') list = list.filter(r=>r.type==='permission' && r.isExternal);
+ box.innerHTML = list.length ? list.map(r=>`
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--border)">
+ <span><b>${escapeHtml(r.name)}</b><br>${r.type==='advance'?'💸 سلفة '+fmtSAR(r.amount):'🕒 استئذان '+escapeHtml(r.date||'')}${r.note?' - '+escapeHtml(r.note):''}</span>
+ <span style="white-space:nowrap">
+ <button class="btn btn-gold btn-sm" onclick="decideRequest('${r.id}',true)">موافقة</button>
+ <button class="btn btn-outline btn-sm" onclick="decideRequest('${r.id}',false)">رفض</button>
+ </span>
+ </div>`).join(''): '<p style="color:var(--text-muted)">ما فيه طلبات معلقة</p>';
+ });
+}
+
+async function decideRequest(id, approve){
+ const ref = db.collection('requests').doc(id);
+ const snap = await ref.get();
+ if(!snap.exists) return;
+ const r = snap.data();
+ if(approve){
+ const kind = r.type==='advance' ? 'سلفة': 'مستأذن';
+ if(r.type==='permission') txs = txs.filter(t=>!(Number(t.empId)===Number(r.empId) && t.date===r.date && ATT_KINDS.includes(resolveTxKind(t))));
+ txs.push({id:Date.now(), empId:r.empId, kind, type:r.type==='advance'?'salaf':'info',
+ amount:r.type==='advance'?Number(r.amount)||0:0, date:r.date||todayStr(),
+ note:(r.type==='advance'?'طلب سلفة معتمد':'طلب استئذان معتمد') + (r.note?' - '+r.note:'')});
+ saveToStorage(); render();
+ }
+ await ref.update({status: approve?'approved':'rejected', decidedBy: fbProfile?.username || fbUser.email, decidedAt: Date.now()});
+ showToast(approve ? 'تمت الموافقة': 'تم الرفض');
+}
+
+/* --- مشرف الميدان: تحضير وكشوفات الخارجية --- */
+function injectSupervisorTools(){
+ const pane = document.getElementById('pane-external');
+ if(!pane || document.getElementById('supTools')) return;
+ const div = document.createElement('div');
+ div.id = 'supTools';
+ div.innerHTML = `
+ <div class="card">
+ <div class="card-heading"><h2>🕒 تحضير موظفين المواقع الخارجية</h2>
+ <input id="supAttDate" type="date" class="input" style="width:auto" onchange="renderSupAttendance()"></div>
+ <div id="supAttList"></div>
+ </div>
+ <div class="card">
+ <div class="card-heading"><h2>🧾 كشف موظف موقع خارجي</h2></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+ <select id="supStmtEmp" class="select" style="flex:1"></select>
+ <input id="supStmtMonth" type="month" class="input" style="width:auto">
+ <button class="btn btn-gold" onclick="renderSupStatement()">عرض الكشف</button>
+ </div>
+ <div id="supStmtBox"></div>
+ </div>`;
+ pane.appendChild(div);
+ document.getElementById('supAttDate').value = todayStr();
+ document.getElementById('supStmtMonth').value = currentMonthStr();
+ fillSupSelects(); renderSupAttendance();
+}
+
+function fillSupSelects(){
+ const sel = document.getElementById('supStmtEmp');
+ if(sel) sel.innerHTML = extEmps.map(e=>`<option value="${e.id}">${escapeHtml(e.name)}${e.site?' - '+escapeHtml(e.site):''}</option>`).join('');
+}
+
+function renderSupAttendance(){
+ const box = document.getElementById('supAttList');
+ if(!box) return;
+ const date = document.getElementById('supAttDate').value || todayStr();
+ box.innerHTML = extEmps.map(e=>{
+ const t = txs.find(x=>Number(x.empId)===Number(e.id) && x.date===date && ATT_KINDS.includes(resolveTxKind(x)));
+ const cur = t ? resolveTxKind(t): '';
+ return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border)">
+ <span><b>${escapeHtml(e.name)}</b>${e.site?' <small style="color:var(--text-muted)">'+escapeHtml(e.site)+'</small>':''}</span>
+ <span style="white-space:nowrap">${ATT_KINDS.map(k=>`<button class="btn btn-sm ${cur===k?'btn-gold':'btn-outline'}" onclick="markSupAttendance(${e.id},'${k}')">${k}</button>`).join(' ')}</span>
+ </div>`;
+ }).join('') || '<p style="color:var(--text-muted)">ما فيه موظفين مواقع خارجية</p>';
+}
+
+function markSupAttendance(empId, kind){
+ const date = document.getElementById('supAttDate').value || todayStr();
+ txs = txs.filter(t=>!(Number(t.empId)===Number(empId) && t.date===date && ATT_KINDS.includes(resolveTxKind(t))));
+ txs.push({id:Date.now(), empId, kind, type:'info', amount:0, date, note:'تحضير مشرف الميدان'});
+ saveToStorage(); renderSupAttendance();
+ showToast('تم تحضيره: ' + kind);
+}
+
+function renderSupStatement(){
+ const emp = extEmps.find(e=>Number(e.id)===Number(document.getElementById('supStmtEmp').value));
+ const month = document.getElementById('supStmtMonth').value || currentMonthStr();
+ const box = document.getElementById('supStmtBox');
+ if(!emp){ box.innerHTML = '<p>اختر موظف</p>'; return; }
+ const salary = Number(emp.siteSalary) || 0;
+ const daily = salary / 30;
+ const list = txs.filter(t=>Number(t.empId)===Number(emp.id) && String(t.date||'').startsWith(month))
+.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ const present = list.filter(t=>resolveTxKind(t)==='حاضر').length;
+ const excused = list.filter(t=>resolveTxKind(t)==='مستأذن').length;
+ const absent = list.filter(t=>resolveTxKind(t)==='غايب').length;
+ const advances = list.filter(t=>resolveTxKind(t)==='سلفة').reduce((s,t)=>s+(Number(t.amount)||0),0);
+ const fines = list.filter(t=>['مخالفة','سحب التغطية','خرج لظروف خاصة'].includes(resolveTxKind(t))).reduce((s,t)=>s+(Number(t.amount)||0),0);
+ const earned = present * daily;
+ const net = earned - advances - fines;
+ box.innerHTML = `
+ ${salary ? '': '<p style="color:#F87171">⚠️ راتب موقع هالموظف غير مسجل، الأدمن يحطه من قسم الحسابات والطلبات</p>'}
+ <table style="width:100%;border-collapse:collapse">
+ <tr><td>الراتب الأساسي (الموقع)</td><td>${fmtSAR(salary)}</td></tr>
+ <tr><td>اليومية</td><td>${fmtSAR(daily)}</td></tr>
+ <tr><td>حاضر ${present} يوم، مستحق</td><td>${fmtSAR(earned)}</td></tr>
+ <tr><td>مستأذن ${excused} يوم، غايب ${absent} يوم</td><td>خصم ${fmtSAR((excused+absent)*daily)}</td></tr>
+ <tr><td>سلف</td><td>-${fmtSAR(advances)}</td></tr>
+ <tr><td>مخالفات وخصومات</td><td>-${fmtSAR(fines)}</td></tr>
+ <tr style="font-weight:bold;color:#DFC8A8"><td>يصرف للموظف</td><td>${fmtSAR(net)}</td></tr>
+ </table>
+ <h4 style="margin:14px 0 8px;color:#DFC8A8">الحركات بالتواريخ</h4>
+ ${list.map(t=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)">
+ <span>${escapeHtml(t.date||'')} - ${escapeHtml(resolveTxKind(t))}${t.note?' <small style="color:var(--text-muted)">'+escapeHtml(t.note)+'</small>':''}</span>
+ <span>${Number(t.amount)?fmtSAR(t.amount):''}</span></div>`).join('') || '<p style="color:var(--text-muted)">ما فيه حركات هالشهر</p>'}`;
+}
+
+/* --- تفعيل حسب الدور --- */
+firebase.auth().onAuthStateChanged(async user=>{
+ if(!user) return;
+ let profile = null;
+ try{
+ const snap = await db.collection('users').doc(user.uid).get();
+ if(snap.exists) profile = snap.data();
+ }catch(e){}
+ const role = profile ? profile.role: 'admin';
+ if(profile && profile.mustChangePassword) return;
+ if(role === 'employee'){ fbProfile = profile; renderEmployeePage(profile); return; }
+ setTimeout(()=>{
+ injectAdminPanel();
+ injectSupervisorTools();
+ fillAccountSelects(); fillSupSelects(); renderSupAttendance();
+ if(role === 'supervisor'){
+ document.querySelectorAll('.nav-tab').forEach(b=>{
+ if(!['nav-external','nav-accounts'].includes(b.id)) b.style.display = 'none';
+ });
+ switchTab('external');
+ }
+ }, 800);
+});
 </script>
 </body>
 </html>
