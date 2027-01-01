@@ -2524,6 +2524,7 @@ function injectAdminPanel(){
  <div id="pendingRequestsList"><p style="color:var(--text-muted)">جار التحميل...</p></div>
  </div>`;
  main.appendChild(sec);
+ setTimeout(renderPendingRequests, 300);
 }
 
 function fillAccountSelects(){
@@ -2582,6 +2583,8 @@ function renderPendingRequests(){
  style="flex:1;padding:8px;border-radius:8px;border:0;background:#DC2626;color:#fff">رفض</button>
  </div>
  </div>`).join(''): 'ما فيه طلبات معلقة';
+ }, e => {
+ box.innerHTML = 'خطأ بتحميل الطلبات: ' + (e.code || e.message);
  });
 }
 async function decideRequest(id, status){
@@ -2713,7 +2716,13 @@ async function provisionAccounts(onlyNew){
  _provBusy = false;
  if(ok) showToast('تم تجهيز ' + ok + ' حساب برقم 123123');
 }
-setInterval(() => provisionAccounts(true), 4000);
+let _provOnce = false;
+setInterval(() => {
+ if(!_provOnce && typeof fbUser !== 'undefined' && fbUser){
+ _provOnce = true;
+ setTimeout(() => provisionAccounts(true), 3000);
+ }
+}, 1000);
 const _save = saveToStorage;
 saveToStorage = function(){ _save(); setTimeout(() => provisionAccounts(true), 800); };
 </script>
