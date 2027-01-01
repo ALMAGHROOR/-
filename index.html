@@ -251,6 +251,7 @@ body {
 .month-att-meta { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; font-size: 0.82rem; color: var(--text-muted); }
 .month-att-summary { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; font-size: 0.84rem; font-weight: 700; }
 
+/* ===== ثيم كشف الحساب: أبيض / كحلي / عنابي - صفحة وحدة ===== */
 .statement-card {
   background: #FFFFFF;
   border: 1.5px solid #C9C9CE;
@@ -860,28 +861,6 @@ table.cash-sheet-table tr.cash-grand-row td { background: #F8FAFC !important; co
           <label class="btn btn-gold" style="flex:1">📥 استيراد JSON<input type="file" accept=".json" onchange="importAllData(event)" hidden></label>
         </div>
       </div>
-
-      <div class="card no-print" id="adminAccountsCard" style="display:none">
-        <div class="card-heading"><h2>🔐 إنشاء حسابات الموظفين ومشرف الميدان</h2></div>
-        <div class="grid-3" style="gap:10px">
-          <div class="field-group">
-            <label class="field-label" for="accEmpSelect">اختر الموظف</label>
-            <select id="accEmpSelect" class="select"></select>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="accRoleSelect">الدور</label>
-            <select id="accRoleSelect" class="select">
-              <option value="employee">موظف (employee)</option>
-              <option value="supervisor">مشرف ميدان (supervisor)</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="accUnifiedPass">كلمة المرور الموحدة</label>
-            <input id="accUnifiedPass" class="input" type="password" dir="ltr" placeholder="6 خانات على الأقل">
-          </div>
-        </div>
-        <button type="button" class="btn btn-gold" id="createAccBtn" onclick="handleCreateEmployeeAccount()">➕ إنشاء الحساب</button>
-      </div>
     </section>
 
     <footer class="app-footer no-print">• التاج الذهبي للخدمات الأمنية جميع الحقوق محفوظة 2026</footer>
@@ -1438,7 +1417,7 @@ function deleteExtEmp(id){
 }
 function addExtTx(){
   const empId = Number(document.getElementById('selExtEmp').value);
-  const emp = extEmps.find(e => Number(e.id) === Number(empId));
+  const emp = extEmps.find(e => Number(e.id) === empId);
   if(!emp){ showToast('اختر موظفاً أولاً'); return; }
   const amount = Number(normalizeDigits(document.getElementById('extTxAmount').value)) || 0;
   if(amount <= 0){ showToast('أدخل مبلغ السلفة'); return; }
@@ -1649,6 +1628,7 @@ function saveEditedTx(){
   if(current)refreshCurrentStatement();showToast('تم تحديث العملية');
 }
 
+/* ===== التحضير المستقل لكل سجل وظيفي (حتى داخل نفس المحفظة) ===== */
 function setRecordAttendanceForDate(empId, dateStr, statusLabel){
   const emp = emps.find(e => Number(e.id) === Number(empId));
   if(!emp) return;
@@ -2095,21 +2075,10 @@ window.addEventListener('DOMContentLoaded',()=>{
 <div id="loginBox" style="display:none;position:fixed;inset:0;background:#0A111E;z-index:9999;align-items:center;justify-content:center;padding:20px">
  <div style="width:100%;max-width:340px;background:#12213B;border:1px solid #C5A880;border-radius:16px;padding:22px;text-align:center">
  <h2 style="color:#DFC8A8;margin-bottom:14px">تسجيل الدخول</h2>
- <input id="loginEmail" class="input" type="text" placeholder="الإيميل / اليوزر" style="margin-bottom:10px">
+ <input id="loginEmail" class="input" type="email" placeholder="الإيميل" dir="ltr" style="margin-bottom:10px">
  <input id="loginPass" class="input" type="password" placeholder="كلمة المرور" dir="ltr" style="margin-bottom:12px">
  <button class="btn btn-gold" onclick="doLogin()">دخول</button>
  <p id="loginErr" style="color:#F87171;font-size:.85rem;margin-top:10px"></p>
- </div>
-</div>
-
-<div id="changePassBox" style="display:none;position:fixed;inset:0;background:#0A111E;z-index:10000;align-items:center;justify-content:center;padding:20px">
- <div style="width:100%;max-width:340px;background:#12213B;border:1px solid #C5A880;border-radius:16px;padding:22px;text-align:center">
- <h2 style="color:#DFC8A8;margin-bottom:8px">غيّر كلمة المرور</h2>
- <p style="color:#94A3B8;font-size:.85rem;margin-bottom:14px">أول دخول لك، حط كلمة مرور خاصة فيك</p>
- <input id="newPass" class="input" type="password" placeholder="كلمة المرور الجديدة" dir="ltr" style="margin-bottom:10px">
- <input id="newPass2" class="input" type="password" placeholder="أعد كتابتها" dir="ltr" style="margin-bottom:12px">
- <button class="btn btn-gold" onclick="doChangePass()">حفظ والدخول</button>
- <p id="changePassErr" style="color:#F87171;font-size:.85rem;margin-top:10px"></p>
  </div>
 </div>
 
@@ -2123,219 +2092,63 @@ firebase.initializeApp({
  appId: "1:366554742138:web:a301e675ed1aac72322ac3"
 });
 const db = firebase.firestore();
-let fbUser = null, fbRole = null, fbProfile = null, applyingRemote = false, pushTimer = null;
+let fbUser = null, applyingRemote = false, pushTimer = null;
 
-function normalizeName(s){
- return String(s||'').trim().replace(/\s+/g,'')
-.replace(/[إأآا]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
-.replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+function doLogin(){
+ firebase.auth().signInWithEmailAndPassword(document.getElementById('loginEmail').value.trim(),document.getElementById('loginPass').value)
+ .catch(()=>document.getElementById('loginErr').textContent='بيانات الدخول غير صحيحة');
 }
-function firstLast(full){
- const p = String(full||'').trim().split(/\s+/);
- return p.length > 1 ? p[0] + ' ' + p[p.length-1]: (p[0]||'');
-}
-function usernameEmail(name){
- const s = normalizeName(name);
- let h1 = 5381, h2 = 52711;
- for(let i=0;i<s.length;i++){
- const c = s.charCodeAt(i);
- h1 = ((h1*33) ^ c) >>> 0;
- h2 = ((h2*31) ^ c) >>> 0;
- }
- return 'u' + h1.toString(16) + h2.toString(16) + '@goldencrown.app';
-}
-
-async function doLogin(){
- const id = document.getElementById('loginEmail').value.trim();
- const pass = document.getElementById('loginPass').value;
- const err = document.getElementById('loginErr');
- err.style.color = '#FACC15';
- err.textContent = 'جار التحقق...';
- try{
- let email = id;
- if(id === 'العمليات'){
- email = 'almaghroorzuhair@gmail.com';
- }else if(!id.includes('@')){
- email = usernameEmail(id);
- }
- await firebase.auth().signInWithEmailAndPassword(email, pass);
- }catch(e){
- err.style.color = '#F87171';
- err.textContent = e.message === 'timeout'
- ? 'الاتصال بطيء، حاول مرة ثانية'
- : 'بيانات الدخول غير صحيحة';
- }
-}
-
-async function doChangePass(){
- const p1 = document.getElementById('newPass').value;
- const p2 = document.getElementById('newPass2').value;
- const err = document.getElementById('changePassErr');
- if(p1.length < 6){ err.textContent = 'كلمة المرور 6 خانات على الأقل'; return; }
- if(p1 !== p2){ err.textContent = 'الكلمتين غير متطابقتين'; return; }
- try{
- await fbUser.updatePassword(p1);
- await db.collection('users').doc(fbUser.uid).update({mustChangePassword:false});
- document.getElementById('changePassBox').style.display = 'none';
- location.reload();
- }catch(e){ err.textContent = 'تعذر التغيير، سجل دخول من جديد وحاول'; }
-}
-
 function pushToCloud(){
- if(!fbUser || applyingRemote || fbRole === 'employee') return;
+ if(!fbUser||applyingRemote)return;
  clearTimeout(pushTimer);
- pushTimer = setTimeout(()=>{ db.collection('appData').doc('main').set({employees:emps,extEmployees:extEmps,txs:txs,cashTxs:cashTxs,updatedAt:Date.now()}).catch(()=>showToast('تعذر الحفظ السحابي')); },600);
+ pushTimer=setTimeout(()=>{db.collection('appData').doc('main').set({employees:emps,extEmployees:extEmps,txs:txs,cashTxs:cashTxs,updatedAt:Date.now()}).catch(()=>showToast('تعذر الحفظ السحابي'));},600);
 }
-const _saveLocal = saveToStorage;
-saveToStorage = function(){ _saveLocal(); pushToCloud(); };
+const _saveLocal=saveToStorage;
+saveToStorage=function(){_saveLocal();pushToCloud();};
 
 function dedupCloudTxs(list){
- const map = new Map();
+ const map=new Map();
  (Array.isArray(list)?list:[]).forEach(t=>{
- const k = resolveTxKind(t);
- const key = ATT_KINDS.includes(k) ? `ATT|${Number(t.empId)}|${t.date}|${t.shiftScope||''}`: `ID|${t.id ?? Math.random()}`;
- if(!map.has(key)) map.set(key,t);
+  const k=resolveTxKind(t);
+  const key=ATT_KINDS.includes(k)?`ATT|${Number(t.empId)}|${t.date}|${t.shiftScope||''}`:`ID|${t.id??Math.random()}`;
+  if(!map.has(key))map.set(key,t);
  });
  return Array.from(map.values());
 }
 
-async function createEmployeeAccount(emp, isExternal, initialPass, role){
- const username = firstLast(emp.name);
- const email = usernameEmail(username);
- const sec = firebase.initializeApp(firebase.app().options, 'sec' + Date.now());
- try{
- let cred;
- try{ cred = await sec.auth().createUserWithEmailAndPassword(email, initialPass || '123123'); }
- catch(e){
- if(e.code !== 'auth/email-already-in-use') throw e;
- cred = await sec.auth().signInWithEmailAndPassword(email, initialPass || '123123');
- }
- await db.collection('users').doc(cred.user.uid).set({
- role: role || 'employee', empId: emp.id, isExternal: !!isExternal,
- name: emp.name, username: username, mustChangePassword: false, createdAt: Date.now()
- }, {merge:true});
- await sec.auth().signOut();
- return true;
- }catch(e){ return false; }
- finally{ sec.delete(); }
-}
-
-function populateAccountEmpSelect(){
- const sel = document.getElementById('accEmpSelect');
- if(!sel) return;
- const empOpts = emps.map(e => `<option value="emp:${e.id}">${escapeHtml(e.name)} — أساسي (#${e.jobNo || e.id})</option>`);
- const extOpts = extEmps.map(e => `<option value="ext:${e.id}">${escapeHtml(e.name)} — خارجي (${escapeHtml(e.site || 'موقع خارجي')})</option>`);
- sel.innerHTML = '<option value="">-- اختر الموظف --</option>' + empOpts.join('') + extOpts.join('');
-}
-
-async function handleCreateEmployeeAccount(){
- if(fbRole !== 'admin'){ showToast('هذه الميزة متاحة للأدمن فقط'); return; }
- const val = document.getElementById('accEmpSelect')?.value || '';
- const role = document.getElementById('accRoleSelect')?.value || 'employee';
- const pass = document.getElementById('accUnifiedPass')?.value || '';
- if(!val){ showToast('اختر الموظف أولاً'); return; }
- if(pass.length < 6){ showToast('كلمة المرور الموحدة 6 خانات على الأقل'); return; }
- const [kind, rawId] = val.split(':');
- const isExternal = kind === 'ext';
- const person = isExternal
- ? extEmps.find(e => String(e.id) === String(rawId))
- : emps.find(e => String(e.id) === String(rawId));
- if(!person){ showToast('تعذر العثور على الموظف'); return; }
- const btn = document.getElementById('createAccBtn');
- if(btn) btn.disabled = true;
- try{
- const ok = await createEmployeeAccount(person, isExternal, pass, role);
- showToast(ok ? 'تم إنشاء/تفعيل الحساب بنجاح' : 'تعذر إنشاء الحساب');
- }finally{
- if(btn) btn.disabled = false;
- }
-}
-
-firebase.auth().onAuthStateChanged(async user=>{
- fbUser = user;
- let _ov = document.getElementById('permOverlay');
- if(user && user.email !== 'almaghroorzuhair@gmail.com'){
- if(!_ov){
- _ov = document.createElement('div');
- _ov.id = 'permOverlay';
- _ov.style.cssText = 'position:fixed;inset:0;background:#0B1220;z-index:99999;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px';
- _ov.textContent = 'جار التحقق من صلاحيتك...';
- document.body.appendChild(_ov);
- }
- _ov.style.display = 'flex';
- }
- document.getElementById('loginBox').style.display = user ? 'none': 'flex';
- if(!user){ if(_ov) _ov.style.display = 'none'; return; }
- let profile = null;
- try{
- const snap = await db.collection('users').doc(user.uid).get();
- if(snap.exists) profile = snap.data();
- }catch(e){}
- fbProfile = profile;
- fbRole = profile ? profile.role
- : (user.email === 'almaghroorzuhair@gmail.com' ? 'admin': 'employee');
- if(profile && profile.mustChangePassword){
- document.getElementById('changePassBox').style.display = 'flex';
- if(_ov) _ov.style.display = 'none';
- return;
- }
- if(fbRole === 'employee'){
- renderEmployeePage(profile || {name:'', empId:null, isExternal:false});
- const o = document.getElementById('permOverlay');
- if(o) o.style.display = 'none';
- return;
- }
- if(fbRole === 'supervisor'){
- injectAdminPanel();
- setTimeout(() => {
- injectSupervisorTools(); fillSupSelects(); renderSupAttendance(); renderPendingRequests();
- switchTab('external'); enforceSupervisorView();
- setInterval(enforceSupervisorView, 700);
- const o = document.getElementById('permOverlay');
- if(o) o.style.display = 'none';
- }, 900);
- return;
- }
- injectAdminPanel();
- renderPendingRequests();
- const accCard = document.getElementById('adminAccountsCard');
- if(accCard) accCard.style.display = fbRole === 'admin' ? 'block' : 'none';
- if(fbRole === 'admin') populateAccountEmpSelect();
- if(_ov) _ov.style.display = 'none';
+firebase.auth().onAuthStateChanged(user=>{
+ fbUser=user;
+ document.getElementById('loginBox').style.display=user?'none':'flex';
+ if(!user)return;
  db.collection('appData').doc('main').onSnapshot(snap=>{
- if(snap.exists){
- const d = snap.data() || {};
- const cloudEmps = Array.isArray(d.employees)?d.employees:[];
- const cloudExt = Array.isArray(d.extEmployees)?d.extEmployees.map(x=>({...x,isExternal:true,salary:0})):[];
- const cloudTxs = dedupCloudTxs(d.txs);
- const cloudCash = Array.isArray(d.cashTxs)?d.cashTxs:[];
- if(!(cloudEmps.length||cloudExt.length||cloudTxs.length||cloudCash.length) && (emps.length||extEmps.length)){ pushToCloud(); return; }
- applyingRemote = true; emps = cloudEmps; extEmps = cloudExt; txs = cloudTxs; cashTxs = cloudCash; _saveLocal();
- applyingRemote = false;
- if(fbRole === 'admin') populateAccountEmpSelect();
- const autoAdded = ensureDailyAutoAttendance(todayStr(), true);
- render(); renderDashboard(); renderCashbox(); renderMonthlyReport();
- if(typeof fillAccountSelects === 'function') fillAccountSelects();
- if(typeof fillSupSelects === 'function') fillSupSelects();
- if(typeof renderSupAttendance === 'function') renderSupAttendance();
- if(current) refreshCurrentStatement();
- if(autoAdded > 0) showToast('تم التحضير التلقائي لـ ' + autoAdded + ' سجل اليوم');
- }else{ pushToCloud(); }
- }, ()=>{
- ensureDailyAutoAttendance(todayStr(), false);
- renderDailyAttendanceList(); renderDashboard();
- showToast('تعذر الاتصال بالمزامنة - تم التفعيل المحلي');
+  if(snap.exists){
+   const d=snap.data()||{};
+   const cloudEmps=Array.isArray(d.employees)?d.employees:[],cloudExt=Array.isArray(d.extEmployees)?d.extEmployees.map(x=>({...x,isExternal:true,salary:0})):[],cloudTxs=dedupCloudTxs(d.txs),cloudCash=Array.isArray(d.cashTxs)?d.cashTxs:[];
+   if(!(cloudEmps.length||cloudExt.length||cloudTxs.length||cloudCash.length)&&(emps.length||extEmps.length)){pushToCloud();return;}
+   applyingRemote=true;emps=cloudEmps;extEmps=cloudExt;txs=cloudTxs;cashTxs=cloudCash;_saveLocal();
+   applyingRemote=false;
+
+   const autoAdded=ensureDailyAutoAttendance(todayStr(),true);
+   render();renderDashboard();renderCashbox();renderMonthlyReport();
+   if(current)refreshCurrentStatement();
+   if(autoAdded>0)showToast(`تم التحضير التلقائي لـ ${autoAdded} سجل اليوم`);
+  }else{pushToCloud();}
+ },()=>{
+  ensureDailyAutoAttendance(todayStr(),false);
+  renderDailyAttendanceList();
+  renderDashboard();
+  showToast('تعذر الاتصال بالمزامنة - تم التفعيل المحلي');
  });
 });
 
-document.addEventListener('visibilitychange', ()=>{
- if(document.visibilityState === 'visible' && fbUser && fbRole !== 'employee'){
- const added = ensureDailyAutoAttendance(todayStr(), true);
- if(added > 0){
- render(); renderDashboard();
- if(current) refreshCurrentStatement();
- showToast('تم التحضير التلقائي لـ ' + added + ' سجل');
- }
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'&&fbUser){
+  const added=ensureDailyAutoAttendance(todayStr(),true);
+  if(added>0){
+   render();renderDashboard();
+   if(current)refreshCurrentStatement();
+   showToast(`تم التحضير التلقائي لـ ${added} سجل`);
+  }
  }
 });
 </script>
@@ -2410,321 +2223,6 @@ window.shareCashStatementPdf=async function(){
  finally{if(stage){stage.innerHTML='';stage.style.width=prevW;stage.style.overflow=prevO;}}
 };
 })();
-</script>
-
-<script>
-/* ===== إضافة الحسابات والطلبات ومشرف الميدان ===== */
-
-/* ===== صفحة الموظف ===== */
-let _empReqUnsub = null;
-function renderEmployeePage(profile){
- const emp = (profile.isExternal ? extEmps: emps).find(e => e.id === profile.empId) || {};
- const name = profile.name || emp.name || '';
- let page = document.getElementById('employeePage');
- if(!page){
- page = document.createElement('div');
- page.id = 'employeePage';
- page.style.cssText = 'position:fixed;inset:0;background:#0B1220;color:#fff;z-index:9990;overflow:auto;padding:20px';
- document.body.appendChild(page);
- }
- page.style.display = 'block';
- page.innerHTML = `
- <div style="display:flex;justify-content:space-between;align-items:center">
- <h2 style="margin:0">👋 ${name}</h2>
- <button onclick="firebase.auth().signOut().then(()=>location.reload())"
- style="padding:8px 16px;border-radius:10px;border:0;background:#1F2937;color:#fff">خروج</button>
- </div>
- <div style="background:#111827;border-radius:14px;padding:16px;margin-top:16px">
- <div>المسمى: ${emp.job || '-'}</div>
- <div>الراتب: ${emp.salary || '-'}</div>
- <div>الرصيد: ${emp.balance ?? '-'}</div>
- </div>
- <div style="background:#111827;border-radius:14px;padding:16px;margin-top:16px">
- <h3 style="margin-top:0">إرسال طلب</h3>
- <select id="reqType" style="width:100%;padding:10px;border-radius:10px;margin-bottom:8px">
- <option value="سلفة">سلفة</option><option value="إجازة">إجازة</option>
- <option value="مصروف">مصروف</option><option value="أخرى">أخرى</option>
- </select>
- <input id="reqAmount" type="number" placeholder="المبلغ (إن وجد)"
- style="width:100%;padding:10px;border-radius:10px;margin-bottom:8px;box-sizing:border-box">
- <input id="reqNote" placeholder="ملاحظة"
- style="width:100%;padding:10px;border-radius:10px;margin-bottom:8px;box-sizing:border-box">
- <button id="reqSend" style="width:100%;padding:12px;border-radius:10px;border:0;background:#FACC15;font-weight:bold">إرسال الطلب</button>
- </div>
- <h3>طلباتي</h3>
- <div id="myRequests">جار التحميل...</div>`;
- document.getElementById('reqSend').onclick = async () => {
- const btn = document.getElementById('reqSend');
- btn.disabled = true; btn.textContent = 'جار الإرسال...';
- try{
- await db.collection('requests').add({
- empId: profile.empId, isExternal: !!profile.isExternal, name: name,
- uid: fbUser.uid, type: document.getElementById('reqType').value,
- amount: Number(document.getElementById('reqAmount').value) || 0,
- note: document.getElementById('reqNote').value.trim(),
- status: 'pending', createdAt: Date.now()
- });
- showToast('تم إرسال الطلب');
- document.getElementById('reqAmount').value = '';
- document.getElementById('reqNote').value = '';
- }catch(e){ showToast('فشل الإرسال: ' + (e.code || e.message)); }
- btn.disabled = false; btn.textContent = 'إرسال الطلب';
- };
- if(_empReqUnsub) _empReqUnsub();
- _empReqUnsub = db.collection('requests').where('uid', '==', fbUser.uid)
-.onSnapshot(snap => {
- const list = snap.docs.map(d => d.data()).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
- document.getElementById('myRequests').innerHTML = list.length ? list.map(r => `
- <div style="background:#111827;border-radius:12px;padding:12px;margin-bottom:8px">
- <b>${r.type}</b> ${r.amount ? '• ' + r.amount: ''} ${r.note ? '• ' + r.note: ''}
- <span style="float:left">${r.status === 'pending' ? '⏳ قيد الانتظار'
-: r.status === 'approved' ? '✅ مقبول': '❌ مرفوض'}</span>
- </div>`).join(''): 'ما عندك طلبات بعد';
- }, e => { document.getElementById('myRequests').textContent = 'تعذر تحميل الطلبات'; });
-}
-
-function injectAdminPanel(){
- if(document.getElementById('pane-accounts')) return;
- const nav = document.getElementById('sidebarNav');
- const main = document.querySelector('main') || document.body;
- if(nav){
- const btn = document.createElement('button');
- btn.className = 'nav-tab'; btn.id = 'nav-accounts';
- btn.textContent = '👥 الحسابات والطلبات';
- btn.onclick = ()=>{ switchTab('accounts'); fillAccountSelects(); renderPendingRequests(); };
- nav.appendChild(btn);
- }
- const sec = document.createElement('section');
- sec.id = 'pane-accounts'; sec.className = 'tab-pane';
- sec.innerHTML = `
- <div class="card">
- <div class="card-heading"><h2>👥 إنشاء حساب موظف</h2></div>
- <div class="field-group"><label class="field-label">الموظف</label><select id="accEmpSel" class="select"></select></div>
- <div class="field-group"><label class="field-label">كلمة المرور الموحدة</label><input id="accInitPass" class="input" type="text" dir="ltr" placeholder="مثال: 123456"></div>
- <button class="btn btn-gold" onclick="adminCreateAccount()">إنشاء الحساب باسمه الأول والأخير</button>
- <p style="font-size:.8rem;color:var(--text-muted);margin-top:8px">بيغيرها إجبارياً أول ما يسجل دخول.</p>
- </div>
- <div class="card">
- <div class="card-heading"><h2>🛡️ حساب مشرف الميدان / أدمن</h2></div>
- <div class="field-group"><label class="field-label">الاسم الأول والأخير</label><input id="accStaffName" class="input" placeholder="مثال: خالد الشمري"></div>
- <div class="field-group"><label class="field-label">الدور</label>
- <select id="accStaffRole" class="select"><option value="supervisor">مشرف ميدان</option><option value="admin">أدمن</option></select></div>
- <div class="field-group"><label class="field-label">كلمة المرور الموحدة</label><input id="accStaffPass" class="input" type="text" dir="ltr"></div>
- <button class="btn btn-gold" onclick="adminCreateStaff()">إنشاء الحساب</button>
- </div>
- <div class="card">
- <div class="card-heading"><h2>🏢 رواتب موظفين المواقع الخارجية</h2></div>
- <div class="field-group"><label class="field-label">الموظف</label><select id="siteSalarySel" class="select"></select></div>
- <div class="field-group"><label class="field-label">راتب الموقع الشهري</label><input id="siteSalaryVal" class="input" type="number" inputmode="decimal" placeholder="مثال: 4500"></div>
- <button class="btn btn-gold" onclick="saveSiteSalary()">حفظ الراتب</button>
- </div>
- <div class="card">
- <div class="card-heading"><h2>📥 طلبات بانتظار الموافقة</h2></div>
- <div id="pendingRequests" style="margin-bottom:12px"></div>
- <div id="pendingRequestsList"><p style="color:var(--text-muted)">جار التحميل...</p></div>
- </div>`;
- main.appendChild(sec);
- setTimeout(renderPendingRequests, 300);
-}
-
-function fillAccountSelects(){
- const sel = document.getElementById('accEmpSel');
- if(sel) sel.innerHTML =
- emps.map(e=>`<option value="emp:${e.id}">${escapeHtml(e.name)}</option>`).join('') +
- extEmps.map(e=>`<option value="ext:${e.id}">${escapeHtml(e.name)} (موقع خارجي)</option>`).join('');
- const ss = document.getElementById('siteSalarySel');
- if(ss) ss.innerHTML = extEmps.map(e=>`<option value="${e.id}">${escapeHtml(e.name)}${e.site?' - '+escapeHtml(e.site):''} ${e.siteSalary?'('+e.siteSalary+')':'(بدون راتب)'}</option>`).join('');
-}
-
-async function adminCreateAccount(){
- const [kind,id] = document.getElementById('accEmpSel').value.split(':');
- const pass = document.getElementById('accInitPass').value.trim();
- if(pass.length < 6){ showToast('كلمة المرور 6 خانات على الأقل'); return; }
- const emp = (kind==='ext'?extEmps:emps).find(e=>Number(e.id)===Number(id));
- if(emp) await createEmployeeAccount(emp, kind==='ext', pass, 'employee');
-}
-
-async function adminCreateStaff(){
- const name = document.getElementById('accStaffName').value.trim();
- const role = document.getElementById('accStaffRole').value;
- const pass = document.getElementById('accStaffPass').value.trim();
- if(name.split(/\s+/).length < 2){ showToast('اكتب الاسم الأول والأخير'); return; }
- if(pass.length < 6){ showToast('كلمة المرور 6 خانات على الأقل'); return; }
- await createEmployeeAccount({id: role + Date.now(), name}, false, pass, role);
-}
-
-function saveSiteSalary(){
- const id = Number(document.getElementById('siteSalarySel').value);
- const val = Number(document.getElementById('siteSalaryVal').value);
- const emp = extEmps.find(e=>Number(e.id)===id);
- if(!emp || !val){ showToast('اختر الموظف وحط الراتب'); return; }
- emp.siteSalary = val;
- saveToStorage(); fillAccountSelects();
- showToast('تم حفظ راتب ' + emp.name + ': ' + val);
-}
-
-/* ===== طلبات الإدارة ===== */
-let _adminReqUnsub = null;
-function renderPendingRequests(){
- const box = document.getElementById('pendingRequests');
- if(!box) return;
- if(_adminReqUnsub) _adminReqUnsub();
- _adminReqUnsub = db.collection('requests').where('status', '==', 'pending')
-.onSnapshot(snap => {
- const list = snap.docs.map(d => ({id:d.id,...d.data()}))
-.sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
- box.innerHTML = list.length ? list.map(r => `
- <div style="background:#111827;border-radius:12px;padding:12px;margin-bottom:8px">
- <b>${escapeHtml(r.name||'')}</b> • ${escapeHtml(r.type||'')} ${r.amount ? '• ' + r.amount: ''} ${r.note ? '• ' + escapeHtml(r.note): ''}
- <div style="margin-top:8px;display:flex;gap:8px">
- <button onclick="decideRequest('${r.id}','approved')"
- style="flex:1;padding:8px;border-radius:8px;border:0;background:#16A34A;color:#fff">قبول</button>
- <button onclick="decideRequest('${r.id}','rejected')"
- style="flex:1;padding:8px;border-radius:8px;border:0;background:#DC2626;color:#fff">رفض</button>
- </div>
- </div>`).join(''): 'ما فيه طلبات معلقة';
- }, e => {
- box.innerHTML = 'خطأ بتحميل الطلبات: ' + (e.code || e.message);
- });
-}
-async function decideRequest(id, status){
- try{
- await db.collection('requests').doc(id).update({status: status, decidedAt: Date.now()});
- showToast(status === 'approved' ? 'تم القبول': 'تم الرفض');
- }catch(e){
- showToast('فشل تحديث الطلب: ' + (e.code || e.message));
- }
-}
-
-function injectSupervisorTools(){
- const pane = document.getElementById('pane-external');
- if(!pane || document.getElementById('supTools')) return;
- const div = document.createElement('div');
- div.id = 'supTools';
- div.innerHTML = `
- <div class="card">
- <div class="card-heading"><h2>🕒 تحضير موظفين المواقع الخارجية</h2>
- <input id="supAttDate" type="date" class="input" style="width:auto" onchange="renderSupAttendance()"></div>
- <div id="supAttList"></div>
- </div>
- <div class="card">
- <div class="card-heading"><h2>🧾 كشف موظف موقع خارجي</h2></div>
- <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
- <select id="supStmtEmp" class="select" style="flex:1"></select>
- <input id="supStmtMonth" type="month" class="input" style="width:auto">
- <button class="btn btn-gold" onclick="renderSupStatement()">عرض الكشف</button>
- </div>
- <div id="supStmtBox"></div>
- </div>`;
- pane.appendChild(div);
- document.getElementById('supAttDate').value = todayStr();
- document.getElementById('supStmtMonth').value = currentMonthStr();
- fillSupSelects(); renderSupAttendance();
-}
-
-function fillSupSelects(){
- const sel = document.getElementById('supStmtEmp');
- if(sel) sel.innerHTML = extEmps.map(e=>`<option value="${e.id}">${escapeHtml(e.name)}${e.site?' - '+escapeHtml(e.site):''}</option>`).join('');
-}
-
-function renderSupAttendance(){
- const box = document.getElementById('supAttList');
- if(!box) return;
- const date = document.getElementById('supAttDate').value || todayStr();
- box.innerHTML = extEmps.map(e=>{
- const t = txs.find(x=>Number(x.empId)===Number(e.id) && x.date===date && ATT_KINDS.includes(resolveTxKind(x)));
- const cur = t ? resolveTxKind(t): '';
- return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--border)">
- <span><b>${escapeHtml(e.name)}</b>${e.site?' <small style="color:var(--text-muted)">'+escapeHtml(e.site)+'</small>':''}</span>
- <span style="white-space:nowrap">${ATT_KINDS.map(k=>`<button class="btn btn-sm ${cur===k?'btn-gold':'btn-outline'}" onclick="markSupAttendance(${e.id},'${k}')">${k}</button>`).join(' ')}</span>
- </div>`;
- }).join('') || '<p style="color:var(--text-muted)">ما فيه موظفين مواقع خارجية</p>';
-}
-
-function markSupAttendance(empId, kind){
- const date = document.getElementById('supAttDate').value || todayStr();
- txs = txs.filter(t=>!(Number(t.empId)===Number(empId) && t.date===date && ATT_KINDS.includes(resolveTxKind(t))));
- txs.push({id:Date.now(), empId, kind, type:'info', amount:0, date, note:'تحضير مشرف الميدان'});
- saveToStorage(); renderSupAttendance();
- showToast('تم تحضيره: ' + kind);
-}
-
-function renderSupStatement(){
- const emp = extEmps.find(e=>Number(e.id)===Number(document.getElementById('supStmtEmp').value));
- const month = document.getElementById('supStmtMonth').value || currentMonthStr();
- const box = document.getElementById('supStmtBox');
- if(!emp){ box.innerHTML = '<p>اختر موظف</p>'; return; }
- const salary = Number(emp.siteSalary) || 0;
- const daily = salary / 30;
- const list = txs.filter(t=>Number(t.empId)===Number(emp.id) && String(t.date||'').startsWith(month))
-.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
- const present = list.filter(t=>resolveTxKind(t)==='حاضر').length;
- const excused = list.filter(t=>resolveTxKind(t)==='مستأذن').length;
- const absent = list.filter(t=>resolveTxKind(t)==='غايب').length;
- const advances = list.filter(t=>resolveTxKind(t)==='سلفة').reduce((s,t)=>s+(Number(t.amount)||0),0);
- const fines = list.filter(t=>['مخالفة','سحب التغطية','خرج لظروف خاصة'].includes(resolveTxKind(t))).reduce((s,t)=>s+(Number(t.amount)||0),0);
- const earned = present * daily;
- const net = earned - advances - fines;
- box.innerHTML = `
- ${salary ? '': '<p style="color:#F87171">⚠️ راتب موقع هالموظف غير مسجل، الأدمن يحطه من قسم الحسابات والطلبات</p>'}
- <table style="width:100%;border-collapse:collapse">
- <tr><td>الراتب الأساسي (الموقع)</td><td>${fmtSAR(salary)}</td></tr>
- <tr><td>اليومية</td><td>${fmtSAR(daily)}</td></tr>
- <tr><td>حاضر ${present} يوم، مستحق</td><td>${fmtSAR(earned)}</td></tr>
- <tr><td>مستأذن ${excused} يوم، غايب ${absent} يوم</td><td>خصم ${fmtSAR((excused+absent)*daily)}</td></tr>
- <tr><td>سلف</td><td>-${fmtSAR(advances)}</td></tr>
- <tr><td>مخالفات وخصومات</td><td>-${fmtSAR(fines)}</td></tr>
- <tr style="font-weight:bold;color:#DFC8A8"><td>يصرف للموظف</td><td>${fmtSAR(net)}</td></tr>
- </table>
- <h4 style="margin:14px 0 8px;color:#DFC8A8">الحركات بالتواريخ</h4>
- ${list.map(t=>`<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)">
- <span>${escapeHtml(t.date||'')} - ${escapeHtml(resolveTxKind(t))}${t.note?' <small style="color:var(--text-muted)">'+escapeHtml(t.note)+'</small>':''}</span>
- <span>${Number(t.amount)?fmtSAR(t.amount):''}</span></div>`).join('') || '<p style="color:var(--text-muted)">ما فيه حركات هالشهر</p>'}`;
-}
-
-function enforceSupervisorView(){
- document.querySelectorAll('.nav-tab').forEach(b=>{
- if(!['nav-external','nav-accounts'].includes(b.id)) b.style.display = 'none';
- else b.style.display = '';
- });
- const extPane = document.getElementById('pane-external');
- if(extPane && !extPane.classList.contains('active')) switchTab('external');
-}
-</script>
-
-<script>
-const SPECIAL_ACCOUNTS = [
- {username:'مشرف الميدان', role:'supervisor', empId:null, isExternal:true, name:'مشرف الميدان'},
- {username:'متابع', role:'admin', empId:null, isExternal:false, name:'متابع'}
-];
-let _provBusy = false;
-async function provisionAccounts(onlyNew){
- if(_provBusy || !fbUser || fbUser.email !== 'almaghroorzuhair@gmail.com') return;
- const done = new Set(JSON.parse(localStorage.getItem('provisioned') || '[]'));
- const list = [];
- emps.forEach(e => list.push([e, false, 'employee']));
- extEmps.forEach(e => list.push([e, true, 'employee']));
- SPECIAL_ACCOUNTS.forEach(s => list.push([{id:null, name:s.username}, s.isExternal, s.role]));
- const todo = list.filter(([e]) => !onlyNew || !done.has(firstLast(e.name)));
- if(!todo.length) return;
- _provBusy = true;
- let ok = 0;
- for(const [e, ext, role] of todo){
- if(await createEmployeeAccount(e, ext, '123123', role)){ ok++; done.add(firstLast(e.name)); }
- }
- localStorage.setItem('provisioned', JSON.stringify([...done]));
- _provBusy = false;
- if(ok) showToast('تم تجهيز ' + ok + ' حساب برقم 123123');
-}
-let _provOnce = false;
-setInterval(() => {
- if(!_provOnce && typeof fbUser !== 'undefined' && fbUser){
- _provOnce = true;
- setTimeout(() => provisionAccounts(true), 3000);
- }
-}, 1000);
-const _save = saveToStorage;
-saveToStorage = function(){ _save(); setTimeout(() => provisionAccounts(true), 800); };
 </script>
 </body>
 </html>
