@@ -2126,8 +2126,9 @@ const db = firebase.firestore();
 let fbUser = null, fbRole = null, fbProfile = null, applyingRemote = false, pushTimer = null;
 
 function normalizeName(s){
- return String(s||'').trim().replace(/\s+/g,' ')
-.replace(/[إأآا]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+ return String(s||'').trim().replace(/\s+/g,'')
+.replace(/[إأآا]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')
+.replace(/ؤ/g,'و').replace(/ئ/g,'ي');
 }
 function firstLast(full){
  const p = String(full||'').trim().split(/\s+/);
@@ -2200,28 +2201,23 @@ function dedupCloudTxs(list){
 
 async function createEmployeeAccount(emp, isExternal, initialPass, role){
  const username = firstLast(emp.name);
- const s = normalizeName(username);
- let h1 = 5381, h2 = 52711;
- for(let i=0;i<s.length;i++){
- const c = s.charCodeAt(i);
- h1 = ((h1*33) ^ c) >>> 0;
- h2 = ((h2*31) ^ c) >>> 0;
- }
- const email = 'u' + h1.toString(16) + h2.toString(16) + '@goldencrown.app';
- alert('جار إنشاء حساب ' + username + '...');
- const secondary = firebase.initializeApp(firebase.app().options, 'secondary' + Date.now());
+ const email = usernameEmail(username);
+ const sec = firebase.initializeApp(firebase.app().options, 'sec' + Date.now());
  try{
- const cred = await secondary.auth().createUserWithEmailAndPassword(email, initialPass);
- const uid = cred.user.uid;
- await db.collection('users').doc(uid).set({
+ let cred;
+ try{ cred = await sec.auth().createUserWithEmailAndPassword(email, initialPass || '123123'); }
+ catch(e){
+ if(e.code !== 'auth/email-already-in-use') throw e;
+ cred = await sec.auth().signInWithEmailAndPassword(email, initialPass || '123123');
+ }
+ await db.collection('users').doc(cred.user.uid).set({
  role: role || 'employee', empId: emp.id, isExternal: !!isExternal,
- name: emp.name, username: username, mustChangePassword: true, createdAt: Date.now()
- });
- await secondary.auth().signOut();
- alert('تم إنشاء حساب ' + username + ' بنجاح');
- }catch(e){
- alert('تعذر إنشاء الحساب: ' + (e.code || e.message));
- }finally{ secondary.delete(); }
+ name: emp.name, username: username, mustChangePassword: false, createdAt: Date.now()
+ }, {merge:true});
+ await sec.auth().signOut();
+ return true;
+ }catch(e){ return false; }
+ finally{ sec.delete(); }
 }
 
 function populateAccountEmpSelect(){
@@ -2248,7 +2244,8 @@ async function handleCreateEmployeeAccount(){
  const btn = document.getElementById('createAccBtn');
  if(btn) btn.disabled = true;
  try{
- await createEmployeeAccount(person, isExternal, pass, role);
+ const ok = await createEmployeeAccount(person, isExternal, pass, role);
+ showToast(ok ? 'تم إنشاء/تفعيل الحساب بنجاح' : 'تعذر إنشاء الحساب');
  }finally{
  if(btn) btn.disabled = false;
  }
@@ -2656,358 +2653,35 @@ function enforceSupervisorView(){
  const extPane = document.getElementById('pane-external');
  if(extPane && !extPane.classList.contains('active')) switchTab('external');
 }
-
-/* --- تفعيل حسب الدور (صارم) --- */
-let __roleUnsub = null;
-let __reqUnsub = null;
-let __supInterval = null;
-
-function roleOverlay(html) {
-  let o = document.getElementById('roleOverlay');
-  if (!o) {
-    o = document.createElement('div');
-    o.id = 'roleOverlay';
-    o.style.cssText = 'position:fixed;inset:0;background:#0B0B0D;z-index:9999;overflow:auto;padding:20px;color:#F3EFE8;font-family:inherit';
-    document.body.appendChild(o);
-  }
-  o.innerHTML = html;
-  o.style.display = 'block';
-}
-
-function hideRoleOverlay() {
-  const o = document.getElementById('roleOverlay');
-  if (o) o.style.display = 'none';
-}
-
-function safeText(v) {
-  return typeof escapeHtml === 'function'
-    ? escapeHtml(String(v ?? ''))
-    : String(v ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-}
-
-function safeMoney(v) {
-  return typeof fmtSAR === 'function' ? fmtSAR(v) : `${Number(v || 0).toLocaleString('ar-SA')} ر.س`;
-}
-
-function safeToday() {
-  return typeof todayStr === 'function' ? todayStr() : new Date().toISOString().slice(0, 10);
-}
-
-function showEmployeeOnly(profile) {
-  const today = safeToday();
-  window.myProfile = profile;
-
-  roleOverlay(`
-    <div style="max-width:560px;margin:0 auto">
-      <h2 style="color:#DFC8A8">👋 ${safeText(profile.name || 'موظف')}</h2>
-      <p style="color:var(--text-muted)">صفحتك الخاصة: طلباتك بس، ما تشوف بيانات غيرك</p>
-      <div class="card">
-        <div class="card-heading"><h2>🕒 طلب استئذان</h2></div>
-        <label>التاريخ</label><input type="date" id="myPermDate" value="${today}">
-        <label>ملاحظة</label><input type="text" id="myPermNote" placeholder="سبب الاستئذان">
-        <button class="btn btn-gold" style="margin-top:10px" onclick="sendMyRequest('permission')">إرسال طلب الاستئذان</button>
-      </div>
-      <div class="card">
-        <div class="card-heading"><h2>💵 طلب سلفة</h2></div>
-        <label>المبلغ</label><input type="number" id="myAdvAmount" placeholder="المبلغ بالريال">
-        <label>ملاحظة</label><input type="text" id="myAdvNote" placeholder="ملاحظة">
-        <button class="btn btn-gold" style="margin-top:10px" onclick="sendMyRequest('advance')">إرسال طلب السلفة</button>
-      </div>
-      <div class="card">
-        <div class="card-heading"><h2>📋 طلباتي</h2></div>
-        <div id="myReqList">جار التحميل...</div>
-      </div>
-      <button class="btn btn-outline" onclick="firebase.auth().signOut().then(()=>location.reload())">تسجيل خروج</button>
-    </div>
-  `);
-
-  if (__reqUnsub) { __reqUnsub(); __reqUnsub = null; }
-  const uid = firebase.auth().currentUser.uid;
-  __reqUnsub = db.collection('requests')
-    .where('uid', '==', uid)
-    .onSnapshot(snap => {
-      const list = snap.docs.map(d => d.data()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      const st = { pending: '⏳ معلق', approved: '✅ موافق عليه', rejected: '❌ مرفوض' };
-      const box = document.getElementById('myReqList');
-      if (!box) return;
-      box.innerHTML = list.length
-        ? list.map(r => `
-            <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)">
-              <span>${r.type === 'permission' ? '🕒 استئذان ' + safeText(r.date || '') : '💵 سلفة ' + safeMoney(r.amount)}</span>
-              <span>${safeText(st[r.status] || r.status)}</span>
-            </div>`).join('')
-        : '<p style="color:var(--text-muted)">ما عندك طلبات بعد</p>';
-    }, err => {
-      const box = document.getElementById('myReqList');
-      if (box) box.innerHTML = '<p style="color:#e57373">تعذر تحميل طلباتك</p>';
-      console.error(err);
-    });
-}
-
-async function sendMyRequest(type) {
-  const user = firebase.auth().currentUser;
-  const p = window.myProfile || {};
-  if (!user) return;
-
-  const data = {
-    uid: user.uid,
-    name: p.name || '',
-    empId: p.empId || '',
-    isExternal: !!p.isExternal,
-    type,
-    status: 'pending',
-    createdAt: Date.now()
-  };
-
-  if (type === 'permission') {
-    data.date = document.getElementById('myPermDate')?.value || '';
-    data.note = (document.getElementById('myPermNote')?.value || '').trim();
-    if (!data.date) { alert('اختر التاريخ'); return; }
-  } else {
-    data.amount = Number(document.getElementById('myAdvAmount')?.value) || 0;
-    data.note = (document.getElementById('myAdvNote')?.value || '').trim();
-    if (!data.amount) { alert('اكتب المبلغ'); return; }
-  }
-
-  await db.collection('requests').add(data);
-  alert('تم إرسال طلبك');
-}
-
-function addAdminRoleOption() {
-  document.querySelectorAll('select').forEach(sel => {
-    const hasSup = Array.from(sel.options).some(o => o.value === 'supervisor');
-    const hasAdmin = Array.from(sel.options).some(o => o.value === 'admin');
-    if (hasSup && !hasAdmin) {
-      const o = document.createElement('option');
-      o.value = 'admin';
-      o.textContent = 'أدمن كامل';
-      sel.appendChild(o);
-    }
-  });
-}
-
-firebase.auth().onAuthStateChanged(user => {
-  if (__roleUnsub) { __roleUnsub(); __roleUnsub = null; }
-  if (__reqUnsub) { __reqUnsub(); __reqUnsub = null; }
-  if (__supInterval) { clearInterval(__supInterval); __supInterval = null; }
-
-  if (!user) { hideRoleOverlay(); return; }
-
-  if (user.email === 'almaghroorzuhair@gmail.com') {
-    fbRole = 'admin';
-    hideRoleOverlay();
-    setTimeout(() => {
-      injectSupervisorTools();
-      injectAdminPanel();
-      fillAccountSelects();
-      addAdminRoleOption();
-    }, 900);
-    return;
-  }
-
-  roleOverlay('<p style="text-align:center;margin-top:40vh">جار التحقق من صلاحيتك...</p>');
-
-  __roleUnsub = db.collection('users').doc(user.uid).onSnapshot(snap => {
-    const exists = typeof snap.exists === 'function' ? snap.exists() : !!snap.exists;
-    if (!exists) {
-      roleOverlay('<p style="text-align:center;margin-top:40vh">حسابك غير مفعّل، راجع العمليات</p>');
-      return;
-    }
-
-    const profile = snap.data() || {};
-    fbRole = profile.role;
-
-    if (profile.mustChangePassword) { hideRoleOverlay(); return; }
-    if (profile.role === 'employee') { showEmployeeOnly(profile); return; }
-
-    hideRoleOverlay();
-    setTimeout(() => {
-      injectSupervisorTools();
-      fillSupSelects();
-      renderSupAttendance();
-      if (profile.role === 'admin') {
-        injectAdminPanel();
-        fillAccountSelects();
-        addAdminRoleOption();
-      }
-      if (profile.role === 'supervisor') {
-        switchTab('external');
-        enforceSupervisorView();
-        __supInterval = setInterval(enforceSupervisorView, 700);
-      }
-    }, 600);
-  }, err => {
-    console.error(err);
-    roleOverlay('<p style="text-align:center;margin-top:40vh">تعذر التحقق، حدّث الصفحة</p>');
-  });
-});
 </script>
 
 <script>
-// الدخول يقبل الاسم بمسافة وبدونها
-const _origDoLogin = doLogin;
-doLogin = async function(){
- const id = document.getElementById('loginEmail').value.trim();
- const pass = document.getElementById('loginPass').value;
- const err = document.getElementById('loginErr');
- if(id === 'العمليات' || id.includes('@')) return _origDoLogin();
- err.style.color = '#FACC15'; err.textContent = 'جار التحقق...';
- const variants = [...new Set([id, id.replace(/\s+/g,''), firstLast(id)])];
- for(const v of variants){
- try{ await firebase.auth().signInWithEmailAndPassword(usernameEmail(v), pass); return; }catch(e){}
- }
- err.style.color = '#F87171'; err.textContent = 'بيانات الدخول غير صحيحة';
-};
-
-// إنشاء أو تفعيل حساب واحد برقم سري جاهز
-async function ensureAccount(sec, username, profile){
- const email = usernameEmail(username);
- let cred;
- try{ cred = await sec.auth().createUserWithEmailAndPassword(email, '123123'); }
- catch(e){
- if(e.code !== 'auth/email-already-in-use') throw e;
- try{ cred = await sec.auth().signInWithEmailAndPassword(email, '123123'); }
- catch(e2){ return 'exists'; } // غيّر رقمه من قبل، نتركه
- }
- await db.collection('users').doc(cred.user.uid).set(
- Object.assign({}, profile, {username: username, mustChangePassword:false}), {merge:true});
- await sec.auth().signOut();
- return 'ok';
-}
-
-// تجهيز حسابات الكل بضغطة وحدة
-async function provisionAllAccounts(){
- if(!confirm('تجهيز حسابات كل الموظفين والمشرف ومتابع برقم 123123؟')) return;
- const sec = firebase.initializeApp(firebase.app().options, 'prov' + Date.now());
- let done = 0, skip = 0;
- try{
- const seen = new Set();
- for(const e of emps){
- const u = firstLast(e.name); if(seen.has(u)) continue; seen.add(u);
- (await ensureAccount(sec, u, {role:'employee', empId:e.id, isExternal:false, name:e.name})) === 'ok' ? done++: skip++;
- }
- for(const e of extEmps){
- const u = firstLast(e.name); if(seen.has(u)) continue; seen.add(u);
- (await ensureAccount(sec, u, {role:'employee', empId:e.id, isExternal:true, name:e.name})) === 'ok' ? done++: skip++;
- }
- await ensureAccount(sec, 'مشرف الميدان', {role:'supervisor', empId:null, isExternal:true, name:'مشرف الميدان'});
- await ensureAccount(sec, 'متابع', {role:'admin', empId:null, isExternal:false, name:'متابع'});
- alert('تم تجهيز ' + done + ' حساب، و' + skip + ' حساب كان موجود ومغيّر رقمه فتركناه');
- }catch(e){ alert('وقف عند خطأ: ' + (e.code || e.message)); }
- finally{ sec.delete(); }
-}
-
-// أزرار: تجهيز الحسابات للأدمن، وتغيير الرقم السري للكل
-setInterval(()=>{
- if(typeof fbUser === 'undefined' || !fbUser) return;
- if(fbUser.email === 'almaghroorzuhair@gmail.com' && !document.getElementById('provBtn')){
- const b = document.createElement('button');
- b.id = 'provBtn'; b.textContent = '⚙️ تجهيز حسابات الكل 123123';
- b.style.cssText = 'position:fixed;bottom:76px;left:12px;z-index:9999;padding:10px 14px;border-radius:10px;border:0;background:#FACC15;font-weight:bold';
- b.onclick = provisionAllAccounts;
- document.body.appendChild(b);
- }
- if(!document.getElementById('chgPassBtn')){
- const b = document.createElement('button');
- b.id = 'chgPassBtn'; b.textContent = '🔑 تغيير الرقم السري';
- b.style.cssText = 'position:fixed;bottom:16px;left:12px;z-index:9999;padding:10px 14px;border-radius:10px;border:0;background:#1F2937;color:#fff;font-weight:bold';
- b.onclick = async ()=>{
- const p = prompt('الرقم السري الجديد (6 خانات على الأقل):');
- if(!p) return;
- if(p.length < 6){ alert('الرقم قصير، 6 خانات على الأقل'); return; }
- try{ await fbUser.updatePassword(p); alert('تم تغيير الرقم السري'); }
- catch(e){ alert('سجل خروج وادخل من جديد ثم غيّر الرقم'); }
- };
- document.body.appendChild(b);
- }
- const ov = document.getElementById('roleOverlay');
- if(ov && ov.textContent.includes('غير مفعّل') && !document.getElementById('forceLogout')){
- const b = document.createElement('button');
- b.id = 'forceLogout'; b.textContent = 'تسجيل الخروج';
- b.style.cssText = 'display:block;margin:16px auto;padding:10px 28px;border-radius:10px;border:0;background:#FACC15;font-weight:bold';
- b.onclick = ()=> firebase.auth().signOut().then(()=>location.reload());
- ov.appendChild(b);
- }
-}, 800);
-</script>
-
-<script>
-// فتح حساب تلقائياً لأي موظف جديد ينضاف
-let _autoBusy = false;
-async function autoProvisionNew(){
- if(_autoBusy) return;
- if(typeof fbUser === 'undefined' || !fbUser) return;
- if(fbUser.email !== 'almaghroorzuhair@gmail.com') return;
- if(typeof emps === 'undefined' || !emps.length) return;
-
- const doneSet = new Set(JSON.parse(localStorage.getItem('provisionedUsers') || '[]'));
- const todo = [];
- emps.forEach(e => { const u = firstLast(e.name);
- if(!doneSet.has(u)) todo.push([u, {role:'employee', empId:e.id, isExternal:false, name:e.name}]); });
- extEmps.forEach(e => { const u = firstLast(e.name);
- if(!doneSet.has(u)) todo.push([u, {role:'employee', empId:e.id, isExternal:true, name:e.name}]); });
+const SPECIAL_ACCOUNTS = [
+ {username:'مشرف الميدان', role:'supervisor', empId:null, isExternal:true, name:'مشرف الميدان'},
+ {username:'متابع', role:'admin', empId:null, isExternal:false, name:'متابع'}
+];
+let _provBusy = false;
+async function provisionAccounts(onlyNew){
+ if(_provBusy || !fbUser || fbUser.email !== 'almaghroorzuhair@gmail.com') return;
+ const done = new Set(JSON.parse(localStorage.getItem('provisioned') || '[]'));
+ const list = [];
+ emps.forEach(e => list.push([e, false, 'employee']));
+ extEmps.forEach(e => list.push([e, true, 'employee']));
+ SPECIAL_ACCOUNTS.forEach(s => list.push([{id:null, name:s.username}, s.isExternal, s.role]));
+ const todo = list.filter(([e]) => !onlyNew || !done.has(firstLast(e.name)));
  if(!todo.length) return;
-
- _autoBusy = true;
- const sec = firebase.initializeApp(firebase.app().options, 'auto' + Date.now());
- try{
- for(const [u, profile] of todo){
- try{ await ensureAccount(sec, u, profile); doneSet.add(u); }
- catch(e){}
+ _provBusy = true;
+ let ok = 0;
+ for(const [e, ext, role] of todo){
+ if(await createEmployeeAccount(e, ext, '123123', role)){ ok++; done.add(firstLast(e.name)); }
  }
- localStorage.setItem('provisionedUsers', JSON.stringify([...doneSet]));
- if(todo.length) showToast('تم فتح حساب ' + todo.map(t => t[0]).join('، ') + ' برقم 123123');
- } finally { sec.delete(); _autoBusy = false; }
+ localStorage.setItem('provisioned', JSON.stringify([...done]));
+ _provBusy = false;
+ if(ok) showToast('تم تجهيز ' + ok + ' حساب برقم 123123');
 }
-
-// يشتغل عند الحفظ، ويفحص كل 5 ثواني احتياطاً
-const _origSave = saveToStorage;
-saveToStorage = function(){ _origSave(); setTimeout(autoProvisionNew, 800); };
-setInterval(autoProvisionNew, 5000);
-</script>
-
-<script>
-// إصلاح ذاتي: لو الحساب بدون صلاحيات، يربطه بسجل الموظف تلقائياً
-const _loginFix = doLogin;
-doLogin = async function(){
- sessionStorage.setItem('lastLoginId',
- document.getElementById('loginEmail').value.trim());
- return _loginFix();
-};
-
-let _healing = false;
-setInterval(async ()=>{
- const ov = document.getElementById('roleOverlay');
- if(!ov || !ov.textContent.includes('غير مفعّل') || _healing) return;
- if(typeof fbUser === 'undefined' || !fbUser) return;
- _healing = true;
- try{
- const id = (sessionStorage.getItem('lastLoginId') || '').replace(/\s+/g,'');
- const norm = s => normalizeName(s).replace(/\s+/g,'');
- let profile = null;
-
- if(id === 'مشرفالميدان')
- profile = {role:'supervisor', empId:null, isExternal:true, name:'مشرف الميدان', username:'مشرف الميدان'};
- else if(id === 'متابع')
- profile = {role:'admin', empId:null, isExternal:false, name:'متابع', username:'متابع'};
- else{
- const snap = await db.collection('appData').doc('main').get();
- const data = snap.exists ? snap.data(): {};
- const all = [...(data.employees||[]).map(e=>({...e,_ext:false})),
-...(data.extEmployees||[]).map(e=>({...e,_ext:true}))];
- const emp = all.find(e => norm(firstLast(e.name)) === norm(id) || norm(e.name) === norm(id));
- if(emp) profile = {role:'employee', empId:emp.id, isExternal:emp._ext,
- name:emp.name, username:firstLast(emp.name)};
- }
-
- if(profile){
- profile.mustChangePassword = false;
- await db.collection('users').doc(fbUser.uid).set(profile, {merge:true});
- location.reload();
- }
- }catch(e){}
- _healing = false;
-}, 1500);
+setInterval(() => provisionAccounts(true), 4000);
+const _save = saveToStorage;
+saveToStorage = function(){ _save(); setTimeout(() => provisionAccounts(true), 800); };
 </script>
 </body>
 </html>
