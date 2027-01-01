@@ -2075,80 +2075,161 @@ window.addEventListener('DOMContentLoaded',()=>{
 <div id="loginBox" style="display:none;position:fixed;inset:0;background:#0A111E;z-index:9999;align-items:center;justify-content:center;padding:20px">
  <div style="width:100%;max-width:340px;background:#12213B;border:1px solid #C5A880;border-radius:16px;padding:22px;text-align:center">
  <h2 style="color:#DFC8A8;margin-bottom:14px">تسجيل الدخول</h2>
- <input id="loginEmail" class="input" type="email" placeholder="الإيميل" dir="ltr" style="margin-bottom:10px">
+ <input id="loginEmail" class="input" type="text" placeholder="الاسم الأول والأخير أو إيميل الأدمن" style="margin-bottom:10px">
  <input id="loginPass" class="input" type="password" placeholder="كلمة المرور" dir="ltr" style="margin-bottom:12px">
  <button class="btn btn-gold" onclick="doLogin()">دخول</button>
  <p id="loginErr" style="color:#F87171;font-size:.85rem;margin-top:10px"></p>
  </div>
 </div>
 
+<div id="changePassBox" style="display:none;position:fixed;inset:0;background:#0A111E;z-index:10000;align-items:center;justify-content:center;padding:20px">
+ <div style="width:100%;max-width:340px;background:#12213B;border:1px solid #C5A880;border-radius:16px;padding:22px;text-align:center">
+ <h2 style="color:#DFC8A8;margin-bottom:8px">غيّر كلمة المرور</h2>
+ <p style="color:#94A3B8;font-size:.85rem;margin-bottom:14px">أول دخول لك، حط كلمة مرور خاصة فيك</p>
+ <input id="newPass" class="input" type="password" placeholder="كلمة المرور الجديدة" dir="ltr" style="margin-bottom:10px">
+ <input id="newPass2" class="input" type="password" placeholder="أعد كتابتها" dir="ltr" style="margin-bottom:12px">
+ <button class="btn btn-gold" onclick="doChangePass()">حفظ والدخول</button>
+ <p id="changePassErr" style="color:#F87171;font-size:.85rem;margin-top:10px"></p>
+ </div>
+</div>
+
 <script>
 firebase.initializeApp({
-  apiKey: "AIzaSyDT_2HOnlNVlwCW3HE6BUSUpxyDWvCbsFY",
-  authDomain: "golden-crown-68ce8.firebaseapp.com",
-  projectId: "golden-crown-68ce8",
-  storageBucket: "golden-crown-68ce8.firebasestorage.app",
-  messagingSenderId: "366554742138",
-  appId: "1:366554742138:web:a301e675ed1aac72322ac3"
+ apiKey: "AIzaSyDT_2HOnlNVlwCW3HE6BUSUpxyDWvCbsFY",
+ authDomain: "golden-crown-.firebaseapp.com",
+ projectId: "golden-crown-",
+ storageBucket: "golden-crown-.firebasestorage.app",
+ messagingSenderId: "366554742138",
+ appId: "1:366554742138:web:a301e675ed1aac72322ac3"
 });
 const db = firebase.firestore();
-let fbUser = null, applyingRemote = false, pushTimer = null;
+let fbUser = null, fbRole = null, fbProfile = null, applyingRemote = false, pushTimer = null;
 
-function doLogin(){
- firebase.auth().signInWithEmailAndPassword(document.getElementById('loginEmail').value.trim(),document.getElementById('loginPass').value)
- .catch(()=>document.getElementById('loginErr').textContent='بيانات الدخول غير صحيحة');
+function normalizeName(s){
+ return String(s||'').trim().replace(/\s+/g,' ')
+.replace(/[إأآا]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
 }
+function firstLast(full){
+ const p = String(full||'').trim().split(/\s+/);
+ return p.length > 1 ? p[0] + ' ' + p[p.length-1]: (p[0]||'');
+}
+
+async function doLogin(){
+ const id = document.getElementById('loginEmail').value.trim();
+ const pass = document.getElementById('loginPass').value;
+ const err = document.getElementById('loginErr');
+ err.textContent = '';
+ try{
+ let email = id;
+ if(!id.includes('@')){
+ const snap = await db.collection('usernames').doc(normalizeName(id)).get();
+ if(!snap.exists){ err.textContent = 'الاسم غير مسجل، تأكد من الاسم الأول والأخير'; return; }
+ email = snap.data().email;
+ }
+ await firebase.auth().signInWithEmailAndPassword(email, pass);
+ }catch(e){ err.textContent = 'بيانات الدخول غير صحيحة'; }
+}
+
+async function doChangePass(){
+ const p1 = document.getElementById('newPass').value;
+ const p2 = document.getElementById('newPass2').value;
+ const err = document.getElementById('changePassErr');
+ if(p1.length < 6){ err.textContent = 'كلمة المرور 6 خانات على الأقل'; return; }
+ if(p1 !== p2){ err.textContent = 'الكلمتين غير متطابقتين'; return; }
+ try{
+ await fbUser.updatePassword(p1);
+ await db.collection('users').doc(fbUser.uid).update({mustChangePassword:false});
+ document.getElementById('changePassBox').style.display = 'none';
+ location.reload();
+ }catch(e){ err.textContent = 'تعذر التغيير، سجل دخول من جديد وحاول'; }
+}
+
 function pushToCloud(){
- if(!fbUser||applyingRemote)return;
+ if(!fbUser || applyingRemote || fbRole === 'employee') return;
  clearTimeout(pushTimer);
- pushTimer=setTimeout(()=>{db.collection('appData').doc('main').set({employees:emps,extEmployees:extEmps,txs:txs,cashTxs:cashTxs,updatedAt:Date.now()}).catch(()=>showToast('تعذر الحفظ السحابي'));},600);
+ pushTimer = setTimeout(()=>{ db.collection('appData').doc('main').set({employees:emps,extEmployees:extEmps,txs:txs,cashTxs:cashTxs,updatedAt:Date.now()}).catch(()=>showToast('تعذر الحفظ السحابي')); },600);
 }
-const _saveLocal=saveToStorage;
-saveToStorage=function(){_saveLocal();pushToCloud();};
+const _saveLocal = saveToStorage;
+saveToStorage = function(){ _saveLocal(); pushToCloud(); };
 
 function dedupCloudTxs(list){
- const map=new Map();
+ const map = new Map();
  (Array.isArray(list)?list:[]).forEach(t=>{
-  const k=resolveTxKind(t);
-  const key=ATT_KINDS.includes(k)?`ATT|${Number(t.empId)}|${t.date}|${t.shiftScope||''}`:`ID|${t.id??Math.random()}`;
-  if(!map.has(key))map.set(key,t);
+ const k = resolveTxKind(t);
+ const key = ATT_KINDS.includes(k) ? `ATT|${Number(t.empId)}|${t.date}|${t.shiftScope||''}`: `ID|${t.id ?? Math.random()}`;
+ if(!map.has(key)) map.set(key,t);
  });
  return Array.from(map.values());
 }
 
-firebase.auth().onAuthStateChanged(user=>{
- fbUser=user;
- document.getElementById('loginBox').style.display=user?'none':'flex';
- if(!user)return;
- db.collection('appData').doc('main').onSnapshot(snap=>{
-  if(snap.exists){
-   const d=snap.data()||{};
-   const cloudEmps=Array.isArray(d.employees)?d.employees:[],cloudExt=Array.isArray(d.extEmployees)?d.extEmployees.map(x=>({...x,isExternal:true,salary:0})):[],cloudTxs=dedupCloudTxs(d.txs),cloudCash=Array.isArray(d.cashTxs)?d.cashTxs:[];
-   if(!(cloudEmps.length||cloudExt.length||cloudTxs.length||cloudCash.length)&&(emps.length||extEmps.length)){pushToCloud();return;}
-   applyingRemote=true;emps=cloudEmps;extEmps=cloudExt;txs=cloudTxs;cashTxs=cloudCash;_saveLocal();
-   applyingRemote=false;
+async function createEmployeeAccount(emp, isExternal, initialPass, role){
+ const username = firstLast(emp.name);
+ const email = (isExternal ? 'ext': 'emp') + emp.id + '@goldencrown.app';
+ const secondary = firebase.initializeApp(firebase.app().options, 'secondary' + Date.now());
+ try{
+ const cred = await secondary.auth().createUserWithEmailAndPassword(email, initialPass);
+ const uid = cred.user.uid;
+ await db.collection('users').doc(uid).set({
+ role: role || 'employee', empId: emp.id, isExternal: !!isExternal,
+ name: emp.name, username: username, mustChangePassword: true, createdAt: Date.now()
+ });
+ await db.collection('usernames').doc(normalizeName(username)).set({email: email, uid: uid});
+ await secondary.auth().signOut();
+ showToast('تم إنشاء حساب ' + username);
+ }catch(e){
+ showToast(e.code === 'auth/email-already-in-use' ? 'حساب ' + username + ' موجود من قبل': 'تعذر إنشاء الحساب');
+ }finally{ secondary.delete(); }
+}
 
-   const autoAdded=ensureDailyAutoAttendance(todayStr(),true);
-   render();renderDashboard();renderCashbox();renderMonthlyReport();
-   if(current)refreshCurrentStatement();
-   if(autoAdded>0)showToast(`تم التحضير التلقائي لـ ${autoAdded} سجل اليوم`);
-  }else{pushToCloud();}
- },()=>{
-  ensureDailyAutoAttendance(todayStr(),false);
-  renderDailyAttendanceList();
-  renderDashboard();
-  showToast('تعذر الاتصال بالمزامنة - تم التفعيل المحلي');
+firebase.auth().onAuthStateChanged(async user=>{
+ fbUser = user;
+ document.getElementById('loginBox').style.display = user ? 'none': 'flex';
+ if(!user) return;
+ let profile = null;
+ try{
+ const snap = await db.collection('users').doc(user.uid).get();
+ if(snap.exists) profile = snap.data();
+ }catch(e){}
+ fbProfile = profile;
+ fbRole = profile ? profile.role: 'admin';
+ if(profile && profile.mustChangePassword){
+ document.getElementById('changePassBox').style.display = 'flex';
+ return;
+ }
+ if(fbRole === 'employee'){
+ document.body.innerHTML = '<div style="padding:30px;text-align:center;color:#E2E8F0;font-family:Tajawal,sans-serif"><h2 style="color:#DFC8A8">أهلاً ' + (profile.username||'') + '</h2><p>صفحة طلباتك قيد التجهيز</p><button onclick="firebase.auth().signOut().then(()=>location.reload())" style="margin-top:16px;padding:10px 22px;border-radius:10px;border:1px solid #C5A880;background:#12213B;color:#DFC8A8">تسجيل خروج</button></div>';
+ return;
+ }
+ db.collection('appData').doc('main').onSnapshot(snap=>{
+ if(snap.exists){
+ const d = snap.data() || {};
+ const cloudEmps = Array.isArray(d.employees)?d.employees:[];
+ const cloudExt = Array.isArray(d.extEmployees)?d.extEmployees.map(x=>({...x,isExternal:true,salary:0})):[];
+ const cloudTxs = dedupCloudTxs(d.txs);
+ const cloudCash = Array.isArray(d.cashTxs)?d.cashTxs:[];
+ if(!(cloudEmps.length||cloudExt.length||cloudTxs.length||cloudCash.length) && (emps.length||extEmps.length)){ pushToCloud(); return; }
+ applyingRemote = true; emps = cloudEmps; extEmps = cloudExt; txs = cloudTxs; cashTxs = cloudCash; _saveLocal();
+ applyingRemote = false;
+ const autoAdded = ensureDailyAutoAttendance(todayStr(), true);
+ render(); renderDashboard(); renderCashbox(); renderMonthlyReport();
+ if(current) refreshCurrentStatement();
+ if(autoAdded > 0) showToast('تم التحضير التلقائي لـ ' + autoAdded + ' سجل اليوم');
+ }else{ pushToCloud(); }
+ }, ()=>{
+ ensureDailyAutoAttendance(todayStr(), false);
+ renderDailyAttendanceList(); renderDashboard();
+ showToast('تعذر الاتصال بالمزامنة - تم التفعيل المحلي');
  });
 });
 
-document.addEventListener('visibilitychange',()=>{
- if(document.visibilityState==='visible'&&fbUser){
-  const added=ensureDailyAutoAttendance(todayStr(),true);
-  if(added>0){
-   render();renderDashboard();
-   if(current)refreshCurrentStatement();
-   showToast(`تم التحضير التلقائي لـ ${added} سجل`);
-  }
+document.addEventListener('visibilitychange', ()=>{
+ if(document.visibilityState === 'visible' && fbUser && fbRole !== 'employee'){
+ const added = ensureDailyAutoAttendance(todayStr(), true);
+ if(added > 0){
+ render(); renderDashboard();
+ if(current) refreshCurrentStatement();
+ showToast('تم التحضير التلقائي لـ ' + added + ' سجل');
+ }
  }
 });
 </script>
