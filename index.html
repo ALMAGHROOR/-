@@ -2842,5 +2842,57 @@ firebase.auth().onAuthStateChanged(user => {
   });
 });
 </script>
+
+<script>
+// إصلاح الدخول: قبول الاسم بمسافة وبدونها
+const _origDoLogin = doLogin;
+doLogin = async function(){
+ const id = document.getElementById('loginEmail').value.trim();
+ const pass = document.getElementById('loginPass').value;
+ const err = document.getElementById('loginErr');
+ if(id === 'العمليات' || id.includes('@')) return _origDoLogin();
+ err.style.color = '#FACC15'; err.textContent = 'جار التحقق...';
+ const variants = [...new Set([id, id.replace(/\s+/g,''), firstLast(id)])];
+ for(const v of variants){
+ try{ await firebase.auth().signInWithEmailAndPassword(usernameEmail(v), pass); return; }
+ catch(e){}
+ }
+ err.style.color = '#F87171'; err.textContent = 'بيانات الدخول غير صحيحة';
+};
+
+// إصلاح إنشاء الحساب: لو الحساب موجود يفعّل صلاحياته
+createEmployeeAccount = async function(emp, isExternal, initialPass, role){
+ const username = firstLast(emp.name);
+ const email = usernameEmail(username);
+ const secondary = firebase.initializeApp(firebase.app().options, 'sec' + Date.now());
+ try{
+ let cred;
+ try{ cred = await secondary.auth().createUserWithEmailAndPassword(email, initialPass); }
+ catch(e){
+ if(e.code !== 'auth/email-already-in-use') throw e;
+ cred = await secondary.auth().signInWithEmailAndPassword(email, initialPass);
+ }
+ await db.collection('users').doc(cred.user.uid).set({
+ role: role || 'employee', empId: emp.id, isExternal: !!isExternal,
+ name: emp.name, username: username, mustChangePassword: true, createdAt: Date.now()
+ }, {merge:true});
+ await secondary.auth().signOut();
+ alert('تم تفعيل حساب ' + username + ' بنجاح، يدخل باسمه: ' + username);
+ }catch(e){ alert('تعذر إنشاء الحساب: ' + (e.code || e.message)); }
+ finally{ secondary.delete(); }
+};
+
+// زر خروج بشاشة غير مفعّل
+setInterval(()=>{
+ const ov = document.getElementById('roleOverlay');
+ if(ov && ov.textContent.includes('غير مفعّل') && !document.getElementById('forceLogout')){
+ const b = document.createElement('button');
+ b.id = 'forceLogout'; b.textContent = 'تسجيل الخروج';
+ b.style.cssText = 'display:block;margin:16px auto;padding:10px 28px;border-radius:10px;border:0;background:#FACC15;font-weight:bold';
+ b.onclick = ()=> firebase.auth().signOut().then(()=>location.reload());
+ ov.appendChild(b);
+ }
+}, 800);
+</script>
 </body>
 </html>
