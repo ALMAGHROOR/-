@@ -2844,7 +2844,7 @@ firebase.auth().onAuthStateChanged(user => {
 </script>
 
 <script>
-// إصلاح الدخول: قبول الاسم بمسافة وبدونها
+// الدخول يقبل الاسم بمسافة وبدونها
 const _origDoLogin = doLogin;
 doLogin = async function(){
  const id = document.getElementById('loginEmail').value.trim();
@@ -2854,36 +2854,72 @@ doLogin = async function(){
  err.style.color = '#FACC15'; err.textContent = 'جار التحقق...';
  const variants = [...new Set([id, id.replace(/\s+/g,''), firstLast(id)])];
  for(const v of variants){
- try{ await firebase.auth().signInWithEmailAndPassword(usernameEmail(v), pass); return; }
- catch(e){}
+ try{ await firebase.auth().signInWithEmailAndPassword(usernameEmail(v), pass); return; }catch(e){}
  }
  err.style.color = '#F87171'; err.textContent = 'بيانات الدخول غير صحيحة';
 };
 
-// إصلاح إنشاء الحساب: لو الحساب موجود يفعّل صلاحياته
-createEmployeeAccount = async function(emp, isExternal, initialPass, role){
- const username = firstLast(emp.name);
+// إنشاء أو تفعيل حساب واحد برقم سري جاهز
+async function ensureAccount(sec, username, profile){
  const email = usernameEmail(username);
- const secondary = firebase.initializeApp(firebase.app().options, 'sec' + Date.now());
- try{
  let cred;
- try{ cred = await secondary.auth().createUserWithEmailAndPassword(email, initialPass); }
+ try{ cred = await sec.auth().createUserWithEmailAndPassword(email, '123123'); }
  catch(e){
  if(e.code !== 'auth/email-already-in-use') throw e;
- cred = await secondary.auth().signInWithEmailAndPassword(email, initialPass);
+ try{ cred = await sec.auth().signInWithEmailAndPassword(email, '123123'); }
+ catch(e2){ return 'exists'; } // غيّر رقمه من قبل، نتركه
  }
- await db.collection('users').doc(cred.user.uid).set({
- role: role || 'employee', empId: emp.id, isExternal: !!isExternal,
- name: emp.name, username: username, mustChangePassword: true, createdAt: Date.now()
- }, {merge:true});
- await secondary.auth().signOut();
- alert('تم تفعيل حساب ' + username + ' بنجاح، يدخل باسمه: ' + username);
- }catch(e){ alert('تعذر إنشاء الحساب: ' + (e.code || e.message)); }
- finally{ secondary.delete(); }
-};
+ await db.collection('users').doc(cred.user.uid).set(
+ Object.assign({}, profile, {username: username, mustChangePassword:false}), {merge:true});
+ await sec.auth().signOut();
+ return 'ok';
+}
 
-// زر خروج بشاشة غير مفعّل
+// تجهيز حسابات الكل بضغطة وحدة
+async function provisionAllAccounts(){
+ if(!confirm('تجهيز حسابات كل الموظفين والمشرف ومتابع برقم 123123؟')) return;
+ const sec = firebase.initializeApp(firebase.app().options, 'prov' + Date.now());
+ let done = 0, skip = 0;
+ try{
+ const seen = new Set();
+ for(const e of emps){
+ const u = firstLast(e.name); if(seen.has(u)) continue; seen.add(u);
+ (await ensureAccount(sec, u, {role:'employee', empId:e.id, isExternal:false, name:e.name})) === 'ok' ? done++: skip++;
+ }
+ for(const e of extEmps){
+ const u = firstLast(e.name); if(seen.has(u)) continue; seen.add(u);
+ (await ensureAccount(sec, u, {role:'employee', empId:e.id, isExternal:true, name:e.name})) === 'ok' ? done++: skip++;
+ }
+ await ensureAccount(sec, 'مشرف الميدان', {role:'supervisor', empId:null, isExternal:true, name:'مشرف الميدان'});
+ await ensureAccount(sec, 'متابع', {role:'admin', empId:null, isExternal:false, name:'متابع'});
+ alert('تم تجهيز ' + done + ' حساب، و' + skip + ' حساب كان موجود ومغيّر رقمه فتركناه');
+ }catch(e){ alert('وقف عند خطأ: ' + (e.code || e.message)); }
+ finally{ sec.delete(); }
+}
+
+// أزرار: تجهيز الحسابات للأدمن، وتغيير الرقم السري للكل
 setInterval(()=>{
+ if(typeof fbUser === 'undefined' || !fbUser) return;
+ if(fbUser.email === 'almaghroorzuhair@gmail.com' && !document.getElementById('provBtn')){
+ const b = document.createElement('button');
+ b.id = 'provBtn'; b.textContent = '⚙️ تجهيز حسابات الكل 123123';
+ b.style.cssText = 'position:fixed;bottom:76px;left:12px;z-index:9999;padding:10px 14px;border-radius:10px;border:0;background:#FACC15;font-weight:bold';
+ b.onclick = provisionAllAccounts;
+ document.body.appendChild(b);
+ }
+ if(!document.getElementById('chgPassBtn')){
+ const b = document.createElement('button');
+ b.id = 'chgPassBtn'; b.textContent = '🔑 تغيير الرقم السري';
+ b.style.cssText = 'position:fixed;bottom:16px;left:12px;z-index:9999;padding:10px 14px;border-radius:10px;border:0;background:#1F2937;color:#fff;font-weight:bold';
+ b.onclick = async ()=>{
+ const p = prompt('الرقم السري الجديد (6 خانات على الأقل):');
+ if(!p) return;
+ if(p.length < 6){ alert('الرقم قصير، 6 خانات على الأقل'); return; }
+ try{ await fbUser.updatePassword(p); alert('تم تغيير الرقم السري'); }
+ catch(e){ alert('سجل خروج وادخل من جديد ثم غيّر الرقم'); }
+ };
+ document.body.appendChild(b);
+ }
  const ov = document.getElementById('roleOverlay');
  if(ov && ov.textContent.includes('غير مفعّل') && !document.getElementById('forceLogout')){
  const b = document.createElement('button');
@@ -2893,6 +2929,41 @@ setInterval(()=>{
  ov.appendChild(b);
  }
 }, 800);
+</script>
+
+<script>
+// فتح حساب تلقائياً لأي موظف جديد ينضاف
+let _autoBusy = false;
+async function autoProvisionNew(){
+ if(_autoBusy) return;
+ if(typeof fbUser === 'undefined' || !fbUser) return;
+ if(fbUser.email !== 'almaghroorzuhair@gmail.com') return;
+ if(typeof emps === 'undefined' || !emps.length) return;
+
+ const doneSet = new Set(JSON.parse(localStorage.getItem('provisionedUsers') || '[]'));
+ const todo = [];
+ emps.forEach(e => { const u = firstLast(e.name);
+ if(!doneSet.has(u)) todo.push([u, {role:'employee', empId:e.id, isExternal:false, name:e.name}]); });
+ extEmps.forEach(e => { const u = firstLast(e.name);
+ if(!doneSet.has(u)) todo.push([u, {role:'employee', empId:e.id, isExternal:true, name:e.name}]); });
+ if(!todo.length) return;
+
+ _autoBusy = true;
+ const sec = firebase.initializeApp(firebase.app().options, 'auto' + Date.now());
+ try{
+ for(const [u, profile] of todo){
+ try{ await ensureAccount(sec, u, profile); doneSet.add(u); }
+ catch(e){}
+ }
+ localStorage.setItem('provisionedUsers', JSON.stringify([...doneSet]));
+ if(todo.length) showToast('تم فتح حساب ' + todo.map(t => t[0]).join('، ') + ' برقم 123123');
+ } finally { sec.delete(); _autoBusy = false; }
+}
+
+// يشتغل عند الحفظ، ويفحص كل 5 ثواني احتياطاً
+const _origSave = saveToStorage;
+saveToStorage = function(){ _origSave(); setTimeout(autoProvisionNew, 800); };
+setInterval(autoProvisionNew, 5000);
 </script>
 </body>
 </html>
